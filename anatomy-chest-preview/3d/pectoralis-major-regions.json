@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "asset": "pectoralis-major-regional-proxy.obj",
+  "status": "procedural_visualization_proxy",
+  "anatomical_basis": "Approximate fan-shaped pectoralis-major surface generated procedurally. Not extracted from Startup.blend and not validated against an anatomical atlas.",
+  "coordinate_system": {
+    "x": "left-right",
+    "y": "anterior depth",
+    "z": "superior-inferior",
+    "units": "normalized arbitrary units"
+  },
+  "selection_behavior": "Each region is a separate closed mesh. Corresponding left/right region IDs are paired.",
+  "regions": [
+    {
+      "mesh_name": "PectoralisMajor_L_clavicular",
+      "side": "L",
+      "region_id": "chest_clavicular",
+      "label_fa": "بالاسینه",
+      "paired_mesh": "PectoralisMajor_R_clavicular",
+      "material": "Clavicular",
+      "vertices": 432,
+      "triangles": 860
+    },
+    {
+      "mesh_name": "PectoralisMajor_L_sternocostal_mid",
+      "side": "L",
+      "region_id": "chest_sternocostal_mid",
+      "label_fa": "میان‌سینه",
+      "paired_mesh": "PectoralisMajor_R_sternocostal_mid",
+      "material": "SternocostalMid",
+      "vertices": 432,
+      "triangles": 1720
+    },
+    {
+      "mesh_name": "PectoralisMajor_L_sternocostal_lower",
+      "side": "L",
+      "region_id": "chest_sternocostal_lower",
+      "label_fa": "زیرسینه",
+      "paired_mesh": "PectoralisMajor_R_sternocostal_lower",
+      "material": "SternocostalLower",
+      "vertices": 432,
+      "triangles": 2580
+    },
+    {
+      "mesh_name": "PectoralisMajor_R_clavicular",
+      "side": "R",
+      "region_id": "chest_clavicular",
+      "label_fa": "بالاسینه",
+      "paired_mesh": "PectoralisMajor_L_clavicular",
+      "material": "Clavicular",
+      "vertices": 432,
+      "triangles": 3440
+    },
+    {
+      "mesh_name": "PectoralisMajor_R_sternocostal_mid",
+      "side": "R",
+      "region_id": "chest_sternocostal_mid",
+      "label_fa": "میان‌سینه",
+      "paired_mesh": "PectoralisMajor_L_sternocostal_mid",
+      "material": "SternocostalMid",
+      "vertices": 432,
+      "triangles": 4300
+    },
+    {
+      "mesh_name": "PectoralisMajor_R_sternocostal_lower",
+      "side": "R",
+      "region_id": "chest_sternocostal_lower",
+      "label_fa": "زیرسینه",
+      "paired_mesh": "PectoralisMajor_L_sternocostal_lower",
+      "material": "SternocostalLower",
+      "vertices": 432,
+      "triangles": 5160
+    }
+  ]
+}
