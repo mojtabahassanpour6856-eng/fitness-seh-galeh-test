@@ -137,6 +137,18 @@ jobs:
               exit 1
             fi
           done
+          anatomy_2d_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/" || true)"
+          if [ "$anatomy_2d_status" != "200" ]; then
+            echo "::error::2D anatomy preview failed to load (HTTP ${anatomy_2d_status:-no response})"
+            exit 1
+          fi
+          for region in 'CHEST_CLAVICULAR' 'CHEST_STERNOCOSTAL_MID' 'CHEST_STERNOCOSTAL_LOWER' 'function chestClipDefs' 'function pairedKeyFor'; do
+            if ! grep -Fq "$region" "$body"; then
+              echo "::error::2D anatomy preview is missing required chest-region behavior: $region"
+              exit 1
+            fi
+          done
+          echo "PASS: published 2D anatomy preview includes three tappable chest regions and paired selection."
           three_d_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/3d/" || true)"
           if [ "$three_d_status" != "200" ]; then
             echo "::error::3D anatomy viewer failed to load (HTTP ${three_d_status:-no response})"
