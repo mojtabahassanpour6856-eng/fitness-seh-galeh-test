@@ -29,6 +29,18 @@ function setRegion(k){if(selected.has(k))selected.delete(k);else selected.add(k)
 for(const k of Object.keys(labels)){const b=document.createElement('button');b.textContent=labels[k];b.dataset.key=k;b.setAttribute('aria-pressed','true');b.addEventListener('click',()=>{setRegion(k);b.setAttribute('aria-pressed',String(selected.has(k)));});buttons.appendChild(b);}
 document.getElementById('all').addEventListener('click',()=>{selected=new Set(Object.keys(labels));refresh();for(const b of buttons.querySelectorAll('button'))b.setAttribute('aria-pressed','true');});
 document.getElementById('reset').addEventListener('click',()=>{camera.position.set(0,0,4.4);controls.target.set(0,0,0);controls.update();});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return;}
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hit=raycaster.intersectObjects(meshes,false)[0];
+ if(hit){const k=keyFor(hit.object.name);if(k){setRegion(k);for(const b of buttons.querySelectorAll('button'))b.setAttribute('aria-pressed',String(selected.has(b.dataset.key)));}}
+ down=null;
+});
 const loader=new OBJLoader();loader.load('./pectoralis-major-regional-proxy.obj',obj=>{obj.traverse(o=>{if(o.isMesh){const k=keyFor(o.name);if(k){o.material=materials[k];o.material.side=THREE.DoubleSide;meshes.push(o);}}});root.add(obj);const box=new THREE.Box3().setFromObject(root),center=box.getCenter(new THREE.Vector3());root.position.sub(center);refresh();status.textContent='مدل بارگذاری شد: ۶ مش مستقل، سه ناحیه و دو سمت قرینه. با کشیدن انگشت یا ماوس مدل را بچرخانید.';},undefined,e=>{status.textContent='بارگذاری مدل ناموفق بود. اتصال اینترنت یا دسترسی به فایل مدل را بررسی کنید.';console.error(e);});
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(stage);resize();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
