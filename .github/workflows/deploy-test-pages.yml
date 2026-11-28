@@ -105,7 +105,6 @@ jobs:
           grep -Fq 'seh-auth-first-paint-guard' "$body"
           grep -Fq 'loading="lazy"' "$body"
           grep -Fq 'if(!window.__sehAuthRedesignConnected)buildAuthTabs();' "$body"
-          grep -Fq "document.addEventListener('DOMContentLoaded',init,{once:true})" "$auth_js"
           grep -Fq "if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;" "$body"
           auth_js="$(mktemp)"
           sw_body="$(mktemp)"
@@ -122,6 +121,7 @@ jobs:
             exit 1
           fi
           grep -Fq 'sehAuthHome' "$auth_js"
+          grep -Fq "document.addEventListener('DOMContentLoaded',init,{once:true})" "$auth_js"
           grep -Fq 'sehAuthCoach' "$auth_js"
           grep -Fq 'sehAuthTrainee' "$auth_js"
           grep -Fq 'height:100dvh!important' "$auth_js"
@@ -137,6 +137,21 @@ jobs:
               exit 1
             fi
           done
+          three_d_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/3d/" || true)"
+          if [ "$three_d_status" != "200" ]; then
+            echo "::error::3D anatomy viewer failed to load (HTTP ${three_d_status:-no response})"
+            exit 1
+          fi
+          grep -Fq 'pectoralis-major-regional-proxy.obj' "$body"
+          obj_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/3d/pectoralis-major-regional-proxy.obj" || true)"
+          if [ "$obj_status" != "200" ]; then
+            echo "::error::3D anatomy OBJ failed to load (HTTP ${obj_status:-no response})"
+            exit 1
+          fi
+          if grep -Eq '^v [^ ]+ (NaN|Infinity|-Infinity)( |$)' "$body"; then
+            echo "::error::3D anatomy OBJ contains non-finite vertex coordinates"
+            exit 1
+          fi
           grep -Fq 'udptdznbvewkublvzmtm.supabase.co' "$body"
           if grep -Fq 'qfakyudgidsumeuoqoot' "$body"; then
             echo "::error::Production Supabase ref was found in the deployed TEST HTML"
