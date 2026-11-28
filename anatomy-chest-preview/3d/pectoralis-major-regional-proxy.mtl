@@ -1,0 +1,20 @@
+newmtl Clavicular
+Ka 0.15 0.15 0.15
+Kd 0.82 0.58 0.3
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl SternocostalMid
+Ka 0.15 0.15 0.15
+Kd 0.78 0.36 0.31
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
+
+newmtl SternocostalLower
+Ka 0.15 0.15 0.15
+Kd 0.29 0.55 0.65
+Ks 0.12 0.12 0.12
+Ns 24
+d 1.0
