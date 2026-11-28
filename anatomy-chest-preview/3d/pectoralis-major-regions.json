@@ -29,7 +29,7 @@
       "paired_mesh": "PectoralisMajor_R_sternocostal_mid",
       "material": "SternocostalMid",
       "vertices": 432,
-      "triangles": 1720
+      "triangles": 860
     },
     {
       "mesh_name": "PectoralisMajor_L_sternocostal_lower",
@@ -39,7 +39,7 @@
       "paired_mesh": "PectoralisMajor_R_sternocostal_lower",
       "material": "SternocostalLower",
       "vertices": 432,
-      "triangles": 2580
+      "triangles": 860
     },
     {
       "mesh_name": "PectoralisMajor_R_clavicular",
@@ -49,7 +49,7 @@
       "paired_mesh": "PectoralisMajor_L_clavicular",
       "material": "Clavicular",
       "vertices": 432,
-      "triangles": 3440
+      "triangles": 860
     },
     {
       "mesh_name": "PectoralisMajor_R_sternocostal_mid",
@@ -59,7 +59,7 @@
       "paired_mesh": "PectoralisMajor_L_sternocostal_mid",
       "material": "SternocostalMid",
       "vertices": 432,
-      "triangles": 4300
+      "triangles": 860
     },
     {
       "mesh_name": "PectoralisMajor_R_sternocostal_lower",
@@ -69,7 +69,7 @@
       "paired_mesh": "PectoralisMajor_L_sternocostal_lower",
       "material": "SternocostalLower",
       "vertices": 432,
-      "triangles": 5160
+      "triangles": 860
     }
   ]
 }
