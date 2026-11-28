@@ -152,8 +152,15 @@ jobs:
             echo "::error::3D anatomy OBJ contains non-finite vertex coordinates"
             exit 1
           fi
-          grep -Fq 'udptdznbvewkublvzmtm.supabase.co' "$body"
-          if grep -Fq 'qfakyudgidsumeuoqoot' "$body"; then
+          root_html="$(mktemp)"
+          trap 'rm -f "$body" "$auth_js" "$sw_body" "$root_html"' EXIT
+          root_status="$(curl --silent --show-error --location --max-time 30 --output "$root_html" --write-out '%{http_code}' "$PAGES_URL" || true)"
+          if [ "$root_status" != "200" ]; then
+            echo "::error::Could not re-fetch TEST root HTML for backend isolation checks (HTTP ${root_status:-no response})"
+            exit 1
+          fi
+          grep -Fq 'udptdznbvewkublvzmtm.supabase.co' "$root_html"
+          if grep -Fq 'qfakyudgidsumeuoqoot' "$root_html"; then
             echo "::error::Production Supabase ref was found in the deployed TEST HTML"
             exit 1
           fi
