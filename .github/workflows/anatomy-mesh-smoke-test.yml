@@ -1,0 +1,74 @@
+name: anatomy-mesh-smoke-test
+
+on:
+  push:
+    branches:
+      - experiment/pectoralis-three-part-2d-preview-20261129
+    paths:
+      - .github/workflows/anatomy-mesh-smoke-test.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-one-mesh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install Git LFS
+        run: |
+          git lfs install
+      - name: Fetch one public BodyParts3D mesh
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          git clone --depth 1 https://github.com/olivercase/body_parts_3d_api.git bodyparts
+          cd bodyparts
+          git lfs pull --include="meshes/FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj"
+          test -s "meshes/FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj"
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+
+          p = Path("meshes/FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj")
+          raw = p.read_bytes()
+          expected = "df4d9d0e3a3826543dd97bcd5ed1d0c686001a22da84a97b7a236f02b289b497"
+          actual = hashlib.sha256(raw).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"SHA256 mismatch: {actual}")
+          vertices, faces = [], 0
+          for line in raw.decode("utf-8", errors="strict").splitlines():
+              if line.startswith("v "):
+                  parts = line.split()
+                  vertices.append(tuple(float(x) for x in parts[1:4]))
+              elif line.startswith("f "):
+                  faces += 1
+          if not vertices or not faces:
+              raise SystemExit("OBJ has no usable vertices/faces")
+          axes = list(zip(*vertices))
+          bounds = [{"min": min(a), "max": max(a), "extent": max(a)-min(a)} for a in axes]
+          summary = {
+              "source": "BodyParts3D 4.3 / DBCLS; FJ1446 right abdominal part of pectoralis major",
+              "source_repository": "https://github.com/olivercase/body_parts_3d_api",
+              "data_license_as_declared_by_source_repository": "CC BY-SA 2.1 Japan",
+              "attribution": "BodyParts3D, © Database Center for Life Science (DBCLS)",
+              "filename": p.name,
+              "bytes": len(raw),
+              "sha256": actual,
+              "expected_sha256_verified": True,
+              "vertices": len(vertices),
+              "faces": faces,
+              "axis_bounds_xyz": bounds,
+              "sample_vertices_xyz": vertices[:12],
+              "geometry_downloaded_and_parsed": True
+          }
+          Path("../mesh-smoke-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Upload summary only (no source mesh)
+        uses: actions/upload-artifact@v4
+        with:
+          name: anatomy-mesh-smoke-summary
+          path: mesh-smoke-summary.json
+          retention-days: 1
