@@ -173,20 +173,7 @@ jobs:
               assert len(ids) == len(set(ids)), f'{view}: duplicate muscle IDs found'
               for item in muscles:
                   ident = item['id']
-                  side = re.search(r'_(LEFT|RIGHT)          root_html="$(mktemp)"
-          trap 'rm -f "$body" "$auth_js" "$sw_body" "$root_html"' EXIT
-          root_status="$(curl --silent --show-error --location --max-time 30 --output "$root_html" --write-out '%{http_code}' "$PAGES_URL" || true)"
-          if [ "$root_status" != "200" ]; then
-            echo "::error::Could not re-fetch TEST root HTML for backend isolation checks (HTTP ${root_status:-no response})"
-            exit 1
-          fi
-          grep -Fq 'udptdznbvewkublvzmtm.supabase.co' "$root_html"
-          if grep -Fq 'qfakyudgidsumeuoqoot' "$root_html"; then
-            echo "::error::Production Supabase ref was found in the deployed TEST HTML"
-            exit 1
-          fi
-          echo "PASS: deployed TEST app returned HTTP 200 and contains TEST-only branding and Supabase reference."
-, ident)
+                  side = re.search(r'_(LEFT|RIGHT)$', ident)
                   if side:
                       opposite = ident[:-len(side.group(0))] + ('_RIGHT' if side.group(1) == 'LEFT' else '_LEFT')
                       assert opposite in ids, f'{view}: missing paired path for {ident}'
