@@ -149,6 +149,13 @@ jobs:
             fi
           done
           echo "PASS: published 2D anatomy preview includes three tappable chest regions and paired selection."
+          for region in 'data-chest-region="CHEST_CLAVICULAR"' 'data-chest-region="CHEST_STERNOCOSTAL_MID"' 'data-chest-region="CHEST_STERNOCOSTAL_LOWER"' 'function renderChestTargets' 'const originalDrawWithChestTargets=draw' 'keys.forEach(k=>{if(clear)delete map[k];else map[k]=state.role;})'; do
+            if ! grep -Fq "$region" "$body"; then
+              echo "::error::2D anatomy quick-target integration is missing: $region"
+              exit 1
+            fi
+          done
+          echo "PASS: three quick targets are wired to the same SVG selection map."
           three_d_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/3d/" || true)"
           if [ "$three_d_status" != "200" ]; then
             echo "::error::3D anatomy viewer failed to load (HTTP ${three_d_status:-no response})"
