@@ -26,13 +26,14 @@ These are six named source objects representing three portions per side of one p
 
 ## License and provenance gate
 
-There is an asset-level license discrepancy that must be resolved before redistributing source meshes or derivatives:
+Do not treat the license of one BodyParts3D distribution as automatically applying to every version or mirror.
 
-1. Anatomio's structure pages identify BodyParts3D as the source, state that geometry has a separate credit, and display CC BY-SA 4.0 for the model presented by Anatomio.
-2. The DBCLS / LSDB Archive notice dated 2026-11-26 says the BodyParts3D data currently provided through its download system are CC BY 4.0, while older OBJ headers may still say CC BY-SA 2.1 Japan.
-3. Z-Anatomy materials are separately described as CC BY-SA 4.0.
+- The official DBCLS download notice dated 2026-11-26 says the data currently provided through its download system are CC BY 4.0; it also notes that some OBJ headers retain obsolete CC BY-SA 2.1 Japan text.
+- The independently published full-resolution BodyParts3D 4.3 repository that indexes these six FJ IDs states that its meshes are CC BY-SA 2.1 Japan. Its README distinguishes the mesh-data license from the MIT license of its downloader code.
+- Anatomio's current structure pages cite BodyParts3D / DBCLS and state that the displayed geometry has a separate credit and CC BY-SA 4.0. That is not enough by itself to establish the license of a different downloaded 4.3 file.
+- Therefore the precise license of each intended source asset must be established from its exact download endpoint, version, file metadata and applicable DBCLS terms before copying or adapting mesh geometry. Until then, do not redistribute meshes or geometry-derived derivatives.
 
-Until the exact six mesh files and their provenance chain are inspected, this experiment does not copy or redistribute any mesh. It uses anatomical identifiers and source references only. Before any geometry-derived adaptation is published, record the exact source file, source revision, license that applies to that file, attribution, and modification notice.
+This experiment currently contains only independently drawn SVG paths and anatomical identifiers; it does not contain any source OBJ mesh. Keep this distinction in all future documentation and previews.
 
 ## Current implementation checks
 
