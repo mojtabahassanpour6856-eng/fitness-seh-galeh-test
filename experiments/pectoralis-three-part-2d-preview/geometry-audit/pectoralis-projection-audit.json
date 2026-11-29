@@ -1,0 +1,133 @@
+{
+  "source": "BodyParts3D 4.3 / DBCLS",
+  "attribution": "BodyParts3D, \u00a9 Database Center for Life Science (DBCLS)",
+  "data_license_as_declared_by_source_repository": "CC BY-SA 2.1 Japan",
+  "projection_plane": "XZ (frontal candidate; Y is depth candidate)",
+  "six_meshes_integrity_verified": true,
+  "coordinate_bounds": {
+    "x": [
+      -194.262,
+      194.262
+    ],
+    "z": [
+      1104.78,
+      1335.9
+    ]
+  },
+  "meshes": [
+    {
+      "name": "FJ1447_BP23304_FMA34690_Clavicular part of right pectoralis major.obj",
+      "portion": "clavicular",
+      "side": "right",
+      "sha256": "8946eb62e954e216065235ed2fd434137b5a0b7d9c53663eccb429bbcec1191a",
+      "bytes": 141116,
+      "vertices": 1492,
+      "faces": 1846,
+      "concept_id_header": "# Concept ID : FMA34690",
+      "english_name_header": "# English name : Clavicular part of right pectoralis major",
+      "projection_area_mm2": 4079.776,
+      "projected_bounds_xz": [
+        -194.262,
+        1234.51,
+        -26.414,
+        1335.9
+      ]
+    },
+    {
+      "name": "FJ1447M_BP23261_FMA34691_Clavicular part of left pectoralis major.obj",
+      "portion": "clavicular",
+      "side": "left",
+      "sha256": "970a5628001bd21a0cc41dd6cb8e9f7425f79f0d2eee3d6c28bd713bcea9f8dc",
+      "bytes": 139794,
+      "vertices": 1495,
+      "faces": 1846,
+      "concept_id_header": "# Concept ID : FMA34691",
+      "english_name_header": "# English name : Clavicular part of left pectoralis major",
+      "projection_area_mm2": 4078.999,
+      "projected_bounds_xz": [
+        26.414,
+        1234.51,
+        194.262,
+        1335.9
+      ]
+    },
+    {
+      "name": "FJ1464_BP23276_FMA79979_Sternocostal part of right pectoralis major.obj",
+      "portion": "sternocostal",
+      "side": "right",
+      "sha256": "89f0094691e07d11ce3be57ad19dc986b83aa822b74a6a7b22fe2e3af4f8939c",
+      "bytes": 556430,
+      "vertices": 5480,
+      "faces": 7114,
+      "concept_id_header": "# Concept ID : FMA79979",
+      "english_name_header": "# English name : Sternocostal part of right pectoralis major",
+      "projection_area_mm2": 18749.527,
+      "projected_bounds_xz": [
+        -187.848,
+        1140.61,
+        -4.816,
+        1313.77
+      ]
+    },
+    {
+      "name": "FJ1464M_BP24065_FMA79980_Sternocostal part of left pectoralis major.obj",
+      "portion": "sternocostal",
+      "side": "left",
+      "sha256": "08ba0e1a81a15e5c4052fb2b7c8959a7a607437a885e7c32f1d4438375f0ee8c",
+      "bytes": 550997,
+      "vertices": 5466,
+      "faces": 7114,
+      "concept_id_header": "# Concept ID : FMA79980",
+      "english_name_header": "# English name : Sternocostal part of left pectoralis major",
+      "projection_area_mm2": 18749.592,
+      "projected_bounds_xz": [
+        4.816,
+        1140.61,
+        187.848,
+        1313.77
+      ]
+    },
+    {
+      "name": "FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj",
+      "portion": "abdominal",
+      "side": "right",
+      "sha256": "df4d9d0e3a3826543dd97bcd5ed1d0c686001a22da84a97b7a236f02b289b497",
+      "bytes": 104638,
+      "vertices": 1019,
+      "faces": 1536,
+      "concept_id_header": "# Concept ID : FMA45874",
+      "english_name_header": "# English name : Abdominal part of right pectoralis major",
+      "projection_area_mm2": 3875.041,
+      "projected_bounds_xz": [
+        -180.896,
+        1104.78,
+        -48.0,
+        1277.94
+      ]
+    },
+    {
+      "name": "FJ1446M_BP23068_FMA45875_Abdominal part of left pectoralis major.obj",
+      "portion": "abdominal",
+      "side": "left",
+      "sha256": "1752fa0aa1b27099ec4ea74c5d303b11b0f3824915c76ac0441cdaf474140676",
+      "bytes": 103613,
+      "vertices": 1019,
+      "faces": 1536,
+      "concept_id_header": "# Concept ID : FMA45875",
+      "english_name_header": "# English name : Abdominal part of left pectoralis major",
+      "projection_area_mm2": 3875.186,
+      "projected_bounds_xz": [
+        48.0,
+        1104.78,
+        180.896,
+        1277.94
+      ]
+    }
+  ],
+  "caveats": [
+    "Contours are orthographic unions of projected mesh triangles, not artistically smoothed outlines.",
+    "Projection plane and anatomical orientation still require confirmation against a full-body coordinate reference.",
+    "This is male-only source geometry; no female counterpart is verified.",
+    "Do not use as a final SVG body map until anatomical review and registration."
+  ]
+}

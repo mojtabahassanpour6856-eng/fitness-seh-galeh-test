@@ -1,0 +1,7 @@
+Derived geometry projection from BodyParts3D 4.3.
+Attribution: BodyParts3D, © Database Center for Life Science (DBCLS).
+The source repository declares the mesh data licensed under CC BY-SA 2.1 Japan.
+This derived projection is distributed under the same CC BY-SA 2.1 Japan terms.
+Source: https://github.com/olivercase/body_parts_3d_api
+No original OBJ mesh files are included in this repository.
+Projection plane: XZ candidate frontal view; coordinate orientation remains subject to full-body reference validation.
