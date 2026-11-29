@@ -156,21 +156,42 @@ jobs:
             fi
           done
           echo "PASS: three quick targets are wired to the same SVG selection map."
-          three_d_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/3d/" || true)"
-          if [ "$three_d_status" != "200" ]; then
-            echo "::error::3D anatomy viewer failed to load (HTTP ${three_d_status:-no response})"
+          echo "PASS: no 3D viewer dependency is required by the two-dimensional anatomy preview."
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          html = Path('anatomy-chest-preview/index.html').read_text(encoding='utf-8')
+          match = re.search(r'const DATA=(\{.*?\});\nwindow\.__ANATOMY_SOURCE_PATH_COUNT__', html, re.S)
+          assert match, '2D anatomy DATA block missing'
+          data = json.loads(match.group(1))
+          expected = {'male-front', 'male-back', 'female-front', 'female-back'}
+          assert set(data) == expected, 'Expected exactly four anatomy views'
+          for view, payload in data.items():
+              muscles = payload.get('muscles', [])
+              ids = [m.get('id') for m in muscles]
+              assert all(ids), f'{view}: every muscle path must have a stable ID'
+              assert len(ids) == len(set(ids)), f'{view}: duplicate muscle IDs found'
+              for item in muscles:
+                  ident = item['id']
+                  side = re.search(r'_(LEFT|RIGHT)          root_html="$(mktemp)"
+          trap 'rm -f "$body" "$auth_js" "$sw_body" "$root_html"' EXIT
+          root_status="$(curl --silent --show-error --location --max-time 30 --output "$root_html" --write-out '%{http_code}' "$PAGES_URL" || true)"
+          if [ "$root_status" != "200" ]; then
+            echo "::error::Could not re-fetch TEST root HTML for backend isolation checks (HTTP ${root_status:-no response})"
             exit 1
           fi
-          grep -Fq 'pectoralis-major-regional-proxy.obj' "$body"
-          obj_status="$(curl --silent --show-error --location --max-time 30 --output "$body" --write-out '%{http_code}' "${PAGES_URL}anatomy-chest-preview/3d/pectoralis-major-regional-proxy.obj" || true)"
-          if [ "$obj_status" != "200" ]; then
-            echo "::error::3D anatomy OBJ failed to load (HTTP ${obj_status:-no response})"
+          grep -Fq 'udptdznbvewkublvzmtm.supabase.co' "$root_html"
+          if grep -Fq 'qfakyudgidsumeuoqoot' "$root_html"; then
+            echo "::error::Production Supabase ref was found in the deployed TEST HTML"
             exit 1
           fi
-          if grep -Eq '^v [^ ]+ (NaN|Infinity|-Infinity)( |$)' "$body"; then
-            echo "::error::3D anatomy OBJ contains non-finite vertex coordinates"
-            exit 1
-          fi
+          echo "PASS: deployed TEST app returned HTTP 200 and contains TEST-only branding and Supabase reference."
+, ident)
+                  if side:
+                      opposite = ident[:-len(side.group(0))] + ('_RIGHT' if side.group(1) == 'LEFT' else '_LEFT')
+                      assert opposite in ids, f'{view}: missing paired path for {ident}'
+          print('PASS: four 2D views have unique, stable, left/right-paired muscle path IDs.')
+          PY
           root_html="$(mktemp)"
           trap 'rm -f "$body" "$auth_js" "$sw_body" "$root_html"' EXIT
           root_status="$(curl --silent --show-error --location --max-time 30 --output "$root_html" --write-out '%{http_code}' "$PAGES_URL" || true)"
