@@ -11,7 +11,7 @@
 .quick-muscle{min-height:46px;text-align:right;border:1px solid #e5dbc3;border-radius:10px;background:#fff;padding:7px 9px;color:#302819;font:inherit;font-size:12px;line-height:1.55;display:flex;align-items:center;justify-content:space-between;gap:5px}
 .quick-muscle:active{transform:scale(.985)}
 .quick-muscle[aria-pressed=true]{border-color:#98752d;background:#f5ebd3;box-shadow:inset 0 0 0 1px #c7a85d}
-.quick-muscle .qmark{font-size:10px;color:#8a6b2a;white-space:nowrap}
+.quick-label{display:flex;flex-direction:column;gap:2px;min-width:0}.quick-label strong{font-weight:700}.quick-label small{font-size:10px;color:#786d5a;line-height:1.45}.quick-muscle .qmark{font-size:10px;color:#8a6b2a;white-space:nowrap}
 .quick-muscle[data-kind=emphasis] .qmark{color:#8a6b2a}
 .quick-muscle[data-kind=missing] .qmark{color:#9a5a4b}
 .quick-status{margin-top:9px;padding:8px 10px;border-radius:9px;background:#f7f0df;color:#685b43;font-size:11px;line-height:1.8;min-height:35px}
