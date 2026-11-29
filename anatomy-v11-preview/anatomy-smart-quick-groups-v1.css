@@ -19,3 +19,15 @@
 .quick-role button{border:1px solid #ddc995;border-radius:9px;background:#fff;padding:5px 9px;font:inherit;font-size:11px;color:#66501f}
 .quick-role button.active{background:#efe2c1;border-color:#98752d;font-weight:700}
 @media(max-width:760px){.quick-groups{padding:10px}.quick-grid{gap:6px}.quick-muscle{font-size:11px;min-height:44px;padding:7px}.quick-head h2{font-size:14px}}
+
+/* V11 training workspace layout */
+.exercise-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 5px 18px #60451510}
+.exercise-panel h2{font-size:16px;margin:0;color:#76591e}
+.exercise-intro{font-size:12px;color:var(--muted);margin:5px 0 12px;line-height:1.8}
+.exercise-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.exercise-filter{border:1px solid var(--line);border-radius:9px;background:#fff;padding:5px 8px;color:var(--muted);font:inherit;font-size:11px}
+.exercise-empty{border:1px dashed #cdbb91;border-radius:13px;padding:18px 12px;text-align:center;background:#fffaf0;color:var(--muted);font-size:12px;line-height:2}
+.exercise-empty strong{display:block;color:#76591e;font-size:13px;margin-bottom:5px}
+.exercise-foot{font-size:10px;color:#887b64;margin-top:9px}
+.selection-card{margin-top:0}
+@media(max-width:680px){.exercise-panel{padding:12px}.exercise-empty{padding:15px 10px}}
