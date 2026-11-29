@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کارگاه تطبیق هندسه واقعی سینه | فیتنس سه‌قلعه</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1c21;--line:#393a40;--gold:#d9b66d;--text:#f4f0e7;--muted:#aaa49a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{padding:18px 20px;background:#17181c;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+h1{font-size:18px;margin:0}.tag{font-size:11px;color:var(--gold);border:1px solid #6a5835;padding:7px 10px;border-radius:20px}
+main{max-width:1250px;margin:22px auto;padding:0 14px}.intro{color:var(--muted);font-size:12px;line-height:2;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel h2{font-size:14px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+.frame{height:520px;background:#202126;display:grid;place-items:center;padding:8px}
+.frame img{max-width:100%;max-height:100%;object-fit:contain}
+.frame iframe{width:100%;height:100%;border:0;background:#101114}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.metric{background:#202126;border:1px solid var(--line);border-radius:12px;padding:12px}.metric b{display:block;color:var(--gold);font-size:17px;margin-bottom:5px}.metric span{font-size:11px;color:var(--muted);line-height:1.7}
+.alert{margin-top:14px;padding:14px;border:1px solid #6a5835;background:#2b261d;border-radius:12px;font-size:12px;line-height:2;color:#eadbb8}
+.steps{margin-top:14px;padding:15px;background:#1b1c21;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:2.1}
+.steps strong{color:var(--gold)}footer{text-align:center;color:#777;padding:18px;font-size:10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.frame{height:430px}.metrics{grid-template-columns:1fr 1fr}header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div><h1>کارگاه تطبیق هندسه واقعی عضله سینه</h1><div style="color:#aaa;font-size:11px;margin-top:6px">فیتنس سه‌قلعه · شاخه آزمایشی · مرحله کالیبراسیون</div></div><span class="tag">بدون تغییر نسخه اصلی</span></header>
+<main>
+<p class="intro">در این مرحله هندسه‌های تأییدشده را کنار نقشه دوبعدی قبلی قرار داده‌ایم تا قبل از هرگونه انتقال، اختلاف مقیاس، جهت و مرزها به‌صورت آشکار بررسی شود. این صفحه عمداً هنوز هندسه را روی بدن منطبق یا تأییدشده نشان نمی‌دهد.</p>
+<div class="grid">
+<section class="panel"><h2>۱. پروژکشن استخراج‌شده از شش مش واقعی</h2><div class="frame"><img src="geometry-audit/pectoralis-frontal-projection.svg" alt="پروژکشن هندسه واقعی سه بخش سینه"></div></section>
+<section class="panel"><h2>۲. نقشه دوبعدی ترسیمی فعلی (صرفاً مرجع مقایسه)</h2><div class="frame"><iframe src="index.html" title="نقشه قبلی سه‌بخشی"></iframe></div></section>
+</div>
+<div class="metrics">
+<div class="metric"><b>۶ / ۶</b><span>هندسه‌های واقعی دریافت و SHA-256 آن‌ها تطبیق داده شده است.</span></div>
+<div class="metric"><b>کمتر از ۰٫۰۲٪</b><span>اختلاف مساحت پروژکشن بین راست و چپ در هر بخش؛ تقارن منبع بسیار خوب است.</span></div>
+<div class="metric"><b>۳ بخش مستقل</b><span>ترقوه‌ای، جناغی‌ـ‌دنده‌ای و شکمی؛ هرکدام دارای هندسه راست و چپ جداگانه.</span></div>
+</div>
+<div class="alert"><strong>نکته کشف‌شده در ممیزی:</strong> فایل پروژکشن فعلی، دو سمت را در قاب گسترده کنار هم نمایش می‌دهد؛ این چیدمان، مختصات نهایی آن‌ها روی یک نیم‌تنه نیست. همچنین چند قطعه بسیار کوچک جدا از مرز اصلی دیده می‌شود. بنابراین نباید کل SVG را بدون پردازش و ثبت مختصات، مستقیماً روی بدن قرار دهیم. مرحله بعد استخراج کانتور غالب هر مش، حذف اجزای ناچیز با آستانه مستند، حفظ مرزهای واقعی و سپس کالیبراسیون مستقل راست و چپ است.</div>
+<div class="steps"><strong>ترتیب فنی ادامه کار</strong><br>
+۱) استخراج کانتورهای اصلی از پروجکشن هر مش و نگهداری شش ناحیه مستقل.<br>
+۲) محاسبه مرکز، ابعاد و محور تقارن هر سمت؛ بدون فرض اینکه چیدمان تصویر فعلی همان جایگاه بدن است.<br>
+۳) ثبت روی مرجع قفسه سینه با نقاط لنگر آناتومیک (خط میانی جناغ، لبه ترقوه و قوس دنده‌ای).<br>
+۴) ساخت SVG تعاملی از کانتورهای ثبت‌شده و تست لمس قرینه؛ سپس بازبینی بصری و آناتومیک.<br>
+۵) فقط پس از تأیید، انتقال رفتار به گالری چهار نما؛ نه به نسخه اصلی اپلیکیشن.</div>
+</main><footer>FITNESS SEH GALEH · GEOMETRY REGISTRATION WORKBENCH</footer></body></html>
