@@ -12,78 +12,128 @@ permissions:
   contents: read
 
 jobs:
-  fetch-six-meshes:
+  project-six-meshes:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Install Git LFS
         run: git lfs install
-      - name: Download and verify all six pectoralis meshes
+      - name: Download, verify and project six pectoralis meshes
         env:
           GIT_LFS_SKIP_SMUDGE: "1"
         run: |
           git clone --depth 1 https://github.com/olivercase/body_parts_3d_api.git bodyparts
           cd bodyparts
           git lfs pull --include="meshes/FJ1447_BP23304_FMA34690_Clavicular part of right pectoralis major.obj,meshes/FJ1447M_BP23261_FMA34691_Clavicular part of left pectoralis major.obj,meshes/FJ1464_BP23276_FMA79979_Sternocostal part of right pectoralis major.obj,meshes/FJ1464M_BP24065_FMA79980_Sternocostal part of left pectoralis major.obj,meshes/FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj,meshes/FJ1446M_BP23068_FMA45875_Abdominal part of left pectoralis major.obj"
+          python -m pip install --quiet shapely
           python - <<'PY'
           import hashlib, json
           from pathlib import Path
+          from shapely.geometry import Polygon, MultiPolygon
+          from shapely.ops import unary_union
 
           expected = {
-            "FJ1447_BP23304_FMA34690_Clavicular part of right pectoralis major.obj": ("8946eb62e954e216065235ed2fd434137b5a0b7d9c53663eccb429bbcec1191a", 141116),
-            "FJ1447M_BP23261_FMA34691_Clavicular part of left pectoralis major.obj": ("970a5628001bd21a0cc41dd6cb8e9f7425f79f0d2eee3d6c28bd713bcea9f8dc", 139794),
-            "FJ1464_BP23276_FMA79979_Sternocostal part of right pectoralis major.obj": ("89f0094691e07d11ce3be57ad19dc986b83aa822b74a6a7b22fe2e3af4f8939c", 556430),
-            "FJ1464M_BP24065_FMA79980_Sternocostal part of left pectoralis major.obj": ("08ba0e1a81a15e5c4052fb2b7c8959a7a607437a885e7c32f1d4438375f0ee8c", 550997),
-            "FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj": ("df4d9d0e3a3826543dd97bcd5ed1d0c686001a22da84a97b7a236f02b289b497", 104638),
-            "FJ1446M_BP23068_FMA45875_Abdominal part of left pectoralis major.obj": ("1752fa0aa1b27099ec4ea74c5d303b11b0f3824915c76ac0441cdaf474140676", 103613),
+            "FJ1447_BP23304_FMA34690_Clavicular part of right pectoralis major.obj": ("8946eb62e954e216065235ed2fd434137b5a0b7d9c53663eccb429bbcec1191a", 141116, "clavicular", "right"),
+            "FJ1447M_BP23261_FMA34691_Clavicular part of left pectoralis major.obj": ("970a5628001bd21a0cc41dd6cb8e9f7425f79f0d2eee3d6c28bd713bcea9f8dc", 139794, "clavicular", "left"),
+            "FJ1464_BP23276_FMA79979_Sternocostal part of right pectoralis major.obj": ("89f0094691e07d11ce3be57ad19dc986b83aa822b74a6a7b22fe2e3af4f8939c", 556430, "sternocostal", "right"),
+            "FJ1464M_BP24065_FMA79980_Sternocostal part of left pectoralis major.obj": ("08ba0e1a81a15e5c4052fb2b7c8959a7a607437a885e7c32f1d4438375f0ee8c", 550997, "sternocostal", "left"),
+            "FJ1446_BP23178_FMA45874_Abdominal part of right pectoralis major.obj": ("df4d9d0e3a3826543dd97bcd5ed1d0c686001a22da84a97b7a236f02b289b497", 104638, "abdominal", "right"),
+            "FJ1446M_BP23068_FMA45875_Abdominal part of left pectoralis major.obj": ("1752fa0aa1b27099ec4ea74c5d303b11b0f3824915c76ac0441cdaf474140676", 103613, "abdominal", "left"),
           }
-          records = []
-          for name, (expected_hash, expected_size) in expected.items():
+          meshes, all_x, all_z = [], [], []
+          for name, (expected_hash, expected_size, portion, side) in expected.items():
               p = Path("meshes") / name
               raw = p.read_bytes()
               actual_hash = hashlib.sha256(raw).hexdigest()
               if actual_hash != expected_hash or len(raw) != expected_size:
                   raise SystemExit(f"Integrity failure for {name}: size={len(raw)} sha256={actual_hash}")
-              vertices, face_count = [], 0
-              header = []
+              vertices, faces, header = [], [], []
               for line in raw.decode("utf-8", errors="strict").splitlines():
                   if line.startswith("#") and len(header) < 12:
                       header.append(line)
                   elif line.startswith("v "):
-                      parts = line.split()
-                      vertices.append(tuple(float(v) for v in parts[1:4]))
+                      q = line.split()
+                      vertices.append(tuple(float(v) for v in q[1:4]))
                   elif line.startswith("f "):
-                      face_count += 1
-              if not vertices or not face_count:
-                  raise SystemExit(f"Empty or invalid OBJ: {name}")
-              axes = list(zip(*vertices))
-              bounds = [{"min": min(a), "max": max(a), "extent": max(a)-min(a)} for a in axes]
-              records.append({
-                "filename": name,
-                "bytes": len(raw),
-                "sha256": actual_hash,
-                "integrity_verified": True,
-                "vertices": len(vertices),
-                "faces": face_count,
-                "axis_bounds_xyz": bounds,
-                "header_comments": header,
-                "sample_vertices_xyz": vertices[:4],
+                      ids = []
+                      for token in line.split()[1:]:
+                          idx = int(token.split("/")[0])
+                          ids.append(idx-1 if idx > 0 else len(vertices)+idx)
+                      faces.append(ids)
+              if not vertices or not faces:
+                  raise SystemExit(f"Empty OBJ: {name}")
+              all_x.extend(v[0] for v in vertices)
+              all_z.extend(v[2] for v in vertices)
+              triangles = []
+              for face in faces:
+                  for j in range(1, len(face)-1):
+                      pts = [(vertices[face[0]][0], vertices[face[0]][2]),
+                             (vertices[face[j]][0], vertices[face[j]][2]),
+                             (vertices[face[j+1]][0], vertices[face[j+1]][2])]
+                      poly = Polygon(pts)
+                      if poly.area > 1e-8:
+                          triangles.append(poly)
+              projected = unary_union(triangles).simplify(0.15, preserve_topology=True)
+              meshes.append({
+                "name": name, "portion": portion, "side": side,
+                "sha256": actual_hash, "bytes": len(raw),
+                "vertices": len(vertices), "faces": len(faces),
+                "concept_id_header": next((x for x in header if "Concept ID" in x), ""),
+                "english_name_header": next((x for x in header if "English name" in x), ""),
+                "projection_area_mm2": round(projected.area, 3),
+                "projected_bounds_xz": [round(x,3) for x in projected.bounds],
+                "geometry": projected
               })
-          summary = {
+
+          min_x, max_x, min_z, max_z = min(all_x), max(all_x), min(all_z), max(all_z)
+          W, H, M = 920, 620, 36
+          scale = min((W-2*M)/(max_x-min_x), (H-2*M)/(max_z-min_z))
+          ox = (W-(max_x-min_x)*scale)/2
+          oy = (H-(max_z-min_z)*scale)/2
+          colors = {"clavicular":"#e7bd63", "sternocostal":"#e46d63", "abdominal":"#ef9b52"}
+          def sx(x): return ox + (x-min_x)*scale
+          def sy(z): return H-(oy+(z-min_z)*scale)
+          paths, labels = [], []
+          for item in meshes:
+              geom = item.pop("geometry")
+              geoms = list(geom.geoms) if isinstance(geom, MultiPolygon) else [geom]
+              for poly in geoms:
+                  coords = list(poly.exterior.coords)
+                  if len(coords) < 4: continue
+                  d = "M " + " L ".join(f"{sx(x):.2f},{sy(z):.2f}" for x,z in coords) + " Z"
+                  paths.append(f'<path d="{d}" fill="{colors[item["portion"]]}" fill-opacity="0.68" stroke="#fff0d0" stroke-width="1.15" stroke-linejoin="round"><title>{item["portion"]} / {item["side"]}</title></path>')
+              labels.append({k:v for k,v in item.items() if k != "geometry"})
+          svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="BodyParts3D pectoralis major frontal projection">
+          <rect width="{W}" height="{H}" rx="22" fill="#171717"/>
+          <text x="460" y="26" fill="#f3d48b" font-size="16" text-anchor="middle" font-family="sans-serif">PECTORALIS MAJOR · FRONTAL XZ PROJECTION</text>
+          {''.join(paths)}
+          <text x="460" y="603" fill="#d8cbb0" font-size="12" text-anchor="middle" font-family="sans-serif">BodyParts3D 4.3 · projected mesh contours · not yet registered to the 2D body illustration</text>
+          </svg>'''
+          Path("../pectoralis-frontal-projection.svg").write_text(svg, encoding="utf-8")
+          report = {
             "source": "BodyParts3D 4.3 / DBCLS",
             "attribution": "BodyParts3D, © Database Center for Life Science (DBCLS)",
             "data_license_as_declared_by_source_repository": "CC BY-SA 2.1 Japan",
-            "mesh_count": len(records),
-            "all_six_integrity_verified": len(records) == 6 and all(x["integrity_verified"] for x in records),
-            "meshes": records,
-            "note": "Summary only; source OBJ files are not included in this artifact."
+            "projection_plane": "XZ (frontal candidate; Y is depth candidate)",
+            "six_meshes_integrity_verified": True,
+            "coordinate_bounds": {"x":[min_x,max_x],"z":[min_z,max_z]},
+            "meshes": labels,
+            "caveats": [
+              "Contours are orthographic unions of projected mesh triangles, not artistically smoothed outlines.",
+              "Projection plane and anatomical orientation still require confirmation against a full-body coordinate reference.",
+              "This is male-only source geometry; no female counterpart is verified.",
+              "Do not use as a final SVG body map until anatomical review and registration."
+            ]
           }
-          Path("../six-mesh-audit.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-          print(json.dumps(summary, indent=2))
+          Path("../pectoralis-projection-audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          print("SVG_PROJECTION_READY=../pectoralis-frontal-projection.svg")
           PY
-      - name: Upload audit summary only
+      - name: Upload derived projection and audit (no source OBJ)
         uses: actions/upload-artifact@v4
         with:
-          name: anatomy-six-mesh-audit
-          path: six-mesh-audit.json
+          name: pectoralis-frontal-projection
+          path: |
+            pectoralis-frontal-projection.svg
+            pectoralis-projection-audit.json
           retention-days: 1
