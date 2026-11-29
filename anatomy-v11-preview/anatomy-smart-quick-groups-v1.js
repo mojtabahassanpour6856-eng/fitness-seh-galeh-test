@@ -62,8 +62,14 @@ box.innerHTML=
  '<nav class="quick-cats" aria-label="دسته‌بندی عضلات"></nav>'+
  '<div class="quick-grid"></div>'+
  '<div class="quick-status" role="status" aria-live="polite">یک کارت را انتخاب کن تا عضله متناظر در همین نمای بدن مشخص شود.</div>';
-host.parentNode.insertBefore(box,host);
+host.appendChild(box);
 
+
+const exercise=document.createElement('section');
+exercise.className='exercise-panel';
+exercise.innerHTML='<h2>بانک حرکات</h2><p class="exercise-intro">حرکات مرتبط با عضله انتخاب‌شده در این بخش نمایش داده می‌شوند.</p><div class="exercise-tools"><button class="exercise-filter" type="button" disabled>همه تجهیزات</button><button class="exercise-filter" type="button" disabled>دمبل</button><button class="exercise-filter" type="button" disabled>هالتر</button><button class="exercise-filter" type="button" disabled>دستگاه</button></div><div class="exercise-empty"><strong>آماده اتصال به بانک حرکات</strong>در مرحله بعد، حرکات واقعی موجود در بانک اپلیکیشن را همراه تصویر کوچک، عضله اصلی و عضلات کمکی اینجا نمایش می‌دهیم. فعلاً حرکت ساختگی یا نمونه غیرواقعی نشان داده نمی‌شود.</div><div class="exercise-foot">چیدمان فعلی: کارت‌های عضلات · آناتومی مرکزی · بانک حرکات</div>';
+const selectionPanel=host.querySelector('aside.card');
+if(selectionPanel) host.insertBefore(exercise,selectionPanel);
 const nav=box.querySelector('.quick-cats');
 const grid=box.querySelector('.quick-grid');
 const status=box.querySelector('.quick-status');
