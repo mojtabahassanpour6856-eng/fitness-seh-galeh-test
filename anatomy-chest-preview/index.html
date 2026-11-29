@@ -39,14 +39,14 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.figure-card{min-height:0}.figure{max-height:none;width:min(100%,440px)}.wrap{padding:10px}header{padding:13px}}
 
 /* Three regional chest targets, connected to the same SVG selection state */
-.chest-targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 14px;padding:12px;background:#fffdf7;border:1px solid var(--line);border-radius:16px}
+.chest-targets{display:block;margin:12px 0 14px;padding:12px;background:#fffdf7;border:1px solid var(--line);border-radius:16px}.quick-target-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
 .chest-targets-head{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .chest-targets h2{font-size:15px;color:#76591e;margin:0}
 .chest-targets p{font-size:11px;color:var(--muted);margin:3px 0 0}
 .chest-target{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 8px;color:var(--ink);font:inherit;font-size:13px;line-height:1.5;min-height:58px}
 .chest-target[aria-pressed=true]{border-color:var(--gold);background:#f4e9cc;box-shadow:inset 0 0 0 1px #c7a85d;font-weight:700}
 .chest-target small{display:block;font-size:10px;color:var(--muted);font-weight:400}
-@media(max-width:620px){.chest-targets{gap:6px;padding:9px}.chest-target{font-size:11px;padding:8px 4px;min-height:56px}}
+@media(max-width:760px){.quick-target-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}}@media(max-width:420px){.quick-target-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.chest-target{font-size:12px;padding:8px 5px;min-height:54px}}
 
 </style><!-- Quick-target styles are included in this standalone preview. --></head>
 <body>
@@ -60,11 +60,13 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 <button class="role" data-role="secondary" aria-pressed="false">عضله کمکی</button>
 <button class="reset" id="clear">پاک‌کردن انتخاب‌ها</button>
 </div>
-<div class="layers" aria-label="لایه‌های آناتومی"><strong>لایه نمایش:</strong><button class="layer-chip active" type="button" aria-pressed="true">سطحی · فعال</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">میانی · در حال تکمیل</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">عمقی · در حال تکمیل</button><span class="layer-note">فعلاً فقط مسیرهای سطحی موجودند؛ لایه‌های دیگر عمداً غیرفعال‌اند.</span></div><section class="chest-targets" aria-label="انتخاب سه ناحیه سینه">
- <div class="chest-targets-head"><div><h2>انتخاب سریع نواحی سینه</h2><p>هر هدف، همان ناحیه روی مدل بدن را انتخاب می‌کند؛ دو سمت قرینه با هم فعال می‌شوند.</p></div></div>
- <button class="chest-target" type="button" data-chest-region="CHEST_CLAVICULAR" aria-pressed="false">بالاسینه<small>بخش ترقوه‌ای</small></button>
- <button class="chest-target" type="button" data-chest-region="CHEST_STERNOCOSTAL_MID" aria-pressed="false">میان‌سینه<small>بخش میانی جناغی‌ـ‌دنده‌ای</small></button>
- <button class="chest-target" type="button" data-chest-region="CHEST_STERNOCOSTAL_LOWER" aria-pressed="false">زیرسینه<small>بخش پایینی جناغی‌ـ‌دنده‌ای</small></button>
+<div class="layers" aria-label="لایه‌های آناتومی"><strong>لایه نمایش:</strong><button class="layer-chip active" type="button" aria-pressed="true">سطحی · فعال</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">میانی · در حال تکمیل</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">عمقی · در حال تکمیل</button><span class="layer-note">فعلاً فقط مسیرهای سطحی موجودند؛ لایه‌های دیگر عمداً غیرفعال‌اند.</span></div><section class="chest-targets" aria-label="انتخاب سریع گروه‌های عضلانی">
+ <div class="chest-targets-head"><div><h2>انتخاب سریع عضلات</h2><p>گروه‌های متناسب با نمای فعلی؛ انتخاب هر گروه، نواحی قرینه را هم‌زمان فعال می‌کند.</p></div></div>
+ <div id="quickTargetButtons" class="quick-target-buttons">
+  <button class="chest-target" type="button" data-chest-region="CHEST_CLAVICULAR" aria-pressed="false">بالاسینه<small>بخش ترقوه‌ای</small></button>
+  <button class="chest-target" type="button" data-chest-region="CHEST_STERNOCOSTAL_MID" aria-pressed="false">میان‌سینه<small>بخش میانی جناغی‌ـ‌دنده‌ای</small></button>
+  <button class="chest-target" type="button" data-chest-region="CHEST_STERNOCOSTAL_LOWER" aria-pressed="false">زیرسینه<small>بخش پایینی جناغی‌ـ‌دنده‌ای</small></button>
+ </div>
 </section>
 <div class="layout">
 <section class="card figure-card">
@@ -180,26 +182,48 @@ document.getElementById("view").addEventListener("change",e=>{state.view=e.targe
 document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>{state.role=b.dataset.role;document.querySelectorAll("[data-role]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
 document.getElementById("clear").addEventListener("click",()=>{state.selectedByMap[state.sex+"-"+state.view]={};draw()});
 draw();
-/* Connect the three quick targets to the exact SVG geometry and shared selection map. */
+/* Quick muscle groups share the exact SVG selection map. */
+const QUICK_TARGETS={
+ front:[
+  ["CHEST_CLAVICULAR","بالاسینه","بخش ترقوه‌ای"],["CHEST_STERNOCOSTAL_MID","میان‌سینه","بخش میانی"],["CHEST_STERNOCOSTAL_LOWER","زیرسینه","بخش پایینی"],
+  ["SHOULDERS_FRONT","سرشانه جلویی","دلتوئید قدامی"],["SHOULDERS_SIDE","سرشانه میانی","دلتوئید جانبی"],["BICEPS","جلو بازو","دو سر بازویی"],["TRICEPS","پشت بازو","سه سر بازویی"],["FOREARMS","ساعد","گروه عضلات ساعد"],["CORE","راست شکمی","عضلات شکم"],["OBLIQUES","مورب شکمی","عضلات مایل شکم"],["QUADS","چهارسر ران","جلوی ران"],["ADDUCTORS","نزدیک‌کننده ران","داخل ران"],["ABDUCTORS","دورکننده ران","خارج ران"],["CALVES","ساق","عضلات ساق"]
+ ],
+ back:[
+  ["TRAPEZIUS","ذوزنقه‌ای","بخش‌های عضله ذوزنقه‌ای"],["SHOULDERS_REAR","سرشانه پشتی","دلتوئید خلفی"],["RHOMBOIDS","لوزی","رومبوئیدها"],["LATS","پشتی بزرگ","لاتیسیموس"],["BACK_LOWER","پایین کمر","راست‌کننده‌های ستون مهره"],["GLUTES","سرینی","عضلات سرینی"],["HAMSTRINGS","همسترینگ","پشت ران"],["CALVES","ساق","عضلات ساق"]
+ ]
+};
 function renderChestTargets(){
- const d=DATA[state.sex+"-"+state.view], map=selectedMap();
- document.querySelectorAll("[data-chest-region]").forEach(button=>{
+ const d=DATA[state.sex+"-"+state.view], map=selectedMap(), host=document.getElementById("quickTargetButtons");
+ const groups=QUICK_TARGETS[state.view]||[];
+ const wanted=new Set(groups.map(x=>x[0]));
+ host.querySelectorAll("[data-chest-region]").forEach(button=>{
   const group=button.dataset.chestRegion;
+  button.hidden=!wanted.has(group);
+ });
+ groups.forEach(([group,label,detail])=>{
+  let button=host.querySelector('[data-chest-region="'+group+'"]');
+  if(!button){
+   button=document.createElement("button");button.type="button";button.className="chest-target";button.dataset.chestRegion=group;button.setAttribute("aria-pressed","false");
+   button.innerHTML=label+"<small>"+detail+"</small>";host.appendChild(button);
+  }
   const keys=d.muscles.map((m,i)=>({m,i})).filter(x=>x.m.group===group).map(x=>keyFor(x.m,x.i));
+  button.hidden=!keys.length;
   button.disabled=!keys.length;
   button.setAttribute("aria-pressed",String(keys.length>0&&keys.every(k=>!!map[k])));
  });
 }
 const originalDrawWithChestTargets=draw;
 draw=function(){originalDrawWithChestTargets();renderChestTargets();};
-document.querySelectorAll("[data-chest-region]").forEach(button=>button.addEventListener("click",()=>{
+document.getElementById("quickTargetButtons").addEventListener("click",e=>{
+ const button=e.target.closest("[data-chest-region]");
+ if(!button||button.hidden||button.disabled)return;
  const d=DATA[state.sex+"-"+state.view], group=button.dataset.chestRegion, map=selectedMap();
  const keys=d.muscles.map((m,i)=>({m,i})).filter(x=>x.m.group===group).map(x=>keyFor(x.m,x.i));
  if(!keys.length)return;
  const clear=keys.every(k=>!!map[k]);
  keys.forEach(k=>{if(clear)delete map[k];else map[k]=state.role;});
  draw();
-}));
+});
 draw();
 </script>
 \n<!-- Two-dimensional chest-region preview; no 3D model dependency. -->
