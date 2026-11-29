@@ -62,6 +62,8 @@ box.innerHTML=
  '<nav class="quick-cats" aria-label="دسته‌بندی عضلات"></nav>'+
  '<div class="shoulder-audit" hidden style="margin:10px 0;padding:12px;border:1px solid #c8b8e8;border-radius:14px;background:linear-gradient(135deg,#f5f0ff,#edf5ff);color:#302747;font-size:12px;line-height:1.9"><strong style="display:block;font-size:14px;margin-bottom:4px">تفکیک سه سر دلتوئید در V11</strong><div>قدامی: هندسه مستقل در نمای جلو · میانی: هندسه مستقل در هر چهار نما · خلفی: هندسه مستقل در نمای پشت.</div><div style="margin-top:5px;color:#665b7d">این‌ها گروه‌های هندسی جداگانه موجود در فایل فعلی‌اند؛ تأیید نهایی مرزهای آناتومیک نیازمند بازبینی دیداری و علمی است. هیچ هندسه تازه یا فرضی اضافه نشده.</div></div>'+
  '<div class="core-audit" hidden style="margin:10px 0;padding:12px;border:1px solid #b8cbe8;border-radius:14px;background:linear-gradient(135deg,#eff5ff,#f4f0ff);color:#26334b;font-size:12px;line-height:1.9"><strong style="display:block;font-size:14px;margin-bottom:4px">بررسی شکم و میان‌تنه در V11</strong><div><b>راست شکمی (Rectus abdominis):</b> گروه هندسی CORE در نمای جلوی مرد و زن موجود است.</div><div><b>مایل شکمی (Obliques):</b> گروه هندسی مستقل در هر چهار نما موجود است.</div><div><b>عرضی شکم (Transversus abdominis):</b> در کاتالوگ فعلی هندسه مستقل و تأییدشده‌ای برای انتخاب ندارد؛ فعلاً به‌صورت کارت یا عضله مستقل نمایش داده نمی‌شود.</div><div style="margin-top:5px;color:#5c6680">این گزارش فقط موجودی هندسه‌های فعلی V11 را توصیف می‌کند؛ مرزهای آناتومیک همچنان نیازمند بازبینی علمی هستند. هیچ هندسه تازه یا فرضی اضافه نشده.</div></div>'+
+ '<div class="lowerbody-audit" hidden style="margin:10px 0;padding:12px;border:1px solid #b9d4c5;border-radius:14px;background:linear-gradient(135deg,#effaf3,#f1f6ff);color:#263d31;font-size:12px;line-height:1.9"><strong style="display:block;font-size:14px;margin-bottom:4px">ممیزی هندسه ران و ساق در V11</strong><div><b>نزدیک‌کننده‌ها (ADDUCTORS):</b> دو مسیر چپ/راست در هر چهار نما؛ جفت مسیرها در کاتالوگ قابل تشخیص‌اند.</div><div><b>دورکننده‌ها (ABDUCTORS):</b> دو مسیر چپ/راست در هر چهار نما؛ جفت مسیرها در کاتالوگ قابل تشخیص‌اند.</div><div><b>ساق (CALVES):</b> دو مسیر چپ/راست در هر چهار نما؛ جفت مسیرها در کاتالوگ قابل تشخیص‌اند.</div><div><b>همسترینگ (HAMSTRINGS):</b> دو مسیر چپ/راست فقط در نماهای پشت مرد و زن.</div><div><b>چهارسر ران (QUADS):</b> در نمای جلوی هر دو بدن موجود است؛ اما کاتالوگ چهار مسیر برای هر نما ثبت کرده: در مرد دو مسیر شناسه‌گذاری‌نشده و در زن دو جفت شناسه تکراری دیده می‌شود. بنابراین وجود گروه تأیید می‌شود، ولی پاکیزگی مسیرها و مرزبندی آن برای انتخاب دقیق هنوز نیازمند بازبینی دیداری است.</div><div style="margin-top:5px;color:#587064">این‌ها شمارش مسیرهای کاتالوگ هستند، نه تأیید علمی مرز عضلات. هیچ مسیر یا هندسه تازه‌ای ساخته نشده است.</div></div>'+
+ '<div class="glute-audit" hidden style="margin:10px 0;padding:12px;border:1px solid #c9c0e5;border-radius:14px;background:linear-gradient(135deg,#f6f1ff,#eef4ff);color:#342d49;font-size:12px;line-height:1.9"><strong style="display:block;font-size:14px;margin-bottom:4px">ممیزی باسن در V11</strong><div><b>گروه سرینی (GLUTES):</b> دو مسیر چپ/راست فقط در نمای پشت مرد و زن موجود است.</div><div><b>سرینی بزرگ و سرینی میانی:</b> در کاتالوگ فعلی دو هندسه مستقل جداگانه برای این دو عضله وجود ندارد. هر دو کارت فعلی صرفاً تأکید تمرینی روی همان گروه مادر GLUTES هستند؛ انتخاب آن‌ها نباید به‌عنوان تفکیک واقعی سرینی بزرگ/میانی تلقی شود.</div><div style="margin-top:5px;color:#665b7d">هیچ مرز فرضی برای سرینی بزرگ یا میانی اضافه نشده است؛ تفکیک دقیق‌تر به منبع هندسی مستقل و بازبینی علمی نیاز دارد.</div></div>'+
  '<div class="quick-grid"></div>'+
  '<div class="quick-status" role="status" aria-live="polite">یک کارت را انتخاب کن تا عضله متناظر در همین نمای بدن مشخص شود.</div>';
 host.appendChild(box);
@@ -105,9 +107,13 @@ function render(){
  shoulderAudit.hidden=activeCat!=='سرشانه';
  const coreAudit=box.querySelector('.core-audit');
  coreAudit.hidden=activeCat!=='شکم و پهلو';
+ const lowerAudit=box.querySelector('.lowerbody-audit');
+ lowerAudit.hidden=activeCat!=='ران و ساق';
+ const gluteAudit=box.querySelector('.glute-audit');
+ gluteAudit.hidden=activeCat!=='باسن';
  const rows=all.filter(x=>(activeCat==='همه'||x.cat===activeCat)&&(!q||x.label.toLocaleLowerCase().includes(q)||x.common.toLocaleLowerCase().includes(q)||x.cat.toLocaleLowerCase().includes(q)));
  grid.innerHTML=rows.map(x=>{
-  const mark=x.kind==='missing'?'هندسه موجود نیست':x.kind==='emphasis'?'تأکید تمرینی':x.kind==='region'?'ناحیه ترکیبی':'هندسه موجود';
+  const mark=x.kind==='missing'?'هندسه موجود نیست':x.kind==='emphasis'?'تأکید تمرینی':x.kind==='region'?'ناحیه ترکیبی':x.id==='quads'?'هندسه موجود · نیازمند بازبینی':'هندسه موجود';
   return '<button type="button" class="quick-muscle" data-id="'+x.id+'" data-kind="'+x.kind+'" aria-pressed="'+(x.id===activeId)+'"><span class="quick-label"><strong>'+x.label+'</strong><small>'+x.common+'</small></span><span class="qmark">'+mark+'</span></button>';
  }).join('');
  grid.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.id)));
@@ -143,6 +149,8 @@ function select(id){
  else if(!activeKeys.length) message='برای این عضله در نمای فعلی هندسه‌ای وجود ندارد؛ نمای دیگر بدن را امتحان کن.';
  else if(item.kind==='emphasis') message='هندسه مستقل این بخش هنوز ساخته نشده؛ فعلاً گروه مادر رنگی می‌شود و آن را تفکیک مستقل حساب نمی‌کنیم.';
  else if(item.kind==='region') message='این انتخاب یک ناحیه ترکیبی است و مرزبندی مستقل یک عضله محسوب نمی‌شود.';
+ else if(item.id==='quads') message='گروه QUADS در نمای جلو وجود دارد؛ اما کاتالوگ مسیرهای تکراری/بدون شناسه دارد. فعلاً کل گروه موجود انتخاب می‌شود و این انتخاب تفکیک دقیق سرهای چهارسر یا مرز علمی تأییدشده نیست.';
+ else if(item.cat==='باسن') message='فقط گروه مادر GLUTES در نمای پشت موجود است. سرینی بزرگ و میانی هندسه مستقل جداگانه ندارند؛ این کارت صرفاً تأکید تمرینی روی گروه مادر را اعمال می‌کند.';
  else if(item.cat==='سرشانه') message='گروه هندسی مستقل '+item.label+' در این نما انتخاب شد. انتخاب از روی گروه موجود V11 انجام شده؛ مرز آناتومیک هنوز نیازمند بازبینی علمی نهایی است.';
  else if(item.cat==='شکم و پهلو') message='ناحیه '+item.label+' از هندسه موجود V11 انتخاب شد؛ برای راست شکمی فقط نمای جلو و برای مایل شکمی هر چهار نما هندسه دارند. مرزبندی علمی نهایی هنوز در حال بازبینی است.';
  else message='عضله متناظر با هندسه موجود در همین نمای V11 انتخاب شد؛ سمت چپ و راست با هم مشخص شده‌اند.';
