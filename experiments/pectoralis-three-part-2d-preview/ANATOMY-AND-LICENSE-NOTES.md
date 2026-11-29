@@ -15,6 +15,23 @@ Status: experimental mapping only. No production files or learner data are touch
 
 These are six named source objects representing three portions per side of one pectoralis major muscle. They are not six separate muscles.
 
+## Cross-check against the independent BodyParts3D 4.3 manifest
+
+The public 4.3 repository's `MANIFEST.csv` contains all six FJ names and reports non-empty mesh statistics:
+
+| FJ object | Manifest label | Faces | Vertices | Manifest FMA field |
+|---|---|---:|---:|---|
+| FJ1447 | Right clavicular part | 1,846 | 1,492 | FMA34687 |
+| FJ1447M | Left clavicular part | 1,846 | 1,495 | FMA34687 |
+| FJ1464 | Right sternocostal part | 7,114 | 5,480 | FMA10474 |
+| FJ1464M | Left sternocostal part | 7,114 | 5,466 | FMA10474 |
+| FJ1446 | Right abdominal part | 1,536 | 1,019 | FMA10474 |
+| FJ1446M | Left abdominal part | 1,536 | 1,019 | FMA10474 |
+
+Important discrepancy: Anatomio's current pages associate the six objects with FMA34690/34691, FMA79979/79980 and FMA45874/45875 respectively, while this independent 4.3 manifest's `fma_id` column gives broader/different identifiers (FMA34687 and FMA10474). Therefore, use the FJ object IDs plus explicit anatomical names as the stable cross-reference for now. Do not silently overwrite one FMA mapping with the other; investigate the ontology/version and whether the manifest field denotes a parent concept.
+
+The public GitHub repository's six OBJ paths are Git LFS pointers in the repository tree (131-byte pointer blobs), not the actual mesh bytes through the text-file API. The manifest confirms the indexed mesh metadata, but we have not yet loaded or visually inspected the geometry in this workflow.
+
 ## What the source does and does not establish
 
 - The six source objects are independently indexed and are not inferred by slicing one whole-muscle mesh.
