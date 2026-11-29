@@ -9,13 +9,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   project-six-meshes:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Checkout the experimental repository branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/pectoralis-three-part-2d-preview-20261129
+          persist-credentials: true
       - name: Install Git LFS
         run: git lfs install
       - name: Download, verify and project six pectoralis meshes
@@ -107,7 +112,8 @@ jobs:
           <rect width="{W}" height="{H}" rx="22" fill="#171717"/>
           <text x="460" y="26" fill="#f3d48b" font-size="16" text-anchor="middle" font-family="sans-serif">PECTORALIS MAJOR · FRONTAL XZ PROJECTION</text>
           {''.join(paths)}
-          <text x="460" y="603" fill="#d8cbb0" font-size="12" text-anchor="middle" font-family="sans-serif">BodyParts3D 4.3 · projected mesh contours · not yet registered to the 2D body illustration</text>
+          <text x="460" y="594" fill="#d8cbb0" font-size="11" text-anchor="middle" font-family="sans-serif">BodyParts3D 4.3 · © DBCLS · CC BY-SA 2.1 Japan</text>
+          <text x="460" y="610" fill="#d8cbb0" font-size="10" text-anchor="middle" font-family="sans-serif">Projected contours · not yet registered to the 2D body illustration</text>
           </svg>'''
           Path("../pectoralis-frontal-projection.svg").write_text(svg, encoding="utf-8")
           report = {
@@ -129,6 +135,25 @@ jobs:
           print(json.dumps(report, indent=2))
           print("SVG_PROJECTION_READY=../pectoralis-frontal-projection.svg")
           PY
+      - name: Commit only the attributed derived projection to the experiment branch
+        run: |
+          mkdir -p experiments/pectoralis-three-part-2d-preview/geometry-audit
+          cp pectoralis-frontal-projection.svg experiments/pectoralis-three-part-2d-preview/geometry-audit/
+          cp pectoralis-projection-audit.json experiments/pectoralis-three-part-2d-preview/geometry-audit/
+          cat > experiments/pectoralis-three-part-2d-preview/geometry-audit/SOURCE-ATTRIBUTION.txt <<'EOF'
+          Derived geometry projection from BodyParts3D 4.3.
+          Attribution: BodyParts3D, © Database Center for Life Science (DBCLS).
+          The source repository declares the mesh data licensed under CC BY-SA 2.1 Japan.
+          This derived projection is distributed under the same CC BY-SA 2.1 Japan terms.
+          Source: https://github.com/olivercase/body_parts_3d_api
+          No original OBJ mesh files are included in this repository.
+          Projection plane: XZ candidate frontal view; coordinate orientation remains subject to full-body reference validation.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/pectoralis-three-part-2d-preview/geometry-audit/
+          git commit -m "Add attributed frontal projection audit from verified chest meshes" || echo "No projection changes to commit"
+          git push origin HEAD:experiment/pectoralis-three-part-2d-preview-20261129
       - name: Upload derived projection and audit (no source OBJ)
         uses: actions/upload-artifact@v4
         with:
