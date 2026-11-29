@@ -137,3 +137,5 @@ jobs:
             pectoralis-frontal-projection.svg
             pectoralis-projection-audit.json
           retention-days: 1
+
+# trigger run for current projection audit
