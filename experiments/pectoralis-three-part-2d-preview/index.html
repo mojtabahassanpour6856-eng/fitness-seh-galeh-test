@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پیش‌نمایش سه‌بخش سینه | فیتنس سه‌قلعه</title>
+<style>
+:root{--bg:#101114;--panel:#1a1b20;--line:#34353b;--gold:#d5ad62;--text:#f4f0e7;--muted:#aaa49a;--red:#d94b46;--rose:#e98d7e;--idle:#d8cfc0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#15161a}
+.brand{font-weight:800}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:5px}
+.badge{font-size:11px;color:#e5c987;border:1px solid #695633;border-radius:20px;padding:7px 11px}
+main{max-width:1050px;margin:25px auto;padding:0 15px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr);gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.head{padding:17px 19px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 12px}.sub{color:var(--muted);font-size:12px;line-height:1.9;margin-top:7px}
+.stage{display:grid;place-items:center;padding:12px;background:radial-gradient(ellipse at 50% 40%,#28272a,#191a1e 72%);min-height:570px}
+svg{width:min(100%,480px);height:auto;max-height:590px}
+.silhouette{fill:#c8bba7;stroke:#e1d3be;stroke-width:2.4;stroke-linejoin:round}
+.guide{fill:none;stroke:#8f877a;stroke-width:1.4;stroke-dasharray:4 5;opacity:.65}
+.pec{cursor:pointer;stroke:#704e47;stroke-width:2;stroke-linejoin:round;transition:fill .16s,stroke .16s,filter .16s;fill:var(--idle)}
+.pec:hover{stroke:#fff0d0;stroke-width:3}
+.pec.upper{fill:#d7a078}.pec.mid{fill:#c98c7e}.pec.lower{fill:#b97870}
+.pec.active{fill:var(--red);stroke:#ffd5b6;stroke-width:3;filter:drop-shadow(0 2px 5px #0008)}
+.labels{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 12px 16px}
+.chip{border:1px solid var(--line);background:#222329;color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;font-size:12px;cursor:pointer}
+.chip.active{border-color:var(--gold);background:#3a3020;color:#f5d99e}
+.side{padding:18px}.row{display:flex;align-items:center;gap:9px;margin:10px 0;color:#e7dfd1;font-size:13px}
+.swatch{width:12px;height:12px;border-radius:4px;display:inline-block}.u{background:#d7a078}.m{background:#c98c7e}.l{background:#b97870}.a{background:var(--red)}
+.detail{margin-top:16px;padding:15px;border-radius:13px;background:#222329;border:1px solid var(--line);line-height:2;font-size:12px}
+.detail strong{font-size:15px;color:#f3d89f}.muted{color:var(--muted);font-size:11px}
+.note{margin-top:14px;padding:12px;border:1px solid #665333;background:#2c271d;border-radius:12px;color:#e8d6ad;font-size:11px;line-height:1.9}
+footer{text-align:center;color:#817d75;font-size:10px;padding:18px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:14px auto}.stage{min-height:440px}svg{max-height:490px}header{padding:14px}.badge{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="brand">باشگاه فیتنس سه‌قلعه<small>مربی من | آزمایش نقشه دوبعدی عضلات</small></div><span class="badge">فقط محیط آزمایشی · مردانه</span></header>
+<main>
+<section class="panel">
+ <div class="head"><h1>تفکیک سه‌بخشی عضله سینه</h1><div class="sub">سه ناحیه مستقل در هر سمت؛ با لمس هر قسمت، بخش متناظر سمت مقابل هم انتخاب می‌شود.</div></div>
+ <div class="stage">
+ <svg viewBox="0 0 500 620" role="img" aria-label="نقشه دوبعدی عضله سینه مردانه از جلو">
+  <path class="silhouette" d="M213 54 Q215 85 194 99 L151 116 Q125 126 111 157 L83 222 Q75 244 91 257 Q104 268 116 247 L148 184 L155 282 Q158 335 166 383 L176 503 Q180 529 198 530 L302 530 Q320 529 324 503 L334 383 Q342 335 345 282 L352 184 L384 247 Q396 268 409 257 Q425 244 417 222 L389 157 Q375 126 349 116 L306 99 Q285 85 287 54 L213 54Z"/>
+  <path class="silhouette" d="M213 54 Q250 72 287 54 L292 99 Q250 121 208 99Z"/>
+  <path class="guide" d="M250 115 L250 524 M154 174 Q250 135 346 174"/>
+  <!-- Upper / clavicular portion: paired independent territories -->
+  <path class="pec upper" data-region="upper" data-side="left" d="M205 119 Q225 111 248 119 L248 202 Q224 199 204 187 Q183 175 180 153 Q181 133 205 119Z"/>
+  <path class="pec upper" data-region="upper" data-side="right" d="M295 119 Q275 111 252 119 L252 202 Q276 199 296 187 Q317 175 320 153 Q319 133 295 119Z"/>
+  <!-- Sternocostal / central major portion -->
+  <path class="pec mid" data-region="mid" data-side="left" d="M180 158 Q198 183 248 204 L248 264 Q220 264 194 247 Q170 231 164 203 Q161 177 180 158Z"/>
+  <path class="pec mid" data-region="mid" data-side="right" d="M320 158 Q302 183 252 204 L252 264 Q280 264 306 247 Q330 231 336 203 Q339 177 320 158Z"/>
+  <!-- Abdominal / lower portion, separated by a curved anatomical border -->
+  <path class="pec lower" data-region="lower" data-side="left" d="M164 207 Q190 243 222 260 Q236 267 248 266 L248 291 Q225 291 203 282 Q177 270 164 246 Q157 228 164 207Z"/>
+  <path class="pec lower" data-region="lower" data-side="right" d="M336 207 Q310 243 278 260 Q264 267 252 266 L252 291 Q275 291 297 282 Q323 270 336 246 Q343 228 336 207Z"/>
+  <path class="guide" d="M164 207 Q205 278 250 270 Q295 278 336 207 M190 300 Q250 317 310 300"/>
+  <path class="guide" d="M195 340 Q250 355 305 340 M210 390 Q250 400 290 390"/>
+ </svg>
+ </div>
+ <div class="labels">
+  <button class="chip" data-pick="upper">بالاسینه</button><button class="chip" data-pick="mid">سینه میانی</button><button class="chip" data-pick="lower">سینه پایینی</button>
+ </div>
+</section>
+<aside class="panel side">
+ <h2>راهنمای نواحی</h2>
+ <div class="row"><i class="swatch u"></i> بخش ترقوه‌ای — بالاسینه</div>
+ <div class="row"><i class="swatch m"></i> بخش جناغی‌ـ‌دنده‌ای — سینه میانی</div>
+ <div class="row"><i class="swatch l"></i> بخش شکمی — سینه پایینی</div>
+ <div class="row"><i class="swatch a"></i> ناحیه انتخاب‌شده (دو سمت)</div>
+ <div class="detail" id="detail"><strong>هنوز ناحیه‌ای انتخاب نشده</strong><div class="muted">روی یکی از سه بخش سینه در تصویر یا دکمه‌های زیر آن بزن.</div></div>
+ <div class="note">این نقشه دوبعدی بازترسیمی و آزمایشی است؛ مرزها هنوز باید با هندسه‌های مرجع و بازبینی آناتومیک تطبیق داده شوند. این صفحه ادعای تأیید نهایی هندسی ندارد.</div>
+ <div class="note">مرجع نام‌گذاری و ساختار: Anatomio / Z-Anatomy؛ FMA34690–34691، FMA79979–79980، FMA45874–45875. هندسه سه‌بعدی مستقیماً در محصول بارگذاری نشده است. مشتقات داده Z-Anatomy تابع CC BY-SA 4.0 هستند؛ انتساب و شرایط مجوز باید همراه هر انتشار حفظ شود.</div>
+</aside>
+</main>
+<footer>FITNESS SEH GALEH · EXPERIMENTAL 2D CHEST MAP</footer>
+<script>
+const names={
+ upper:{fa:'بالاسینه',en:'Pectoralis major · Clavicular part',fma:'FMA34690 / FMA34691'},
+ mid:{fa:'سینه میانی',en:'Pectoralis major · Sternocostal part',fma:'FMA79979 / FMA79980'},
+ lower:{fa:'سینه پایینی',en:'Pectoralis major · Abdominal part',fma:'FMA45874 / FMA45875'}
+};
+let chosen=null;
+function selectRegion(region){
+ chosen=region;
+ document.querySelectorAll('.pec').forEach(el=>el.classList.toggle('active',el.dataset.region===region));
+ document.querySelectorAll('.chip').forEach(el=>el.classList.toggle('active',el.dataset.pick===region));
+ const n=names[region];
+ document.querySelector('#detail').innerHTML='<strong>'+n.fa+'</strong><div>'+n.en+'</div><div class="muted">شناسه مرجع: '+n.fma+'</div><div>هر دو سمت راست و چپ هم‌زمان انتخاب شده‌اند.</div>';
+}
+document.querySelectorAll('.pec').forEach(el=>el.addEventListener('click',()=>selectRegion(el.dataset.region)));
+document.querySelectorAll('.chip').forEach(el=>el.addEventListener('click',()=>selectRegion(el.dataset.pick)));
+</script>
+</body></html>
