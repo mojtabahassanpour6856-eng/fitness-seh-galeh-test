@@ -37,6 +37,17 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 .reset{border:1px solid #bca36b;border-radius:10px;background:#fffaf0;padding:8px 12px;color:#604719}
 .layers{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;padding:10px 12px;background:#fffaf0;border:1px solid var(--line);border-radius:12px;font-size:12px}.layer-chip{border:1px solid #cdbb91;border-radius:9px;padding:5px 9px;background:#fff}.layer-chip.active{background:#efe2c1;border-color:#98752d;font-weight:700}.layer-chip:disabled{opacity:.48;cursor:not-allowed}.layer-note{color:var(--muted)}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.figure-card{min-height:0}.figure{max-height:none;width:min(100%,440px)}.wrap{padding:10px}header{padding:13px}}
+
+/* Three regional chest targets, connected to the same SVG selection state */
+.chest-targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 14px;padding:12px;background:#fffdf7;border:1px solid var(--line);border-radius:16px}
+.chest-targets-head{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.chest-targets h2{font-size:15px;color:#76591e;margin:0}
+.chest-targets p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.chest-target{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 8px;color:var(--ink);font:inherit;font-size:13px;line-height:1.5;min-height:58px}
+.chest-target[aria-pressed=true]{border-color:var(--gold);background:#f4e9cc;box-shadow:inset 0 0 0 1px #c7a85d;font-weight:700}
+.chest-target small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+@media(max-width:620px){.chest-targets{gap:6px;padding:9px}.chest-target{font-size:11px;padding:8px 4px;min-height:56px}}
+
 </style><link rel="stylesheet" href="./anatomy-smart-quick-groups-v1.css"></head>
 <body>
 <header><div class="wrap"><div class="brand">باشگاه فیتنس سه‌قلعه | آناتومی هوشمند</div><div class="subtitle">نمونه مستقل آزمایشی — خارج از نسخه اصلی اپ</div></div></header>
@@ -49,7 +60,13 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 <button class="role" data-role="secondary" aria-pressed="false">عضله کمکی</button>
 <button class="reset" id="clear">پاک‌کردن انتخاب‌ها</button>
 </div>
-<div class="layers" aria-label="لایه‌های آناتومی"><strong>لایه نمایش:</strong><button class="layer-chip active" type="button" aria-pressed="true">سطحی · فعال</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">میانی · در حال تکمیل</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">عمقی · در حال تکمیل</button><span class="layer-note">فعلاً فقط مسیرهای سطحی موجودند؛ لایه‌های دیگر عمداً غیرفعال‌اند.</span></div><div class="layout">
+<div class="layers" aria-label="لایه‌های آناتومی"><strong>لایه نمایش:</strong><button class="layer-chip active" type="button" aria-pressed="true">سطحی · فعال</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">میانی · در حال تکمیل</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">عمقی · در حال تکمیل</button><span class="layer-note">فعلاً فقط مسیرهای سطحی موجودند؛ لایه‌های دیگر عمداً غیرفعال‌اند.</span></div><section class="chest-targets" aria-label="انتخاب سه ناحیه سینه">
+ <div class="chest-targets-head"><div><h2>انتخاب سریع نواحی سینه</h2><p>هر هدف، همان ناحیه روی مدل بدن را انتخاب می‌کند؛ دو سمت قرینه با هم فعال می‌شوند.</p></div></div>
+ <button class="chest-target" type="button" data-chest-region="CHEST_CLAVICULAR" aria-pressed="false">بالاسینه<small>بخش ترقوه‌ای</small></button>
+ <button class="chest-target" type="button" data-chest-region="CHEST_STERNOCOSTAL_MID" aria-pressed="false">میان‌سینه<small>بخش میانی جناغی‌ـ‌دنده‌ای</small></button>
+ <button class="chest-target" type="button" data-chest-region="CHEST_STERNOCOSTAL_LOWER" aria-pressed="false">زیرسینه<small>بخش پایینی جناغی‌ـ‌دنده‌ای</small></button>
+</section>
+<div class="layout">
 <section class="card figure-card">
 <div class="figure-head"><h2 id="figureTitle">نمای جلوی بدن آقا</h2><span class="badge" id="count">۰ عضله انتخاب‌شده</span></div>
 <div class="figure"><svg id="bodySvg" viewBox="0 0 1024 1536" role="group" aria-label="نقشه تعاملی عضلات بدن"></svg></div>
@@ -162,6 +179,27 @@ document.getElementById("sex").addEventListener("change",e=>{state.sex=e.target.
 document.getElementById("view").addEventListener("change",e=>{state.view=e.target.value;draw()});
 document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>{state.role=b.dataset.role;document.querySelectorAll("[data-role]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
 document.getElementById("clear").addEventListener("click",()=>{state.selectedByMap[state.sex+"-"+state.view]={};draw()});
+draw();
+/* Connect the three quick targets to the exact SVG geometry and shared selection map. */
+function renderChestTargets(){
+ const d=DATA[state.sex+"-"+state.view], map=selectedMap();
+ document.querySelectorAll("[data-chest-region]").forEach(button=>{
+  const group=button.dataset.chestRegion;
+  const keys=d.muscles.map((m,i)=>({m,i})).filter(x=>x.m.group===group).map(x=>keyFor(x.m,x.i));
+  button.disabled=!keys.length;
+  button.setAttribute("aria-pressed",String(keys.length>0&&keys.every(k=>!!map[k])));
+ });
+}
+const originalDrawWithChestTargets=draw;
+draw=function(){originalDrawWithChestTargets();renderChestTargets();};
+document.querySelectorAll("[data-chest-region]").forEach(button=>button.addEventListener("click",()=>{
+ const d=DATA[state.sex+"-"+state.view], group=button.dataset.chestRegion, map=selectedMap();
+ const keys=d.muscles.map((m,i)=>({m,i})).filter(x=>x.m.group===group).map(x=>keyFor(x.m,x.i));
+ if(!keys.length)return;
+ const clear=keys.every(k=>!!map[k]);
+ keys.forEach(k=>{if(clear)delete map[k];else map[k]=state.role;});
+ draw();
+}));
 draw();
 </script>
 \n<!-- Two-dimensional chest-region preview; no 3D model dependency. -->
