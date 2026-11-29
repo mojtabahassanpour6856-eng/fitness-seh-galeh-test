@@ -43,20 +43,20 @@ footer{text-align:center;color:#817d75;font-size:10px;padding:18px}
   <path class="silhouette" d="M213 54 Q250 72 287 54 L292 99 Q250 121 208 99Z"/>
   <path class="guide" d="M250 115 L250 524 M154 174 Q250 135 346 174"/>
   <!-- Upper / clavicular portion: paired independent territories -->
-  <path class="pec upper" data-region="upper" data-side="left" d="M205 119 Q225 111 248 119 L248 202 Q224 199 204 187 Q183 175 180 153 Q181 133 205 119Z"/>
-  <path class="pec upper" data-region="upper" data-side="right" d="M295 119 Q275 111 252 119 L252 202 Q276 199 296 187 Q317 175 320 153 Q319 133 295 119Z"/>
+  <path class="pec upper" data-region="upper" data-side="left" d="M205 119 Q225 111 248 119 L248 196 Q220 191 198 178 Q182 165 180 145 Q182 128 205 119Z"/>
+  <path class="pec upper" data-region="upper" data-side="right" d="M295 119 Q275 111 252 119 L252 196 Q280 191 302 178 Q318 165 320 145 Q318 128 295 119Z"/>
   <!-- Sternocostal / central major portion -->
-  <path class="pec mid" data-region="mid" data-side="left" d="M180 158 Q198 183 248 204 L248 264 Q220 264 194 247 Q170 231 164 203 Q161 177 180 158Z"/>
-  <path class="pec mid" data-region="mid" data-side="right" d="M320 158 Q302 183 252 204 L252 264 Q280 264 306 247 Q330 231 336 203 Q339 177 320 158Z"/>
+  <path class="pec mid" data-region="mid" data-side="left" d="M180 145 Q195 176 248 196 L248 259 Q220 259 194 243 Q170 227 164 203 Q161 171 180 145Z"/>
+  <path class="pec mid" data-region="mid" data-side="right" d="M320 145 Q305 176 252 196 L252 259 Q280 259 306 243 Q330 227 336 203 Q339 171 320 145Z"/>
   <!-- Abdominal / lower portion, separated by a curved anatomical border -->
-  <path class="pec lower" data-region="lower" data-side="left" d="M164 207 Q190 243 222 260 Q236 267 248 266 L248 291 Q225 291 203 282 Q177 270 164 246 Q157 228 164 207Z"/>
-  <path class="pec lower" data-region="lower" data-side="right" d="M336 207 Q310 243 278 260 Q264 267 252 266 L252 291 Q275 291 297 282 Q323 270 336 246 Q343 228 336 207Z"/>
+  <path class="pec lower" data-region="lower" data-side="left" d="M164 203 Q190 227 194 243 Q220 259 248 259 L248 291 Q225 291 203 282 Q177 270 164 246 Q157 228 164 203Z"/>
+  <path class="pec lower" data-region="lower" data-side="right" d="M336 203 Q310 227 306 243 Q280 259 252 259 L252 291 Q275 291 297 282 Q323 270 336 246 Q343 228 336 203Z"/>
   <path class="guide" d="M164 207 Q205 278 250 270 Q295 278 336 207 M190 300 Q250 317 310 300"/>
   <path class="guide" d="M195 340 Q250 355 305 340 M210 390 Q250 400 290 390"/>
  </svg>
  </div>
  <div class="labels">
-  <button class="chip" data-pick="upper">بالاسینه</button><button class="chip" data-pick="mid">سینه میانی</button><button class="chip" data-pick="lower">سینه پایینی</button>
+  <button class="chip" type="button" aria-pressed="false" data-pick="upper">بالاسینه</button><button class="chip" type="button" aria-pressed="false" data-pick="mid">سینه میانی</button><button class="chip" type="button" aria-pressed="false" data-pick="lower">سینه پایینی</button>
  </div>
 </section>
 <aside class="panel side">
@@ -81,7 +81,7 @@ let chosen=null;
 function selectRegion(region){
  chosen=region;
  document.querySelectorAll('.pec').forEach(el=>el.classList.toggle('active',el.dataset.region===region));
- document.querySelectorAll('.chip').forEach(el=>el.classList.toggle('active',el.dataset.pick===region));
+ document.querySelectorAll('.chip').forEach(el=>{const active=el.dataset.pick===region;el.classList.toggle('active',active);el.setAttribute('aria-pressed',String(active));});
  const n=names[region];
  document.querySelector('#detail').innerHTML='<strong>'+n.fa+'</strong><div>'+n.en+'</div><div class="muted">شناسه مرجع: '+n.fma+'</div><div>هر دو سمت راست و چپ هم‌زمان انتخاب شده‌اند.</div>';
 }
