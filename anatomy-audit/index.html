@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ممیزی آناتومی هوشمند | فیتنس سه‌قلعه</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1a1c20;--gold:#e4b84f;--muted:#aeb2ba;--line:#34373e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f2e9;font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:980px;margin:auto;padding:22px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+h1,h2{color:var(--gold);line-height:1.5}h1{font-size:25px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}
+p{margin:6px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.metric{background:#121418;border:1px solid var(--line);border-radius:14px;padding:14px}.metric b{font-size:25px;color:var(--gold);display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--gold)}
+.badge{display:inline-block;border:1px solid #6b5830;color:var(--gold);border-radius:30px;padding:2px 10px;font-size:12px}
+a{color:var(--gold)}.warn{border-right:4px solid #d59b43;padding:8px 12px;background:#282116;border-radius:8px}
+</style></head><body><main>
+<section class="hero"><span class="badge">مرحله ۱ · ممیزی هندسه</span><h1>گزارش ممیزی آناتومی چهار حالت</h1>
+<p>این صفحه فقط گزارش فنی نسخه آزمایشی است؛ هیچ تغییری در نسخه اصلی یا اطلاعات شاگردان انجام نشده است.</p>
+<p class="muted">منبع بررسی: anatomy-chest-preview/index.html · شاخه integration/full-app-mirror-20261115</p></section>
+<section class="grid">
+<div class="metric"><b>۴ / ۴</b>حالت بدن دارای داده عضلانی</div>
+<div class="metric"><b>۱۲۴</b>ناحیه عضلانی ثبت‌شده در چهار حالت</div>
+<div class="metric"><b>۶۲</b>جفت چپ/راست قابل تطبیق در داده‌ها</div>
+<div class="metric"><b>۳</b>بخش مستقل سینه در نمای جلو</div>
+</section>
+<section class="card"><h2>تعداد ناحیه‌ها در هر نما</h2><table><thead><tr><th>نما</th><th>تعداد</th><th>جفت‌های قرینه</th><th>وضعیت</th></tr></thead><tbody>
+<tr><td>آقای جلو</td><td>۳۲</td><td>۱۶</td><td>داده قرینه موجود</td></tr><tr><td>آقای پشت</td><td>۳۰</td><td>۱۵</td><td>داده قرینه موجود</td></tr><tr><td>خانم جلو</td><td>۳۲</td><td>۱۶</td><td>داده قرینه موجود</td></tr><tr><td>خانم پشت</td><td>۳۰</td><td>۱۵</td><td>داده قرینه موجود</td></tr>
+</tbody></table></section>
+<section class="card"><h2>تفکیک سرشانه و سینه</h2><table><thead><tr><th>گروه</th><th>آقای جلو</th><th>آقای پشت</th><th>خانم جلو</th><th>خانم پشت</th></tr></thead><tbody>
+<tr><td>سرشانه جلویی</td><td>۲</td><td>—</td><td>۲</td><td>—</td></tr>
+<tr><td>سرشانه میانی</td><td>۲</td><td>۲</td><td>۲</td><td>۲</td></tr>
+<tr><td>سرشانه پشتی</td><td>—</td><td>۲</td><td>—</td><td>۲</td></tr>
+<tr><td>سینه بالایی</td><td>۲</td><td>—</td><td>۲</td><td>—</td></tr>
+<tr><td>سینه میانی</td><td>۲</td><td>—</td><td>۲</td><td>—</td></tr>
+<tr><td>سینه پایینی</td><td>۲</td><td>—</td><td>۲</td><td>—</td></tr>
+</tbody></table></section>
+<section class="card"><h2>نتیجه مهم ممیزی</h2>
+<p>در هر چهار حالت، مسیرهای SVG برای عضلات ثبت شده‌اند و شناسه‌های چپ/راست با الگوی قابل تطبیق وجود دارند. بنابراین منطق قرینه‌سازی از نظر ساختار داده پشتیبانی می‌شود.</p>
+<p>سه بخش سینه و سه بخش سرشانه نیز در داده‌ها تفکیک شده‌اند؛ سرشانه جلویی در جلو، سرشانه پشتی در پشت و سرشانه میانی در هر دو نما دیده می‌شود.</p>
+<div class="warn"><b>محدودیت:</b> وجود مسیر و شناسه به‌تنهایی دقت آناتومیکی مرزها را ثابت نمی‌کند. این مرحله ممیزی پوشش داده و ساختار است، نه تأیید علمی/پزشکی شکل عضلات. همچنین فایل مرجع فعلی چهار نما را هم‌زمان نمایش نمی‌دهد؛ چهار حالت از طریق انتخاب نما قابل دسترسی‌اند. ساخت گالری چهار نمای هم‌زمان همچنان مرحله مستقل بعدی است.</div>
+</section>
+<section class="card"><h2>گام بعدی</h2><p>مرحله بعدی باید به‌جای افزودن گروه‌های اسمی بیشتر، روی نمایش هم‌زمان چهار نما و بازبینی بصری مرزهای واقعی هر ناحیه تمرکز کند؛ سپس تعامل لمس و انتخاب قرینه روی همان چهار نما آزمایش می‌شود.</p>
+<p><a href="../anatomy-chest-preview/?v=11">بازگشت به پیش‌نمایش مرجع سینه</a></p></section>
+</main></body></html>
