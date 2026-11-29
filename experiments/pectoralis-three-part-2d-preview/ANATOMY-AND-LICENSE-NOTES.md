@@ -32,6 +32,21 @@ Important discrepancy: Anatomio's current pages associate the six objects with F
 
 The public GitHub repository's six OBJ paths are Git LFS pointers in the repository tree (131-byte pointer blobs), not the actual mesh bytes through the text-file API. The manifest confirms the indexed mesh metadata, but we have not yet loaded or visually inspected the geometry in this workflow.
 
+## Exact source-file pointers located
+
+The six expected filenames are present in the public BodyParts3D 4.3 repository. GitHub's file API returned Git LFS pointer records (not geometry bytes), allowing the exact object size and SHA-256 to be recorded:
+
+| Object | LFS size (bytes) | LFS SHA-256 |
+|---|---:|---|
+| FJ1447 right clavicular | 141,116 | `8946eb62e954e216065235ed2fd434137b5a0b7d9c53663eccb429bbcec1191a` |
+| FJ1447M left clavicular | 139,794 | `970a5628001bd21a0cc41dd6cb8e9f7425f79f0d2eee3d6c28bd713bcea9f8dc` |
+| FJ1464 right sternocostal | 556,430 | `89f0094691e07d11ce3be57ad19dc986b83aa822b74a6a7b22fe2e3af4f8939c` |
+| FJ1464M left sternocostal | 550,997 | `08ba0e1a81a15e5c4052fb2b7c8959a7a607437a885e7c32f1d4438375f0ee8c` |
+| FJ1446 right abdominal | 104,638 | `df4d9d0e3a3826543dd97bcd5ed1d0c686001a22da84a97b7a236f02b289b497` |
+| FJ1446M left abdominal | 103,613 | `1752fa0aa1b27099ec4ea74c5d303b11b0f3824915c76ac0441cdaf474140676` |
+
+The repository filenames themselves include the expected current Anatomio FMA IDs (34690/34691, 79979/79980, 45874/45875). The manifest's separate `fma_id` column instead reports broader/different concept IDs; this is a metadata crosswalk discrepancy, not evidence that the six filename identities are absent. Keep both values documented until the ontology mapping is resolved.
+
 ## What the source does and does not establish
 
 - The six source objects are independently indexed and are not inferred by slicing one whole-muscle mesh.
