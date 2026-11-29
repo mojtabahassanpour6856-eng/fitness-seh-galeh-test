@@ -47,6 +47,14 @@ The six expected filenames are present in the public BodyParts3D 4.3 repository.
 
 The repository filenames themselves include the expected current Anatomio FMA IDs (34690/34691, 79979/79980, 45874/45875). The manifest's separate `fma_id` column instead reports broader/different concept IDs; this is a metadata crosswalk discrepancy, not evidence that the six filename identities are absent. Keep both values documented until the ontology mapping is resolved.
 
+## Retrieval route investigation (2026-11-29)
+
+The repository's downloader source was inspected but **not executed** in this environment. It documents a second route that avoids Git LFS: obtain the version-stamped 4.3 element manifest from the Anatomography viewer's `get-info.cgi?version=4.3&cmd=concept-objfiles-list`, obtain the FJ-to-BP lookup from `upload-all-list`, then POST batches of FJ/BP IDs to the viewer's `download.cgi` endpoint to receive ZIP archives containing OBJ files. The downloader extracts only FJ IDs present in the authoritative 4.3 manifest and validates the downloaded files with trimesh.
+
+This is a more promising retrieval path than requesting the LFS pointer through GitHub's text API, but the endpoints are undocumented viewer endpoints and can change. No request to these endpoints, no archive download, no OBJ parsing, and no hash verification has yet occurred in this session. The six LFS SHA-256 values above remain expected values for comparison, not hashes recomputed from locally downloaded bytes.
+
+An independent Open Anatomy Atlas project also documents a BodyParts3D 4.3 fetch pipeline, but explicitly describes its BodyParts3D source as one adult male body and says it does not contain female anatomy. Therefore this source may support the male frontal contour investigation only; it cannot substantiate the female counterpart. Do not mirror the male geometry onto the female figure and label it anatomically verified.
+
 ## What the source does and does not establish
 
 - The six source objects are independently indexed and are not inferred by slicing one whole-muscle mesh.
@@ -54,7 +62,7 @@ The repository filenames themselves include the expected current Anatomio FMA ID
 - The anatomical pages explicitly mark specialist review as pending.
 - The sternocostal part is a broad chest-facing component; attachment descriptions are orientation landmarks, not exact mesh footprints.
 - The 2D SVG currently in this folder is an independent illustrative reconstruction. Its borders are provisional and have not yet been registered against source mesh coordinates.
-- No female counterpart with the same three-part mesh coverage has been verified. Do not copy the male outline onto the female figure and label it source-verified.
+- No female counterpart with the same three-part mesh coverage has been verified.
 
 ## License and provenance gate
 
