@@ -60,6 +60,7 @@ box.innerHTML=
  '<div class="quick-role" aria-label="نقش عضله"><button type="button" data-qrole="primary" class="active" aria-pressed="true">عضله اصلی</button><button type="button" data-qrole="secondary" aria-pressed="false">عضله کمکی</button></div>'+
  '<input class="quick-search" type="search" placeholder="جست‌وجوی نام علمی یا رایج عضله…" aria-label="جست‌وجوی عضله">'+
  '<nav class="quick-cats" aria-label="دسته‌بندی عضلات"></nav>'+
+ '<div class="shoulder-audit" hidden style="margin:10px 0;padding:12px;border:1px solid #c8b8e8;border-radius:14px;background:linear-gradient(135deg,#f5f0ff,#edf5ff);color:#302747;font-size:12px;line-height:1.9"><strong style="display:block;font-size:14px;margin-bottom:4px">تفکیک سه سر دلتوئید در V11</strong><div>قدامی: هندسه مستقل در نمای جلو · میانی: هندسه مستقل در هر چهار نما · خلفی: هندسه مستقل در نمای پشت.</div><div style="margin-top:5px;color:#665b7d">این‌ها گروه‌های هندسی جداگانه موجود در فایل فعلی‌اند؛ تأیید نهایی مرزهای آناتومیک نیازمند بازبینی دیداری و علمی است. هیچ هندسه تازه یا فرضی اضافه نشده.</div></div>'+
  '<div class="quick-grid"></div>'+
  '<div class="quick-status" role="status" aria-live="polite">یک کارت را انتخاب کن تا عضله متناظر در همین نمای بدن مشخص شود.</div>';
 host.appendChild(box);
@@ -99,6 +100,8 @@ function clearCardSelection(){
 }
 function render(){
  const q=search.value.trim().toLocaleLowerCase();
+ const shoulderAudit=box.querySelector('.shoulder-audit');
+ shoulderAudit.hidden=activeCat!=='سرشانه';
  const rows=all.filter(x=>(activeCat==='همه'||x.cat===activeCat)&&(!q||x.label.toLocaleLowerCase().includes(q)||x.common.toLocaleLowerCase().includes(q)||x.cat.toLocaleLowerCase().includes(q)));
  grid.innerHTML=rows.map(x=>{
   const mark=x.kind==='missing'?'هندسه موجود نیست':x.kind==='emphasis'?'تأکید تمرینی':x.kind==='region'?'ناحیه ترکیبی':'هندسه موجود';
@@ -137,6 +140,7 @@ function select(id){
  else if(!activeKeys.length) message='برای این عضله در نمای فعلی هندسه‌ای وجود ندارد؛ نمای دیگر بدن را امتحان کن.';
  else if(item.kind==='emphasis') message='هندسه مستقل این بخش هنوز ساخته نشده؛ فعلاً گروه مادر رنگی می‌شود و آن را تفکیک مستقل حساب نمی‌کنیم.';
  else if(item.kind==='region') message='این انتخاب یک ناحیه ترکیبی است و مرزبندی مستقل یک عضله محسوب نمی‌شود.';
+ else if(item.cat==='سرشانه') message='گروه هندسی مستقل '+item.label+' در این نما انتخاب شد. انتخاب از روی گروه موجود V11 انجام شده؛ مرز آناتومیک هنوز نیازمند بازبینی علمی نهایی است.';
  else message='عضله متناظر با هندسه موجود در همین نمای V11 انتخاب شد؛ سمت چپ و راست با هم مشخص شده‌اند.';
  status.textContent=message;
  render();
