@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بازبینی نواحی سینه | آناتومی هوشمند فیتنس سه‌قلعه</title>
+<style>
+:root{color-scheme:dark;--bg:#090b0f;--panel:#121720;--line:#343d49;--gold:#d4ad55;--red:#e34c4c;--blue:#48a8d7;--white:#e8e9e9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20232a,#090b0f 65%);color:#f4f0e7;font-family:Tahoma,Arial,sans-serif}
+header{padding:18px 14px;border-bottom:1px solid #34302a;background:#0c0e12;position:sticky;top:0;z-index:2}
+.wrap{max-width:980px;margin:auto}h1{font-size:clamp(18px,4vw,25px);color:var(--gold);margin:0 0 7px}.sub{font-size:12px;color:#a8a39a;line-height:1.8}
+main{max-width:980px;margin:18px auto;padding:0 12px 30px}.layout{display:grid;grid-template-columns:1fr 290px;gap:14px}
+.card{background:linear-gradient(150deg,#171d26,#10141b);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card h2{font-size:15px;margin:0;padding:13px;border-bottom:1px solid var(--line);color:#e9d8ae}
+.visual{padding:12px;display:grid;place-items:center;min-height:440px}
+svg{width:min(100%,520px);height:auto;max-height:620px}
+.bodyline{fill:#252b33;stroke:#8b929b;stroke-width:2.2;stroke-linejoin:round}
+.muscle{fill:#e5e5e2;stroke:#89919a;stroke-width:1.4;cursor:pointer;transition:fill .16s,filter .16s}
+.muscle.active{fill:var(--red);stroke:#ffb0a7;filter:drop-shadow(0 0 5px #e34c4c88)}
+.muscle.secondary{fill:var(--blue);stroke:#b8e9ff}
+.muscle:focus{outline:none;stroke:#fff;stroke-width:3}
+.zone-list{padding:12px;display:grid;gap:9px}
+.zone{width:100%;text-align:right;background:#1a2029;border:1px solid #3b4654;color:#eee;border-radius:11px;padding:12px;cursor:pointer;font:inherit}
+.zone[aria-pressed=true]{border-color:var(--gold);background:#29271f;box-shadow:inset -3px 0 var(--gold)}
+.zone b{display:block;font-size:13px}.zone small{display:block;color:#a9aeb5;margin-top:5px;font-size:10px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:0 13px 13px;font-size:11px;color:#b9bdc4}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle}
+.note{margin-top:14px;padding:13px;border:1px solid #66552f;background:#211d14;border-radius:12px;color:#d4c6a5;font-size:11px;line-height:2}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.link{display:inline-block;color:#f0d48b;text-decoration:none;border:1px solid #6b5931;border-radius:9px;padding:9px 12px;font-size:12px}
+.status{font-size:12px;color:#c9cdd2;padding:0 13px 13px;line-height:1.8}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.visual{min-height:330px}.zone-list{grid-template-columns:repeat(3,minmax(0,1fr))}.zone{padding:10px 7px}.zone b{font-size:11px}.zone small{font-size:9px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>بازبینی سه ناحیه سینه · آناتومی هوشمند</h1><div class="sub">پیش‌نمایش آزمایشی مستقل | فقط نمای جلوی مردانه · انتخاب هم‌زمان چپ و راست</div></div></header>
+<main>
+<div class="layout">
+<section class="card"><h2>نقشه نواحی قابل انتخاب</h2><div class="visual">
+<svg viewBox="90 75 180 190" role="img" aria-label="نقشه نواحی بالاسینه، سینه میانی و زیرسینه">
+<path class="bodyline" d="M183 82 C158 82 139 91 127 108 L108 119 L116 150 L130 143 L135 190 L142 251 Q183 267 224 251 L231 190 L236 143 L250 150 L258 119 L239 108 C227 91 208 82 183 82Z"/>
+<path class="bodyline" d="M176 83 Q183 94 190 83 M183 96 L183 245" fill="none" stroke="#707984" stroke-width="1.2"/>
+<path class="muscle" data-zone="upper" tabindex="0" role="button" aria-label="بالاسینه چپ" d="M124 126 Q140 105 177 116 Q174 128 176 157 Q151 158 132 147 Q122 140 124 126Z"/>
+<path class="muscle" data-zone="upper" tabindex="0" role="button" aria-label="بالاسینه راست" d="M236 126 Q220 105 183 116 Q186 128 184 157 Q209 158 228 147 Q238 140 236 126Z"/>
+<path class="muscle" data-zone="mid" tabindex="0" role="button" aria-label="سینه میانی چپ" d="M128 146 Q150 160 177 157 Q179 176 175 196 Q148 195 128 178 Q120 164 128 146Z"/>
+<path class="muscle" data-zone="mid" tabindex="0" role="button" aria-label="سینه میانی راست" d="M232 146 Q210 160 183 157 Q181 176 185 196 Q212 195 232 178 Q240 164 232 146Z"/>
+<path class="muscle" data-zone="lower" tabindex="0" role="button" aria-label="زیرسینه چپ" d="M128 177 Q151 197 176 194 L174 211 Q147 211 130 195Z"/>
+<path class="muscle" data-zone="lower" tabindex="0" role="button" aria-label="زیرسینه راست" d="M232 177 Q209 197 184 194 L186 211 Q213 211 230 195Z"/>
+</svg></div><div class="legend"><span><i class="dot" style="background:#e5e5e2"></i>غیرفعال</span><span><i class="dot" style="background:#e34c4c"></i>عضله اصلی</span><span><i class="dot" style="background:#48a8d7"></i>عضله کمکی (مرحله بعد)</span></div><div class="status" id="status">هنوز ناحیه‌ای انتخاب نشده است.</div></section>
+<aside class="card"><h2>انتخاب سریع نواحی سینه</h2><div class="zone-list">
+<button class="zone" data-pick="upper" aria-pressed="false"><b>بالاسینه</b><small>Clavicular head</small></button>
+<button class="zone" data-pick="mid" aria-pressed="false"><b>سینه میانی</b><small>Sternocostal · middle</small></button>
+<button class="zone" data-pick="lower" aria-pressed="false"><b>زیرسینه</b><small>Sternocostal · lower</small></button>
+</div></aside>
+</div>
+<div class="actions"><a class="link" href="https://mojtabahassanpour6856-eng.github.io/fitness-seh-galeh/experiments/anatomy-preview-gallery-v5.html" target="_blank" rel="noopener">مشاهده گالری چهار نمای مرجع ↗</a></div>
+<div class="note"><b>محدوده این مرحله:</b> این صفحه برای بازبینی تعامل سه ناحیه سینه ساخته شده و مسیرهای SVG آن عیناً از نمونه آزمایشی دارای سه ناحیه مستقل برداشته شده‌اند؛ با این حال، هنوز به چهار نمای اصلی منتقل نشده‌اند. این هندسه فعلاً فقط برای نمای جلوی مردانه موجود است؛ برای نمای زنانه و دو نمای پشت، مسیر معتبر و تأییدشده‌ای در این مرحله نداریم. بنابراین چیزی را حدسی تکثیر نکرده‌ام. این صفحه به نسخه اصلی اپ، اطلاعات شاگردان یا پایگاه داده متصل نیست.</div>
+</main>
+<script>
+const names={upper:'بالاسینه',mid:'سینه میانی',lower:'زیرسینه'};
+const paths=[...document.querySelectorAll('.muscle')],buttons=[...document.querySelectorAll('[data-pick]')],status=document.getElementById('status');
+function choose(zone){paths.forEach(p=>p.classList.toggle('active',p.dataset.zone===zone));buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===zone)));status.textContent=zone?'انتخاب شد: '+names[zone]+' · هر دو سمت چپ و راست هم‌زمان فعال شدند.':'هنوز ناحیه‌ای انتخاب نشده است.'}
+paths.forEach(p=>{p.addEventListener('click',()=>choose(p.dataset.zone));p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p.dataset.zone)}})});
+buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.pick)));
+</script></body></html>
