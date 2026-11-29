@@ -55,7 +55,7 @@ if(!host || typeof selectedMap!=='function' || typeof draw!=='function' || typeo
 const box=document.createElement('section');
 box.className='quick-groups';
 box.innerHTML=
- '<div class="quick-head"><h2>انتخاب سریع عضلات</h2><span class="badge">۲۵ کارت هدف عضلانی</span></div>'+
+ '<div class="quick-head"><h2>انتخاب سریع عضلات</h2><span class="badge">۲۶ کارت هدف عضلانی</span></div>'+
  '<p class="quick-sub">از کارت یا مستقیماً از روی بدن عضله را انتخاب کن. کارت‌هایی که هنوز هندسه مستقل ندارند، با برچسب مشخص شده‌اند.</p>'+
  '<div class="quick-role" aria-label="نقش عضله"><button type="button" data-qrole="primary" class="active" aria-pressed="true">عضله اصلی</button><button type="button" data-qrole="secondary" aria-pressed="false">عضله کمکی</button></div>'+
  '<input class="quick-search" type="search" placeholder="جست‌وجوی نام علمی یا رایج عضله…" aria-label="جست‌وجوی عضله">'+
@@ -83,7 +83,7 @@ function clearCardSelection(){
  if(activeCombo && state.selectedByMap[activeCombo]){
   const map=state.selectedByMap[activeCombo];
   activeKeys.forEach(k=>{
-   if(Object.prototype.hasOwnProperty.call(previousValues,k)) map[k]=previousValues[k];
+   if(previousValues[k] && previousValues[k].had) map[k]=previousValues[k].value;
    else delete map[k];
   });
  }
@@ -121,7 +121,7 @@ function select(id){
    if(item.maps.includes(m.group)){
     const k=keyFor(m,i);
     activeKeys.push(k);
-    previousValues[k]=Object.prototype.hasOwnProperty.call(map,k)?map[k]:null;
+    previousValues[k]={had:Object.prototype.hasOwnProperty.call(map,k),value:map[k]};
     map[k]=role;
    }
   });
