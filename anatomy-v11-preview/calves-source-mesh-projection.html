@@ -306,7 +306,11 @@ function renderLandmarks(side){
   if(landmarkMode[side]==='source'){
    // Undo the canvas CSS transform so stored source points refer to the untransformed stage.
    const p=calibration[side],cx=rect.width/2,cy=rect.height/2;
-   px=(px-cx-p.x)/p.scale+cx;py=(py-cy-p.y)/p.scale+cy;
+   // Invert the complete CSS transform in reverse order: translation, rotation, then scale.
+   // Omitting inverse rotation stores incorrect source landmarks whenever rotation is non-zero.
+   const dx=px-cx-p.x,dy=py-cy-p.y,a=-p.rotation*Math.PI/180;
+   const rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);
+   px=rx/Math.max(.0001,p.scale)+cx;py=ry/Math.max(.0001,p.scale)+cy;
   }
   const point={x:Math.max(0,Math.min(100,px/rect.width*100)),y:Math.max(0,Math.min(100,py/rect.height*100))};
   landmarkData[side][key]??={};landmarkData[side][key][landmarkMode[side]]=point;renderLandmarks(side);saveAuditState();
