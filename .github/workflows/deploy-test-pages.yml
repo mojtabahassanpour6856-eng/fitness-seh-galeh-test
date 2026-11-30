@@ -1,7 +1,7 @@
 name: Deploy isolated TEST app to GitHub Pages
 on:
   push:
-    branches: ["integration/full-app-mirror-20261115"]
+    branches: ["integration/full-app-mirror-20261115", "fix/workout-planner-selection-bank-20261130"]
   workflow_dispatch:
 permissions:
   actions: read
@@ -39,6 +39,34 @@ jobs:
           assert "SHELL_CACHE_NAME = 'seh-shell-v13'" in sw, 'PWA shell cache was not invalidated'
           print('PASS: first paint, early auth, legacy guard, lazy iframe, viewport and PWA cache contracts')
           PY
+      - name: Validate quick planner trainee binding and shared exercise source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text(encoding='utf-8')
+          planner = Path('experiments/workout-template-planner.html').read_text(encoding='utf-8')
+          adapter = Path('experiments/atomic-workout-rpc-adapter.js').read_text(encoding='utf-8')
+          assert 'sehWorkoutPlannerLaunchButton' in html, 'Quick planner launch button is missing'
+          assert 'window.__sehWorkoutPlannerTargetId=String(trainee.id)' in html, 'Selected trainee ID is not captured at launch'
+          assert 'window.getWorkoutPlannerContext=function()' in html, 'Parent-to-popup context bridge is missing'
+          assert ".from('exercises')" in planner, 'Quick planner must load the shared exercise catalog'
+          assert ".from('trainer_exercises')" not in planner, 'Quick planner still reads its base cards from the empty coach-only table'
+          assert ".from('exercises')" in adapter, 'Atomic save adapter must resolve the same shared catalog'
+          assert 'personalResult' not in adapter, 'Atomic save still requires a non-empty personal trainer_exercises bank'
+          m = re.search(r'<script id="SEH_WORKOUT_PLANNER_LAUNCH_FIX_V1">(.*?)</script>', html, re.S)
+          assert m, 'Quick planner launch script missing'
+          Path('/tmp/quick-planner-launch.js').write_text(m.group(1), encoding='utf-8')
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', planner, re.S)
+          target = next((x for x in scripts if 'atomicEditorBaselinePromise' in x), None)
+          assert target, 'Quick planner integration script missing'
+          Path('/tmp/quick-planner-page.js').write_text(target, encoding='utf-8')
+          print('PASS: selected trainee bridge and shared exercise catalog contracts')
+          PY
+          node --check /tmp/quick-planner-launch.js
+          node --check /tmp/quick-planner-page.js
+          node --check experiments/atomic-workout-rpc-adapter.js
       - name: Cache-bust restored approved login screen
         run: |
           python - <<'PY'
@@ -102,6 +130,7 @@ jobs:
           grep -Fq 'FITNESS SEH GALEH' "$body"
           grep -Fq 'auth-preview/connected-auth.js?v=20261125-fallback-guard-v1' "$body"
           grep -Fq 'seh-auth-first-paint-guard' "$body"
+          grep -Fq 'sehWorkoutPlannerLaunchButton' "$body"
           grep -Fq 'loading="lazy"' "$body"
           grep -Fq 'if(!window.__sehAuthRedesignConnected)buildAuthTabs();' "$body"
           grep -Fq "if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;" "$body"
