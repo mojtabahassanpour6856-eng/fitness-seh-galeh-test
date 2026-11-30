@@ -38,6 +38,7 @@ canvas{display:block;width:100%;height:440px;background:#090b10;border-radius:8p
 <div class="item"><span class="swatch" style="background:#55b7ce"></span>دوقلو · سر خارجی</div>
 <div class="item"><span class="swatch" style="background:#9b83d8"></span>نعلی</div>
 </div><div class="controls" id="controls"></div><p class="muted" id="status">در حال بارگذاری مدل منبع…</p></section>
+<section class="panel" id="projection-qa"><h2>ممیزی پوشش پروجکشن دوبعدی</h2><p class="muted">این گزارش تعداد پیکسل‌هایی را که پس از آزمون عمق به هر مش اختصاص یافته‌اند و محدوده تصویر دوبعدی آن را نشان می‌دهد. صفر بودن پیکسل می‌تواند نشانه خاموش بودن مش، خارج بودن از قاب یا مشکل پروجکشن باشد؛ این شاخص به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><div id="projection-qa-result"><div data-side="front">در انتظار پروجکشن نمای جلو…</div><div data-side="back">در انتظار پروجکشن نمای پشت…</div></div></section>
 <section class="panel" id="mesh-qa"><h2>گزارش هندسی شش مش ساق</h2><p class="muted">این ممیزی از هندسه بارگذاری‌شده محاسبه می‌شود: تعداد رأس/مثلث، ابعاد و مرکز هر مش. اختلاف چپ و راست صرفاً عددی است و به‌تنهایی اثبات‌کننده تقارن آناتومیک نیست.</p><div id="mesh-qa-result" class="landmark-report">در انتظار بارگذاری مش‌ها…</div><div class="controls"><button type="button" id="export-mesh-qa" disabled>دریافت گزارش کامل هندسه (JSON)</button></div></section>
 <section class="note"><strong>محدودیت علمی مهم:</strong> این مش‌ها از یک مدل مشتق‌شده از Z‑Anatomy استخراج شده‌اند؛ مانیفست آن‌ها را با نام‌های مستقل معرفی می‌کند، اما این خروجی توسط متخصص آناتومی بازبینی نشده است. مدل زن این مخزن نیز تغییرشکل هنری از مدل مرد است و مرجع مستقل آناتومی زن محسوب نمی‌شود؛ بنابراین در این مرحله فقط مدل مرد برای تطبیق منبع استفاده می‌شود.</section>
 <section class="note"><strong>وضعیت اتصال به V11:</strong> هنوز هیچ‌یک از این شش مش به مسیرهای SVG موجود در V11 نگاشت نشده است. قدم بعد، تعیین مقیاس/چرخش و تطبیق لندمارک‌های زانو، قوزک و تاندون آشیل است. تا آن زمان انتخاب مستقل دوقلو و نعلی در V11 فعال نمی‌شود.</section>
@@ -97,13 +98,16 @@ function draw2DOverlay(side){
  ctx.clearRect(0,0,w,h);
  const image=ctx.createImageData(w,h),pixels=image.data;
  const depthBuffer=new Float32Array(w*h);depthBuffer.fill(-Infinity);
+ const ownerBuffer=new Int8Array(w*h);ownerBuffer.fill(-1);
+ const projectedStats=[];
  const pad=.06,rangeX=Math.max(.0001,sourceFrame.size.x),rangeY=Math.max(.0001,sourceFrame.size.y);
  const scale=Math.min(w*(1-2*pad)/rangeX,h*(1-2*pad)/rangeY);
  const ox=w/2,oy=h/2,front=side==='front';
  let tested=0,visible=0;
  const project=v=>({x:ox+(front?1:-1)*(v.x-sourceFrame.center.x)*scale,y:oy-(v.y-sourceFrame.center.y)*scale,z:front?v.z:-v.z});
  const active=sourceMeshes.filter(m=>enabled.has(m.userData.sourceName));
- for(const mesh of active){
+ for(let meshIndex=0;meshIndex<active.length;meshIndex++){
+  const mesh=active[meshIndex];
   const pos=mesh.geometry.getAttribute('position'),idx=mesh.geometry.index,count=idx?idx.count:pos.count;
   const col=mesh.material.color,cr=Math.round(col.r*255),cg=Math.round(col.g*255),cb=Math.round(col.b*255);
   for(let i=0;i+2<count;i+=3){
@@ -111,6 +115,8 @@ function draw2DOverlay(side){
    const a=project(new THREE.Vector3().fromBufferAttribute(pos,ia));
    const b=project(new THREE.Vector3().fromBufferAttribute(pos,ib));
    const c=project(new THREE.Vector3().fromBufferAttribute(pos,ic));
+   const bounds=projectedStats[meshIndex]||(projectedStats[meshIndex]={name:mesh.userData.sourceName,minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});
+   for(const p of [a,b,c]){bounds.minX=Math.min(bounds.minX,p.x);bounds.minY=Math.min(bounds.minY,p.y);bounds.maxX=Math.max(bounds.maxX,p.x);bounds.maxY=Math.max(bounds.maxY,p.y);}
    const den=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
    if(Math.abs(den)<1e-8)continue;
    const minX=Math.max(0,Math.floor(Math.min(a.x,b.x,c.x))),maxX=Math.min(w-1,Math.ceil(Math.max(a.x,b.x,c.x)));
@@ -124,12 +130,27 @@ function draw2DOverlay(side){
     tested++;
     const z=wa*a.z+wb*b.z+wc*c.z,index=y*w+x;
     if(z<=depthBuffer[index])continue;
-    depthBuffer[index]=z;
+    depthBuffer[index]=z;ownerBuffer[index]=meshIndex;
     const k=index*4;pixels[k]=cr;pixels[k+1]=cg;pixels[k+2]=cb;pixels[k+3]=224;visible++;
    }
   }
  }
  ctx.putImageData(image,0,0);
+ const counts=new Uint32Array(active.length);
+ for(let i=0;i<ownerBuffer.length;i++){const owner=ownerBuffer[i];if(owner>=0)counts[owner]++;}
+ const stats=targets.map(t=>{
+  const i=active.findIndex(m=>m.userData.sourceName===t.name),b=i>=0?projectedStats[i]:null;
+  return {name:t.name,enabled:enabled.has(t.name),visiblePixels:i>=0?counts[i]:0,
+   bounds:b&&Number.isFinite(b.minX)?{x1:Math.round(b.minX/w*1000)/10,y1:Math.round(b.minY/h*1000)/10,x2:Math.round(b.maxX/w*1000)/10,y2:Math.round(b.maxY/h*1000)/10}:null};
+ });
+ window.calfProjectionAudit=window.calfProjectionAudit||{};
+ window.calfProjectionAudit[side]={width:w,height:h,activeMeshes:active.length,visiblePixels:visible,meshes:stats};
+ const qaBox=document.getElementById('projection-qa-result');
+ if(qaBox){
+  const title=side==='front'?'نمای جلو':'نمای پشت';
+  const rows=stats.map(x=>'<tr><td>'+x.name.replace('.l',' · چپ').replace('.r',' · راست')+'</td><td>'+(x.enabled?'فعال':'خاموش')+'</td><td>'+x.visiblePixels.toLocaleString('en-US')+'</td><td>'+(x.bounds?[x.bounds.x1,x.bounds.y1,x.bounds.x2,x.bounds.y2].join('٪، ')+'٪':'—')+'</td></tr>').join('');
+  qaBox.querySelector('[data-side="'+side+'"]').innerHTML='<strong>'+title+'</strong><table><thead><tr><th>عضله</th><th>وضعیت</th><th>پیکسل قابل‌مشاهده</th><th>محدوده تصویر (x1,y1,x2,y2)</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ }
  // Mirror the exact same 2D raster into the two summary canvases at the top.
  // Previously these canvases had IDs "front"/"back" but the renderer only
  // targeted "front-overlay"/"back-overlay", leaving the prominent previews black.
