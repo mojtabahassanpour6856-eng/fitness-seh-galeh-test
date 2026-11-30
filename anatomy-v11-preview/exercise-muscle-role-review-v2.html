@@ -23,11 +23,33 @@ const exercises=[
 {id:"calf",name:"ساق ایستاده",cat:"پا",primary:["CALVES"],secondary:[],confidence:"بالا",note:"گروه ساق در V11 تجمیعی است؛ گاستروکنمیوس و سولئوس به‌صورت مستقل نمایش داده نمی‌شوند. همسترینگ عضله کمکی اصلی این حرکت محسوب نمی‌شود."},
 {id:"crunch",name:"کرانچ شکم",cat:"شکم",primary:["CORE"],secondary:[],confidence:"بالا",note:"راست شکمی هدف اصلی کرانچ معمولی است. مایل‌ها در نسخه استاندارد نقش اصلی ندارند؛ برای درگیری چرخشی باید حرکت جداگانه تعریف شود."}
 ];
+const CHEST_CLIPS={
+male:{
+left:["M361.9 320.9 L509 320.9 L509 368 C470 372 418 386 361.9 398 Z","M361.9 398 C418 386 470 372 509 368 L509 421 C465 426 411 434 361.9 439 Z","M361.9 439 C411 434 465 426 509 421 L509 459.4 C461 462.4 409 456.4 361.9 459.4 Z"],
+right:["M513.8 321.4 L661.2 321.4 L661.2 398 C605 386 557 372 513.8 368 Z","M513.8 368 C557 372 605 386 661.2 398 L661.2 439 C612 434 558 426 513.8 421 Z","M513.8 421 C558 426 612 434 661.2 439 L661.2 459.2 C613 462.2 561 456.2 513.8 459.2 Z"]
+},
+female:{
+left:["M383.7 307.4 L508.5 307.4 L508.5 355 C474 360 428 377 383.7 388 Z","M383.7 388 C428 377 474 360 508.5 355 L508.5 410 C466 416 421 425 383.7 429 Z","M383.7 429 C421 425 466 416 508.5 410 L508.5 442.3 C467.8 445.3 424.4 439.3 383.7 442.3 Z"],
+right:["M511.9 308.1 L636.4 308.1 L636.4 388 C592 377 546 360 511.9 355 Z","M511.9 355 C546 360 592 377 636.4 388 L636.4 429 C599 425 554 416 511.9 410 Z","M511.9 410 C554 416 599 425 636.4 429 L636.4 441.2 C595.8 444.2 552.5 438.2 511.9 441.2 Z"]
+}};
+function addChestClips(svg,viewKey){
+if(!viewKey.endsWith("-front"))return;
+const sex=viewKey.startsWith("male")?"male":"female",regions=["clavicular","sternocostal_mid","sternocostal_lower"],defs=document.createElementNS("http://www.w3.org/2000/svg","defs");
+for(const side of ["left","right"])regions.forEach((region,index)=>{
+const clip=document.createElementNS("http://www.w3.org/2000/svg","clipPath");
+clip.setAttribute("id",viewKey+"-chest-"+sex+"-"+side+"-"+region);
+clip.setAttribute("clipPathUnits","userSpaceOnUse");
+const shape=document.createElementNS("http://www.w3.org/2000/svg","path");
+shape.setAttribute("d",CHEST_CLIPS[sex][side][index]);
+clip.appendChild(shape);defs.appendChild(clip);
+});
+svg.appendChild(defs);
+}
 const names=Object.keys(DATA),labels={"male-front":"مرد · جلو","male-back":"مرد · پشت","female-front":"زن · جلو","female-back":"زن · پشت"};
 let current=exercises[0],category="همه";const views=document.getElementById("views");
-for(const key of names){const obj=DATA[key],card=document.createElement("div");card.className="view";card.innerHTML='<h3>'+labels[key]+'</h3><div class="n"></div><svg viewBox="0 0 1024 1536"></svg>';const svg=card.querySelector("svg");
+for(const key of names){const obj=DATA[key],card=document.createElement("div");card.className="view";card.innerHTML='<h3>'+labels[key]+'</h3><div class="n"></div><svg viewBox="0 0 1024 1536"></svg>';const svg=card.querySelector("svg");addChestClips(svg,key);
 for(const p of obj.outline||[]){const el=document.createElementNS("http://www.w3.org/2000/svg","path");el.setAttribute("d",p.d);el.setAttribute("class","outline");svg.appendChild(el);}
-for(const m of obj.muscles){const el=document.createElementNS("http://www.w3.org/2000/svg","path");el.setAttribute("d",m.d);el.setAttribute("class","muscle");el.dataset.group=m.group;el.dataset.id=m.id;svg.appendChild(el);}
+for(const m of obj.muscles){const el=document.createElementNS("http://www.w3.org/2000/svg","path");el.setAttribute("d",m.d);el.setAttribute("class","muscle");el.dataset.group=m.group;el.dataset.id=m.id;if(m.clipId)el.setAttribute("clip-path","url(#"+key+"-"+m.clipId+")");svg.appendChild(el);}
 card.dataset.view=key;views.appendChild(card);}
 const cats=["همه",...new Set(exercises.map(x=>x.cat))];const catHost=document.getElementById("cats");for(const c of cats){const b=document.createElement("button");b.className="filter";b.textContent=c;b.dataset.cat=c;b.setAttribute("aria-pressed",String(c===category));catHost.appendChild(b);}
 function renderMoves(){document.querySelectorAll(".filter").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cat===category)));const host=document.getElementById("moves");host.innerHTML="";exercises.filter(x=>category==="همه"||x.cat===category).forEach(x=>{const b=document.createElement("button");b.className="move";b.setAttribute("aria-pressed",String(x.id===current.id));b.innerHTML='<span>'+x.name+'</span><small>'+x.cat+'</small>';b.addEventListener("click",()=>{current=x;renderMoves();paint();});host.appendChild(b);});}
