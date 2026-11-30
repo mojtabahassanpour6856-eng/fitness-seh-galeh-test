@@ -800,23 +800,33 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
     try{
       const baseline=await atomicEditorBaselinePromise;
       if(!baseline||baseline.error)throw new Error(baseline&&baseline.error||'نسخه اولیه برنامه در دسترس نیست؛ طراح را دوباره از پنل مربی باز کن.');
-      if(!window.opener||window.opener.closed)throw new Error('پنل مربی بسته شده است؛ هیچ تغییری ذخیره نشد.');
-      const currentContext=window.opener.getWorkoutPlannerContext();
-      if(!currentContext||String(currentContext.traineeId)!==baseline.traineeId)throw new Error('شاگرد انتخاب‌شده در پنل مربی تغییر کرده است؛ برای جلوگیری از ذخیره روی شاگرد اشتباه، طراح را ببند و دوباره باز کن.');
-      const parentDoc=window.opener.document;
-      const liveCheck=await window.SehWorkoutPersistenceAdapter.verifyLiveAccess({supabase:baseline.client,traineeId:baseline.traineeId});
-      
-      const title=String(parentDoc.getElementById('workoutTitle')?.value||'').trim()||'برنامه تمرینی';
-      const planDate=String(parentDoc.getElementById('workoutStartDate')?.value||'').trim()||new Date().toISOString().slice(0,10);
-      const goal=String(parentDoc.getElementById('workoutGoal')?.value||'').trim();
-      const notes=String(parentDoc.getElementById('workoutNotes')?.value||'').trim();
+      const parent=baseline.parent&&!baseline.parent.closed?baseline.parent:null;
+      if(parent){
+        const currentContext=parent.getWorkoutPlannerContext();
+        if(!currentContext||String(currentContext.traineeId)!==baseline.traineeId)
+          throw new Error('شاگرد انتخاب‌شده در پنل مربی تغییر کرده است؛ برای جلوگیری از ذخیره روی شاگرد اشتباه، طراح را ببند و دوباره باز کن.');
+      }
+      const parentDoc=parent?parent.document:null;
+      await window.SehWorkoutPersistenceAdapter.verifyLiveAccess({supabase:baseline.client,traineeId:baseline.traineeId});
+      const launch=baseline.launch||launchInfo||{};
+      const title=parentDoc
+        ?(String(parentDoc.getElementById('workoutTitle')?.value||'').trim()||'برنامه تمرینی')
+        :(String(launch.title||'').trim()||'برنامه تمرینی');
+      const planDate=parentDoc
+        ?(String(parentDoc.getElementById('workoutStartDate')?.value||'').trim()||new Date().toISOString().slice(0,10))
+        :(String(launch.planDate||'').trim()||new Date().toISOString().slice(0,10));
+      const goal=parentDoc?String(parentDoc.getElementById('workoutGoal')?.value||'').trim():String(launch.goal||'').trim();
+      const notes=parentDoc?String(parentDoc.getElementById('workoutNotes')?.value||'').trim():String(launch.notes||'').trim();
       const saved=await window.SehAtomicWorkoutAdapter.saveAtomically({
         supabase:baseline.client,traineeId:baseline.traineeId,snapshot:baseline.snapshot,
         planDate,title,goal,notes,trial:data
       });
-      if(window.opener.closed)throw new Error('پنل مربی هنگام ذخیره بسته شد؛ وضعیت ذخیره را در پنل مربی بررسی کن.');
-      if(typeof window.opener.loadWorkoutForClient==='function')await window.opener.loadWorkoutForClient();
-      $('status').textContent='برنامه به‌صورت اتمی ذخیره شد: '+saved.exerciseCount+' حرکت برای شاگرد انتخاب‌شده. شناسه برنامه: '+saved.planId;
+      if(parent&&!parent.closed&&typeof parent.loadWorkoutForClient==='function'){
+        try{await parent.loadWorkoutForClient();}catch(refreshError){console.warn('برنامه ذخیره شد اما تازه‌سازی پنل مربی انجام نشد:',refreshError);}
+      }
+      $('status').textContent=parent
+        ?'برنامه به‌صورت اتمی ذخیره شد: '+saved.exerciseCount+' حرکت برای شاگرد انتخاب‌شده. شناسه برنامه: '+saved.planId
+        :'برنامه به‌صورت اتمی ذخیره شد: '+saved.exerciseCount+' حرکت برای '+String(launch.traineeName||'شاگرد انتخاب‌شده')+'. به پنل مربی برگرد و فهرست برنامه را تازه‌سازی کن. شناسه برنامه: '+saved.planId;
     }catch(e){$('status').textContent='ذخیره برنامه انجام نشد: '+(e.message||String(e));}
     finally{button.disabled=false;button.textContent=oldText;}
   });
