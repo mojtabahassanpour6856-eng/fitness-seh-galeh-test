@@ -845,6 +845,10 @@ body.locked{overflow:hidden!important}
 <div class="card">
 <h2>🏋️ برنامه تمرینی</h2>
 <p class="muted">اول شاگرد را انتخاب کنید. برنامه تمرینی شامل حرکت، ست، تکرار و استراحت است.</p>
+<div id="sehWorkoutPlannerLaunchPanel" class="card" style="margin:10px 0;padding:12px;border:1px solid #b18a3c;background:#171d25">
+  <p id="sehWorkoutPlannerSelectedTrainee" class="muted" style="margin:0 0 8px">هنوز شاگردی انتخاب نشده است.</p>
+  <button id="sehWorkoutPlannerLaunchButton" type="button" onclick="openSehWorkoutPlanner()" disabled>⚡ باز کردن طراح سریع برنامه</button>
+</div>
 <div class="grid2">
 <div><label>عنوان برنامه</label><input id="workoutTitle" value=""></div>
 <div><label>تاریخ شروع برنامه تمرینی</label><input id="workoutStartDate" type="date" aria-describedby="workoutStartDateFa"><small id="workoutStartDateFa" class="muted">تاریخ شروع را انتخاب کنید.</small></div>
@@ -15861,6 +15865,71 @@ window.sehNutritionBuilderBridge={
 })();
 </script>
 
+
+<script id="SEH_WORKOUT_PLANNER_LAUNCH_FIX_V1">
+(function(){
+  'use strict';
+  const byId=id=>document.getElementById(id);
+  function selectedTrainee(){
+    try{if(typeof currentClient!=='undefined'&&currentClient)return currentClient;}catch(e){}
+    return window.currentClient||null;
+  }
+  function coachProfile(){
+    try{return (typeof authProfile!=='undefined'&&authProfile)||window.authProfile||null;}catch(e){return window.authProfile||null;}
+  }
+  window.syncWorkoutPlannerLaunchUI=function(){
+    const trainee=selectedTrainee();
+    const label=byId('sehWorkoutPlannerSelectedTrainee');
+    const button=byId('sehWorkoutPlannerLaunchButton');
+    const name=trainee&&(trainee.name||trainee.full_name);
+    if(label)label.textContent=trainee&&trainee.id
+      ?'شاگرد انتخاب‌شده: '+(name||'بدون نام')+' — طراح سریع برای همین شاگرد باز می‌شود.'
+      :'هنوز شاگردی انتخاب نشده است؛ ابتدا از فهرست شاگردان یک نفر را انتخاب کن.';
+    if(button)button.disabled=!(trainee&&trainee.id&&coachProfile()?.role==='coach'&&window.AUTH_SUPABASE);
+  };
+  window.getWorkoutPlannerContext=function(){
+    const trainee=selectedTrainee();
+    const client=window.AUTH_SUPABASE;
+    const targetId=String(window.__sehWorkoutPlannerTargetId||'');
+    if(!trainee||!trainee.id)throw new Error('ابتدا شاگرد را در پنل مربی انتخاب کن.');
+    if(coachProfile()?.role!=='coach')throw new Error('دسترسی مربی تأیید نشد؛ دوباره وارد پنل مربی شو.');
+    if(!targetId||String(trainee.id)!==targetId)throw new Error('شاگرد انتخاب‌شده تغییر کرده است؛ طراح را ببند و برای شاگرد فعلی دوباره باز کن.');
+    if(!client||!client.auth||typeof client.rpc!=='function'||typeof client.from!=='function')throw new Error('اتصال احرازشده پنل مربی آماده نیست؛ دوباره وارد شو.');
+    return {supabase:client,traineeId:targetId};
+  };
+  window.openSehWorkoutPlanner=function(){
+    const trainee=selectedTrainee();
+    if(!trainee||!trainee.id){alert('ابتدا یک شاگرد را از فهرست شاگردان انتخاب کن.');window.syncWorkoutPlannerLaunchUI();return;}
+    if(coachProfile()?.role!=='coach'||!window.AUTH_SUPABASE){alert('نشست معتبر مربی پیدا نشد؛ دوباره وارد پنل مربی شو.');return;}
+    window.__sehWorkoutPlannerTargetId=String(trainee.id);
+    const url=new URL('./experiments/workout-template-planner.html',window.location.href).href;
+    const popupName='sehWorkoutPlanner_'+String(trainee.id).replace(/[^a-zA-Z0-9_-]/g,'_');
+    const popup=window.open(url,popupName,'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes');
+    if(!popup)alert('مرورگر پنجره طراح را مسدود کرده است؛ اجازه بازشدن پنجره را بده و دوباره بزن.');
+    else window.__sehWorkoutPlannerWindow=popup;
+  };
+  const priorSelect=window.selectClient;
+  if(typeof priorSelect==='function'&&!window.__sehWorkoutPlannerSelectSync){
+    window.selectClient=function(){
+      const result=priorSelect.apply(this,arguments);
+      Promise.resolve(result).finally(()=>window.syncWorkoutPlannerLaunchUI());
+      return result;
+    };
+    window.__sehWorkoutPlannerSelectSync=true;
+  }
+  const priorShow=window.showSection;
+  if(typeof priorShow==='function'&&!window.__sehWorkoutPlannerShowSync){
+    window.showSection=function(id,button){
+      const result=priorShow.apply(this,arguments);
+      if(id==='workout')window.syncWorkoutPlannerLaunchUI();
+      return result;
+    };
+    window.__sehWorkoutPlannerShowSync=true;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.syncWorkoutPlannerLaunchUI,{once:true});
+  else window.syncWorkoutPlannerLaunchUI();
+})();
+</script>
 </body></html>
 
 <script id="seh-session-accessor-terminal-override-v2">
