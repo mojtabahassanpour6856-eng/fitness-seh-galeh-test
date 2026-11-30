@@ -64,22 +64,26 @@ function buildControls(){
 }
 let sourceMeshes=[],sourceFrame=null;
 function lockSourceFrame(fullScene){
- // Keep the coordinate frame of the WHOLE source body. Framing only the six calf
- // meshes makes them expand to fill the canvas, which is a crop/overlay, not a
- // body-relative 2D projection that can be registered against the V11 full-body SVG.
- const box=new THREE.Box3();
+ // Keep the full-body bounds as anatomical context, but project into a calf-region
+ // viewport: the V11 SVG used below has a calf-only viewBox (300 990 420 440),
+ // not a full-body canvas. Using full-body bounds as the projection viewport
+ // would shrink the calves to a tiny strip and make registration impossible.
+ const bodyBox=new THREE.Box3();
  if(fullScene){
   fullScene.updateMatrixWorld(true);
-  fullScene.traverse(obj=>{if(obj.isMesh)box.expandByObject(obj);});
+  fullScene.traverse(obj=>{if(obj.isMesh)bodyBox.expandByObject(obj);});
  }
- if(box.isEmpty()){
-  const fallback=new THREE.Group();
-  sourceMeshes.forEach(m=>fallback.add(m.clone()));
-  box.setFromObject(fallback);
- }
- if(box.isEmpty())return;
- const size=box.getSize(new THREE.Vector3());
- sourceFrame={center:box.getCenter(new THREE.Vector3()),size,min:box.min.clone(),max:box.max.clone(),maxDim:Math.max(size.x,size.y,size.z)};
+ const calfBox=new THREE.Box3();
+ sourceMeshes.forEach(mesh=>calfBox.expandByObject(mesh));
+ if(calfBox.isEmpty())return;
+ const bodySize=bodyBox.isEmpty()?calfBox.getSize(new THREE.Vector3()):bodyBox.getSize(new THREE.Vector3());
+ const calfSize=calfBox.getSize(new THREE.Vector3());
+ const center=calfBox.getCenter(new THREE.Vector3());
+ // Add modest margins so the six source surfaces do not touch the canvas edges.
+ const padX=Math.max(calfSize.x*.18,bodySize.x*.008);
+ const padY=Math.max(calfSize.y*.10,bodySize.y*.004);
+ const size=new THREE.Vector3(calfSize.x+padX*2,calfSize.y+padY*2,calfSize.z);
+ sourceFrame={center,size,min:calfBox.min.clone(),max:calfBox.max.clone(),maxDim:Math.max(size.x,size.y,size.z),bodyBounds:{min:bodyBox.min.clone(),max:bodyBox.max.clone(),size:bodySize},viewport:'calf-region'};
 }
 function draw2DOverlay(side){
  const canvas=document.getElementById(side+'-overlay');if(!canvas||!sourceFrame)return;
