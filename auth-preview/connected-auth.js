@@ -24,6 +24,32 @@ const blocks=[...trainee.querySelectorAll('.trainee-auth-block')];
 for(const b of blocks){const h=b.querySelector('h3')?.textContent||'';if(h.includes('ورود شاگرد'))b.classList.add('seh-login-block');if(h.includes('درخواست ثبت‌نام'))b.classList.add('seh-reg-block');}
 document.getElementById('sehTraineeMount').appendChild(trainee);
 document.getElementById('sehCoachMount').appendChild(coach);
+/* Bind the coach submit button after the auth form is moved into its live mount.
+   This avoids relying on the legacy inline onclick surviving DOM reconstruction. */
+const coachLoginButton=coach.querySelector('button');
+if(coachLoginButton&&!coachLoginButton.dataset.sehDirectLoginBound){
+coachLoginButton.dataset.sehDirectLoginBound='true';
+coachLoginButton.type='button';
+coachLoginButton.onclick=null;
+coachLoginButton.style.pointerEvents='auto';
+coachLoginButton.style.touchAction='manipulation';
+coachLoginButton.addEventListener('click',function(event){
+event.preventDefault();
+event.stopImmediatePropagation();
+const login=window.loginApp;
+if(typeof login!=='function'){
+error.textContent='کد ورود مربی هنوز آماده نشده است؛ صفحه را تازه‌سازی کنید.';
+error.style.display='block';
+return;
+}
+error.style.display='none';
+Promise.resolve().then(()=>login()).catch(function(failure){
+console.error('[SEH direct coach login click]',failure);
+error.textContent=failure&&failure.message?failure.message:'خطا هنگام اجرای ورود مربی.';
+error.style.display='block';
+});
+},true);
+}
 const registration=trainee.querySelector('.seh-reg-block');if(registration){document.getElementById('sehRegisterMount').appendChild(registration);registration.style.display='block';}
 function moveRecovery(){const p=document.getElementById('sehRecoveryStudentPanel'),m=document.getElementById('sehRecoveryMount');if(p&&m&&p.parentElement!==m)m.appendChild(p);}
 window.sehAuthNavigate=function(v){root.dataset.sehView=v;if(v==='recovery'&&!document.getElementById('sehRecoveryStudentPanel')){root.dataset.sehView='trainee';error.textContent='بخش بازیابی رمز هنوز بارگذاری نشده است؛ چند لحظه بعد دوباره تلاش کنید.';error.style.display='block';}else{error.style.display='none';}moveRecovery();};
