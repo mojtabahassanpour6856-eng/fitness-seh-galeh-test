@@ -51,7 +51,7 @@ function buildControls(){
 let sourceMeshes=[];
 function renderAll(){
  renderers.forEach(({scene,camera,renderer,group})=>{
-  group.clear();
+  group.clear();group.position.set(0,0,0);
   sourceMeshes.filter(m=>enabled.has(m.userData.sourceName)).forEach(m=>group.add(m.clone()));
   const box=new THREE.Box3().setFromObject(group);
   if(!box.isEmpty()){
@@ -72,8 +72,8 @@ new GLTFLoader().load(URL,gltf=>{
   const n=obj.userData?.sourceName||obj.userData?.source_name||obj.name;
   if(obj.isMesh && names.has(n)){
    const t=targets.find(x=>x.name===n);
-   const mesh=obj.clone();mesh.geometry=obj.geometry.clone();mesh.material=new THREE.MeshStandardMaterial({color:t.color,roughness:.72,metalness:0,side:THREE.DoubleSide});
-   mesh.userData.sourceName=n;mesh.updateMatrixWorld(true);sourceMeshes.push(mesh);
+   const mesh=new THREE.Mesh(obj.geometry.clone(),new THREE.MeshStandardMaterial({color:t.color,roughness:.72,metalness:0,side:THREE.DoubleSide}));
+   mesh.geometry.applyMatrix4(obj.matrixWorld);mesh.userData.sourceName=n;sourceMeshes.push(mesh);
   }
  });
  const found=new Set(sourceMeshes.map(x=>x.userData.sourceName));
