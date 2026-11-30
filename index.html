@@ -15663,9 +15663,10 @@ window.sehNutritionBuilderBridge={
       var bar=document.getElementById('authUserBar');
       var appVisible=!!(document.body&&!document.body.classList.contains('locked')&&screen&&screen.style.display==='none'&&bar&&bar.style.display!=='none');
       if(appVisible){
-        console.error('[SEH auth] Post-login initialization failed after the authenticated shell became visible.',error);
-        if(typeof window.showAuthError==='function')window.showAuthError('ورود انجام شده، اما بارگذاری یکی از بخش‌ها کامل نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید؛ نشست شما حفظ شده است.');
-        throw error;
+        /* Authentication and the coach shell are already active. A failure in a
+           later optional dashboard enhancer must not be reported as a failed login. */
+        console.error('[SEH auth] Optional post-login enhancement failed after the authenticated shell became visible; keeping the signed-in app active.',error);
+        return;
       }
       throw error;
     });
