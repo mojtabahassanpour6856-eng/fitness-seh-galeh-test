@@ -59,7 +59,7 @@ const canvases=[{id:'front',z:1,source:'front'},{id:'back',z:-1,source:'back'}],
 function setStatus(t){document.getElementById('status').textContent=t}
 function buildControls(){
  const root=document.getElementById('controls');
- targets.forEach(t=>{const b=document.createElement('button');b.textContent=t.label;b.style.borderColor='#596273';b.dataset.name=t.name;b.onclick=()=>{enabled.has(t.name)?enabled.delete(t.name):enabled.add(t.name);b.classList.toggle('off',!enabled.has(t.name));renderAll()};root.appendChild(b)});
+ targets.forEach(t=>{const b=document.createElement('button');b.textContent=t.label;b.style.borderColor='#596273';b.dataset.name=t.name;b.onclick=()=>{enabled.has(t.name)?enabled.delete(t.name):enabled.add(t.name);b.classList.toggle('off',!enabled.has(t.name));renderAll();draw2DOverlay('front');draw2DOverlay('back')};root.appendChild(b)});
 }
 let sourceMeshes=[],sourceFrame=null;
 function lockSourceFrame(){
@@ -193,5 +193,5 @@ function renderLandmarks(side){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calf-landmarks-'+side+'.json';a.click();URL.revokeObjectURL(url);
  });
 });
-window.addEventListener('resize',()=>{renderers.forEach(({renderer})=>{const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)});renderAll()});
+window.addEventListener('resize',()=>{renderers.forEach(({renderer})=>{const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)});renderAll();draw2DOverlay('front');draw2DOverlay('back')});
 </script></body></html>
