@@ -230,10 +230,15 @@ function transformedLandmark(side,point){
 const fitLimitWarnings={front:[],back:[]};
 function fitLandmarks(side){
  const stage=document.getElementById(side+'-stage'),w=stage.clientWidth,h=stage.clientHeight;
- const pairs=Object.values(landmarkData[side]).filter(e=>e.v11&&e.source);
- if(pairs.length<2){setStatus('برای تراز خودکار، دست‌کم دو نشانه متناظر را در هر دو لایه ثبت کن.');return;}
+ const required=['knee','ankle','achilles'];
+ const missing=required.filter(key=>!landmarkData[side][key]?.v11||!landmarkData[side][key]?.source);
+ if(missing.length){setStatus('تراز خودکار متوقف شد؛ هر سه نقطه زیر زانو، قوزک و آشیل باید هم روی V11 و هم روی مش ثبت شوند.');return;}
+ const pairs=required.map(key=>landmarkData[side][key]);
  const src=pairs.map(e=>({x:e.source.x/100*w,y:e.source.y/100*h}));
  const dst=pairs.map(e=>({x:e.v11.x/100*w,y:e.v11.y/100*h}));
+ const minSeparation=12;
+ const tooClose=points=>points.some((p,i)=>points.slice(i+1).some(q=>Math.hypot(p.x-q.x,p.y-q.y)<minSeparation));
+ if(tooClose(src)||tooClose(dst)){setStatus('تراز خودکار متوقف شد؛ دو نقطه یا بیشتر بیش از حد به هم نزدیک‌اند. جای زیر زانو، قوزک و آشیل را با فاصله واقعی دوباره ثبت کن.');return;}
  const mean=a=>a.reduce((s,p)=>({x:s.x+p.x/a.length,y:s.y+p.y/a.length}),{x:0,y:0});
  const cs=mean(src),cd=mean(dst);
  let dot=0,cross=0,denominator=0,targetVariance=0;
@@ -285,6 +290,10 @@ function renderLandmarks(side){
   const dx=fitted.x-target.x,dy=fitted.y-target.y;
   return {key,dx,dy,distance:Math.hypot(dx,dy)};
  });
+ const completeness=['knee','ankle','achilles'].map(key=>{
+  const e=landmarkData[side][key]||{},label=landmarkNames[key];
+  return '<span class="'+(e.v11&&e.source?'ok':'warn')+'">'+label+': V11 '+(e.v11?'✓':'—')+' / مش '+(e.source?'✓':'—')+'</span>';
+ }).join('　·　');
  const rows=Object.entries(landmarkData[side]).map(([key,e])=>{
   const a=e.v11,b=e.source;if(!a&&!b)return '';
   const label=landmarkNames[key],fmt=p=>p?p.x.toFixed(1)+'% / '+p.y.toFixed(1)+'%':'—';
@@ -296,14 +305,14 @@ function renderLandmarks(side){
  }).join('');
  const report=document.querySelector('.landmark-tools[data-side="'+side+'"] .landmark-report');
  if(!pairs.length){
-  report.innerHTML=rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p class="warn">برای محاسبه خطای تطبیق، هر نشانه باید هم روی V11 و هم روی مش ثبت شود.</p>':'هنوز نقطه‌ای ثبت نشده است.';
+  report.innerHTML='<p>وضعیت ثبت نقاط: '+completeness+'</p>'+(rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>هنوز نقطه‌ای ثبت نشده است.</p>')+'<p class="warn">برای تراز معتبر، هر سه نقطه باید روی هر دو لایه ثبت شوند.</p>';
   return;
  }
  const rms=Math.sqrt(errors.reduce((sum,e)=>sum+e.distance*e.distance,0)/errors.length);
  const max=Math.max(...errors.map(e=>e.distance));
  const rmsPct=diagonal?rms/diagonal*100:0,maxPct=diagonal?max/diagonal*100:0;
  const limitNote=fitLimitWarnings[side].length?'<p class="warn">هشدار محدودیت تراز خودکار: '+fitLimitWarnings[side].join('؛ ')+'. پارامترهای درخواستی از محدوده ابزار خارج بوده و بریده شده‌اند.</p>':'';
- report.innerHTML='<div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div>'+limitNote+'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
+ report.innerHTML='<p>وضعیت ثبت نقاط: '+completeness+'</p><div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div>'+limitNote+'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
 }
 ['front','back'].forEach(side=>{
  const tools=document.querySelector('.landmark-tools[data-side="'+side+'"]'),stage=document.getElementById(side+'-stage');
