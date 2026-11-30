@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:440px;background:#090b10;border-radius:8p
 <div class="item"><span class="swatch" style="background:#55b7ce"></span>دوقلو · سر خارجی</div>
 <div class="item"><span class="swatch" style="background:#9b83d8"></span>نعلی</div>
 </div><div class="controls" id="controls"></div><p class="muted" id="status">در حال بارگذاری مدل منبع…</p></section>
-<section class="panel" id="projection-qa"><h2>ممیزی پوشش پروجکشن دوبعدی</h2><p class="muted">این گزارش تعداد پیکسل‌هایی را که پس از آزمون عمق به هر مش اختصاص یافته‌اند و محدوده تصویر دوبعدی آن را نشان می‌دهد. صفر بودن پیکسل می‌تواند نشانه خاموش بودن مش، خارج بودن از قاب یا مشکل پروجکشن باشد؛ این شاخص به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><div id="projection-qa-result"><div data-side="front">در انتظار پروجکشن نمای جلو…</div><div data-side="back">در انتظار پروجکشن نمای پشت…</div></div><div class="controls"><button type="button" id="export-projection-qa" disabled>دریافت گزارش پوشش پروجکشن (JSON)</button></div></section>
+<section class="panel" id="projection-qa"><div class="controls"><button type="button" id="export-audit-state">خروجی کامل داده‌های ممیزی (JSON)</button><button type="button" id="import-audit-state">واردکردن فایل ممیزی (JSON)</button><input type="file" id="import-audit-file" accept=".json,application/json" hidden></div><p class="muted">فایل کامل شامل تنظیمات، لندمارک‌ها و مرزهای ثبت‌شده جلو و پشت است. فایل را نگه دار تا بتوانی داده‌ها را بین گوشی و رایانه منتقل کنی.</p><h2>ممیزی پوشش پروجکشن دوبعدی</h2><p class="muted">این گزارش تعداد پیکسل‌هایی را که پس از آزمون عمق به هر مش اختصاص یافته‌اند و محدوده تصویر دوبعدی آن را نشان می‌دهد. صفر بودن پیکسل می‌تواند نشانه خاموش بودن مش، خارج بودن از قاب یا مشکل پروجکشن باشد؛ این شاخص به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><div id="projection-qa-result"><div data-side="front">در انتظار پروجکشن نمای جلو…</div><div data-side="back">در انتظار پروجکشن نمای پشت…</div></div><div class="controls"><button type="button" id="export-projection-qa" disabled>دریافت گزارش پوشش پروجکشن (JSON)</button></div></section>
 <section class="panel" id="mesh-qa"><h2>گزارش هندسی شش مش ساق</h2><p class="muted">این ممیزی از هندسه بارگذاری‌شده محاسبه می‌شود: تعداد رأس/مثلث، ابعاد و مرکز هر مش. اختلاف چپ و راست صرفاً عددی است و به‌تنهایی اثبات‌کننده تقارن آناتومیک نیست.</p><div id="mesh-qa-result" class="landmark-report">در انتظار بارگذاری مش‌ها…</div><div class="controls"><button type="button" id="export-mesh-qa" disabled>دریافت گزارش کامل هندسه (JSON)</button></div></section>
 <section class="note"><strong>محدودیت علمی مهم:</strong> این مش‌ها از یک مدل مشتق‌شده از Z‑Anatomy استخراج شده‌اند؛ مانیفست آن‌ها را با نام‌های مستقل معرفی می‌کند، اما این خروجی توسط متخصص آناتومی بازبینی نشده است. مدل زن این مخزن نیز تغییرشکل هنری از مدل مرد است و مرجع مستقل آناتومی زن محسوب نمی‌شود؛ بنابراین در این مرحله فقط مدل مرد برای تطبیق منبع استفاده می‌شود.</section>
 <section class="note"><strong>وضعیت اتصال به V11:</strong> هنوز هیچ‌یک از این شش مش به مسیرهای SVG موجود در V11 نگاشت نشده است. قدم بعد، تعیین مقیاس/چرخش و تطبیق لندمارک‌های زانو، قوزک و تاندون آشیل است. تا آن زمان انتخاب مستقل دوقلو و نعلی در V11 فعال نمی‌شود.</section>
@@ -340,6 +340,37 @@ document.querySelectorAll('.landmark-tools').forEach(tools=>{
  tools.querySelector('.landmark-row').appendChild(button);
 });
 restoreAuditState();
+function validateAuditPayload(data){
+ if(!data||typeof data!=='object'||!data.schema||!['seh-galeh-calf-audit-v2','seh-galeh-calf-audit-v3'].includes(data.schema))throw new Error('نسخه فایل ممیزی شناخته نشد.');
+ if(!data.state||typeof data.state!=='object')throw new Error('ساختار داده‌ها ناقص است.');
+ for(const side of ['front','back']){
+  const s=data.state;
+  if(s.calibration?.[side]!==undefined&&(!s.calibration[side]||typeof s.calibration[side]!=='object'))throw new Error('ساختار تنظیمات '+side+' نامعتبر است.');
+  for(const key of ['landmarkData','contourData'])if(s[key]?.[side]!==undefined&&(!s[key][side]||typeof s[key][side]!=='object'||Array.isArray(s[key][side])))throw new Error('ساختار نقاط '+side+' نامعتبر است.');
+ }
+ return data.state;
+}
+document.getElementById('export-audit-state').addEventListener('click',()=>{
+ const payload={schema:'seh-galeh-calf-audit-v3',generatedAt:new Date().toISOString(),source:'calves-source-mesh-projection',state:{calibration,landmarkData,contourData},note:'Coordinates and calibration are visual audit data only; they do not establish anatomical correctness.'};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='seh-galeh-calf-audit-complete.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+document.getElementById('import-audit-state').addEventListener('click',()=>document.getElementById('import-audit-file').click());
+document.getElementById('import-audit-file').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error('حجم فایل بیش از ۲ مگابایت است.');
+  const parsed=JSON.parse(await file.text()),state=validateAuditPayload(parsed);
+  for(const side of ['front','back']){
+   const p=state.calibration?.[side];if(p)Object.assign(calibration[side],{x:Number.isFinite(p.x)?Math.max(-300,Math.min(300,p.x)):0,y:Number.isFinite(p.y)?Math.max(-300,Math.min(300,p.y)):0,scale:Number.isFinite(p.scale)?Math.max(.5,Math.min(1.8,p.scale)):1,rotation:Number.isFinite(p.rotation)?Math.max(-25,Math.min(25,p.rotation)):0,opacity:Number.isFinite(p.opacity)?Math.max(0,Math.min(1,p.opacity)):.65});
+   landmarkData[side]=state.landmarkData?.[side]||{};
+   contourData[side]=state.contourData?.[side]||{};
+   applyCalibration(side);renderLandmarks(side);
+   document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop,p=calibration[side],v=prop==='scale'?Math.round(p.scale*100):prop==='opacity'?Math.round(p.opacity*100):Math.round(p[prop]);input.value=String(v);input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':prop==='rotation'?v+'°':String(v);});
+  }
+  saveAuditState();setStatus('فایل ممیزی با موفقیت وارد شد؛ داده‌های جلو و پشت بازیابی شدند.');
+ }catch(error){setStatus('ورود فایل انجام نشد: '+error.message);}
+ finally{event.target.value='';}
+});
 document.querySelectorAll('.cal-controls input').forEach(input=>{
  const p=calibration[input.dataset.target],prop=input.dataset.prop;
  const value=prop==='scale'?Math.round(p.scale*100):prop==='opacity'?Math.round(p.opacity*100):Math.round(p[prop]);
