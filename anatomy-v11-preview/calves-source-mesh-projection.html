@@ -279,8 +279,8 @@ new GLTFLoader().load(URL,gltf=>{
 ['front','back'].forEach(side=>{const stage=document.getElementById(side+'-stage');const source=document.querySelector('.v11-grid .view:nth-child('+ (side==='front'?1:2)+') svg');if(stage&&source)stage.querySelector('.overlay-svg').appendChild(source.cloneNode(true));});
 const calibration={front:{x:0,y:0,scale:1,rotation:0,opacity:.65},back:{x:0,y:0,scale:1,rotation:0,opacity:.65}};
 const AUDIT_STORAGE_KEY='seh-galeh-calf-projection-audit-v2';
-function saveAuditState(){try{localStorage.setItem(AUDIT_STORAGE_KEY,JSON.stringify({calibration,landmarkData}));}catch(e){console.warn('Audit state could not be saved',e);}}
-function restoreAuditState(){try{const saved=JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY)||'null');if(!saved)return;['front','back'].forEach(side=>{const p=saved.calibration?.[side];if(p){calibration[side].x=Number.isFinite(p.x)?Math.max(-300,Math.min(300,p.x)):0;calibration[side].y=Number.isFinite(p.y)?Math.max(-300,Math.min(300,p.y)):0;calibration[side].scale=Number.isFinite(p.scale)?Math.max(.5,Math.min(2,p.scale)):1;calibration[side].rotation=Number.isFinite(p.rotation)?Math.max(-45,Math.min(45,p.rotation)):0;calibration[side].opacity=Number.isFinite(p.opacity)?Math.max(0,Math.min(1,p.opacity)):.65;}const marks=saved.landmarkData?.[side];if(marks&&typeof marks==='object')landmarkData[side]=marks;});}catch(e){console.warn('Saved audit state is invalid',e);}}
+function saveAuditState(){try{localStorage.setItem(AUDIT_STORAGE_KEY,JSON.stringify({calibration,landmarkData,contourData}));}catch(e){console.warn('Audit state could not be saved',e);}}
+function restoreAuditState(){try{const saved=JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY)||'null');if(!saved)return;['front','back'].forEach(side=>{const p=saved.calibration?.[side];if(p){calibration[side].x=Number.isFinite(p.x)?Math.max(-300,Math.min(300,p.x)):0;calibration[side].y=Number.isFinite(p.y)?Math.max(-300,Math.min(300,p.y)):0;calibration[side].scale=Number.isFinite(p.scale)?Math.max(.5,Math.min(2,p.scale)):1;calibration[side].rotation=Number.isFinite(p.rotation)?Math.max(-45,Math.min(45,p.rotation)):0;calibration[side].opacity=Number.isFinite(p.opacity)?Math.max(0,Math.min(1,p.opacity)):.65;}const marks=saved.landmarkData?.[side];if(marks&&typeof marks==='object')landmarkData[side]=marks;const contours=saved.contourData?.[side];if(contours&&typeof contours==='object')contourData[side]=contours;});}catch(e){console.warn('Saved audit state is invalid',e);}}
 
 function applyCalibration(side){const c=document.getElementById(side+'-overlay');const p=calibration[side];if(c){c.style.transformOrigin='50% 50%';c.style.transform='translate('+p.x+'px,'+p.y+'px) rotate('+p.rotation+'deg) scale('+p.scale+')';c.style.opacity=String(p.opacity);}}
 function transformedLandmark(side,point){
@@ -327,11 +327,18 @@ document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListene
 const landmarkNames={knee:'زیر زانو',ankle:'قوزک',achilles:'آشیل'};
 document.querySelectorAll('.landmark-tools').forEach(tools=>{
  const side=tools.dataset.side,button=document.createElement('button');
+ const contourSelect=document.createElement('select');contourSelect.setAttribute('data-contour','');contourSelect.innerHTML='<option value="">ثبت لندمارک معمولی</option>'+contourLegs.flatMap(([leg])=>contourLevels.flatMap(([level])=>contourEdges.map(([edge])=>{const key=leg+':'+level+':'+edge;return '<option value="'+key+'">'+contourLabel(key)+'</option>';}))).join('');tools.querySelector('.landmark-row').prepend(contourSelect);
+ const contourHint=document.createElement('p');contourHint.className='landmark-hint';contourHint.textContent='برای ممیزی نسبت عرض: یک نقطه را از فهرست انتخاب کن، لایه V11 یا مش را بزن و همان لبه را در همان ارتفاع لمس کن. برای هر پا، ۴ تراز × ۲ لبه ثبت می‌شود.';tools.querySelector('.landmark-hint').after(contourHint);
  button.type='button';button.textContent='تراز خودکار با نقاط';button.className='fit-landmarks';
  button.addEventListener('click',()=>fitLandmarks(side));
  tools.querySelector('.landmark-row').appendChild(button);
 });
 const landmarkData={front:{},back:{}},landmarkMode={front:'v11',back:'v11'};
+const contourData={front:{},back:{}};
+const contourLevels=[['knee','زیر زانو'],['widest','پهن‌ترین بخش ساق'],['narrow','باریک‌ترین بخش ساق'],['ankle','بالای قوزک']];
+const contourLegs=[['imageLeft','پای سمت چپ تصویر'],['imageRight','پای سمت راست تصویر']];
+const contourEdges=[['inner','لبه رو به خط وسط'],['outer','لبه بیرونی']];
+const contourLabel=key=>{const [leg,level,edge]=key.split(':');return contourLegs.find(x=>x[0]===leg)[1]+' · '+contourLevels.find(x=>x[0]===level)[1]+' · '+contourEdges.find(x=>x[0]===edge)[1];};
 restoreAuditState();
 document.querySelectorAll('.cal-controls input').forEach(input=>{
  const p=calibration[input.dataset.target],prop=input.dataset.prop;
@@ -341,6 +348,7 @@ document.querySelectorAll('.cal-controls input').forEach(input=>{
 });
 function renderLandmarks(side){
  const layer=document.getElementById(side+'-markers');if(!layer)return;layer.innerHTML='';
+ Object.entries(contourData[side]).forEach(([key,entry])=>['v11','source'].forEach(kind=>{const p=entry[kind];if(!p)return;const pin=document.createElement('span');pin.className='landmark-pin '+(kind==='source'?'source':'');pin.style.left=p.x+'%';pin.style.top=p.y+'%';pin.textContent=key.split(':')[0]==='imageLeft'?'چ':'ر';pin.title=contourLabel(key)+' · '+(kind==='v11'?'V11':'مش منبع');pin.style.borderRadius='3px';layer.appendChild(pin);}));
  Object.entries(landmarkData[side]).forEach(([key,entry])=>['v11','source'].forEach(kind=>{
   const p=entry[kind];if(!p)return;const pin=document.createElement('span');pin.className='landmark-pin '+(kind==='source'?'source':'');pin.style.left=p.x+'%';pin.style.top=p.y+'%';pin.textContent=key==='knee'?'ز':key==='ankle'?'ق':'آ';pin.title=landmarkNames[key]+' · '+(kind==='v11'?'V11':'مش منبع');layer.appendChild(pin);
  }));
@@ -364,6 +372,8 @@ function renderLandmarks(side){
   const distance=a&&b?Math.hypot(fitted.x-a.x/100*w,fitted.y-a.y/100*h).toFixed(1)+' px':'—';
   return '<tr><td>'+label+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td class="delta">'+(a&&b?dx+'px , '+dy+'px':'—')+'</td><td class="delta">'+distance+'</td></tr>';
  }).join('');
+ const contourRows=contourLegs.flatMap(([leg,legLabel])=>contourLevels.map(([level,levelLabel])=>{const a=contourData[side][leg+':'+level+':inner']||{},b=contourData[side][leg+':'+level+':outer']||{};if(!a.v11||!b.v11||!a.source||!b.source)return '<tr><td>'+legLabel+'</td><td>'+levelLabel+'</td><td colspan="3">مرزها ناقص است</td></tr>';const v11Width=Math.abs(a.v11.x-b.v11.x)/100*w;const srcA=transformedLandmark(side,a.source),srcB=transformedLandmark(side,b.source);const meshWidth=Math.abs(srcA.x-srcB.x);const ratio=v11Width>0?meshWidth/v11Width:0;return '<tr><td>'+legLabel+'</td><td>'+levelLabel+'</td><td>'+v11Width.toFixed(1)+' px</td><td>'+meshWidth.toFixed(1)+' px</td><td class="delta">'+(ratio*100).toFixed(1)+'٪</td></tr>'; })).join('');
+ const contourSummary='<h3>نسبت عرض مش به مرز ساق V11</h3><p>هر ردیف فقط وقتی معتبر است که دو لبه در همان تراز روی هر دو لایه ثبت شده باشند. درصد ۱۰۰٪ یعنی عرض تصویری برابر؛ این مقایسه به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><table><thead><tr><th>پا</th><th>تراز</th><th>عرض V11</th><th>عرض مش</th><th>نسبت</th></tr></thead><tbody>'+contourRows+'</tbody></table>';
  const report=document.querySelector('.landmark-tools[data-side="'+side+'"] .landmark-report');
  if(!pairs.length){
   report.innerHTML='<p>وضعیت ثبت نقاط: '+completeness+'</p>'+(rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>هنوز نقطه‌ای ثبت نشده است.</p>')+'<p class="warn">برای تراز معتبر، هر سه نقطه باید روی هر دو لایه ثبت شوند.</p>';
@@ -379,7 +389,7 @@ function renderLandmarks(side){
  const tools=document.querySelector('.landmark-tools[data-side="'+side+'"]'),stage=document.getElementById(side+'-stage');
  tools.querySelectorAll('[data-layer]').forEach(btn=>btn.addEventListener('click',()=>{landmarkMode[side]=btn.dataset.layer;tools.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('selected',b===btn));}));
  stage.addEventListener('click',event=>{
-  const rect=stage.getBoundingClientRect(),key=tools.querySelector('[data-landmark]').value;
+  const rect=stage.getBoundingClientRect(),key=tools.querySelector('[data-landmark]').value,contourKey=tools.querySelector('[data-contour]').value;
   let px=event.clientX-rect.left,py=event.clientY-rect.top;
   if(landmarkMode[side]==='source'){
    // Undo the canvas CSS transform so stored source points refer to the untransformed stage.
@@ -391,11 +401,11 @@ function renderLandmarks(side){
    px=rx/Math.max(.0001,p.scale)+cx;py=ry/Math.max(.0001,p.scale)+cy;
   }
   const point={x:Math.max(0,Math.min(100,px/rect.width*100)),y:Math.max(0,Math.min(100,py/rect.height*100))};
-  landmarkData[side][key]??={};landmarkData[side][key][landmarkMode[side]]=point;renderLandmarks(side);saveAuditState();
+  if(contourKey){contourData[side][contourKey]??={};contourData[side][contourKey][landmarkMode[side]]=point;}else{landmarkData[side][key]??={};landmarkData[side][key][landmarkMode[side]]=point;}renderLandmarks(side);saveAuditState();
  });
- tools.querySelector('[data-clear]').addEventListener('click',()=>{landmarkData[side]={};renderLandmarks(side);saveAuditState();});
+ tools.querySelector('[data-clear]').addEventListener('click',()=>{landmarkData[side]={};contourData[side]={};renderLandmarks(side);saveAuditState();});
  tools.querySelector('[data-export]').addEventListener('click',()=>{
-  const payload={view:side,units:'percent_of_overlay_stage',calibration:calibration[side],landmarks:landmarkData[side],note:'Source coordinates are corrected for the overlay CSS transform. No anatomical mapping is implied.'};
+  const payload={view:side,units:'percent_of_overlay_stage',calibration:calibration[side],landmarks:landmarkData[side],calfContourLandmarks:contourData[side],note:'Source coordinates are corrected for the overlay CSS transform. No anatomical mapping is implied.'};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calf-landmarks-'+side+'.json';a.click();URL.revokeObjectURL(url);
  });
