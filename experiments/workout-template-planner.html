@@ -640,40 +640,54 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
     }
   })();
 
-  // Replace the demo list with the authenticated coach's personal exercise bank.
+  // Use the same shared exercise catalog that the workout selector and
+  // persistence adapter use. The coach-only trainer_exercises table is optional
+  // custom metadata and may legitimately be empty; it is not the base catalog.
   atomicEditorBaselinePromise.then(async baseline => {
     if (!baseline || baseline.error) {
-      $('bankStatus').textContent = 'برای نمایش بانک تمرین شخصی، طراح را از پنل مربی باز کن.';
+      $('bankStatus').textContent = 'برای دریافت بانک حرکات، طراح را از دکمه داخل پنل مربی باز کن.';
       return;
     }
     try {
-      const result = await baseline.client.from('trainer_exercises')
-        .select('id,name,target_muscle,category,equipment,coach_note')
-        .order('name', { ascending: true });
+      const result = await baseline.client.from('exercises')
+        .select('id,name,category,muscle_group,equipment,instructions')
+        .order('name', { ascending: true })
+        .order('id', { ascending: true });
       if (result.error) throw result.error;
       const rows = result.data || [];
-      if (!rows.length) {
+      const score = row => ['category','muscle_group','equipment','instructions']
+        .reduce((n,key)=>n+(String(row[key]||'').trim()?1:0),0);
+      const uniqueByName = new Map();
+      rows.forEach(row => {
+        const name=String(row.name||'').trim();
+        const key=name.normalize('NFKC').replace(/[\u200c\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').toLocaleLowerCase('fa');
+        if(!name||!key)return;
+        const previous=uniqueByName.get(key);
+        if(!previous||score(row)>score(previous))uniqueByName.set(key,row);
+      });
+      const catalogRows=Array.from(uniqueByName.values());
+      if (!catalogRows.length) {
         exerciseLibrary = {};
         renderExerciseBank();
-        $('bankStatus').textContent = 'بانک تمرین شخصی خالی است یا دسترسی به آن تأیید نشد.';
+        $('bankStatus').textContent = 'فهرست اصلی حرکات خالی است یا دسترسی خواندن آن تأیید نشد.';
         return;
       }
       const groups = {};
       const classify = row => {
-        const raw = String(row.target_muscle || row.category || 'سایر').trim();
-        const s = raw.toLocaleLowerCase('fa');
-        if (s.includes('سینه') || s.includes('chest')) return 'سینه';
-        if (s.includes('پشت') || s.includes('زیربغل') || s.includes('back')) return 'پشت';
-        if (s.includes('پا') || s.includes('leg') || s.includes('quad') || s.includes('hamstring')) return 'پا';
-        if (s.includes('سرشانه') || s.includes('شانه') || s.includes('shoulder')) return 'سرشانه';
-        if (s.includes('جلو بازو') || s.includes('biceps')) return 'جلو بازو';
-        if (s.includes('پشت بازو') || s.includes('triceps')) return 'پشت بازو';
-        if (s.includes('شکم') || s.includes('abs')) return 'شکم';
-        if (s.includes('باسن') || s.includes('glute')) return 'باسن';
-        if (s.includes('ساق') || s.includes('calf')) return 'ساق';
+        const raw = String(row.category || row.muscle_group || 'سایر').trim();
+        const value = raw.toLocaleLowerCase('fa');
+        if (value.includes('سینه') || value.includes('chest')) return 'سینه';
+        if (value.includes('پشت') || value.includes('زیربغل') || value.includes('back')) return 'پشت';
+        if (value.includes('پا') || value.includes('leg') || value.includes('quad') || value.includes('hamstring') || value.includes('باسن') || value.includes('glute') || value.includes('ساق')) return 'پا';
+        if (value.includes('سرشانه') || value.includes('شانه') || value.includes('shoulder')) return 'سرشانه';
+        if (value.includes('جلو بازو') || value.includes('biceps')) return 'جلو بازو';
+        if (value.includes('پشت بازو') || value.includes('triceps')) return 'پشت بازو';
+        if (value.includes('شکم') || value.includes('abs')) return 'شکم';
+        if (value.includes('کاردیو') || value.includes('قلبی')) return 'کاردیو';
+        if (value.includes('اصلاحی')) return 'اصلاحی';
         return raw || 'سایر';
       };
-      rows.forEach(row => {
+      catalogRows.forEach(row => {
         const name = String(row.name || '').trim();
         if (!name) return;
         const category = classify(row);
@@ -681,9 +695,6 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
         if (!groups[category].includes(name)) groups[category].push(name);
       });
       exerciseLibrary = groups;
-      // The planner must never inject demo movements into a real coach's workout.
-      // The textarea starts empty; all new movements are chosen from trainer_exercises.
-      const uniqueNames = [...new Set(rows.map(row => String(row.name || '').trim()).filter(Boolean))];
       const select = $('bankCategory');
       const existing = new Set(Array.from(select.options).map(option => option.value));
       Object.keys(groups).sort((a,b)=>a.localeCompare(b,'fa')).forEach(category => {
@@ -697,9 +708,9 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
       if (!Object.keys(groups).includes(select.value) && select.value !== 'همه') select.value = 'همه';
       renderExerciseBank();
       buildMobileComposer();
-      $('bankStatus').textContent = 'بانک تمرین شخصی مربی بارگذاری شد: ' + rows.length + ' حرکت. انتخاب حرکت‌ها از همین بانک انجام می‌شود.';
+      $('bankStatus').textContent = 'بانک حرکات مشترک بارگذاری شد: ' + catalogRows.length + ' حرکت یکتا از ' + rows.length + ' رکورد. کارت‌های عضلانی و انتخاب حرکت از همین منبع هستند.';
     } catch (error) {
-      $('bankStatus').textContent = 'خواندن بانک تمرین شخصی ناموفق بود: ' + (error && error.message || String(error));
+      $('bankStatus').textContent = 'خواندن بانک اصلی حرکات ناموفق بود: ' + (error && error.message || String(error));
     }
   });
 
