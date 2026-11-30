@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تشخیص پروژکشن ساق V11</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111318;color:#eee;font:14px/1.8 Tahoma,Arial,sans-serif}
 main{max-width:900px;margin:auto;padding:14px}.box{background:#1b2029;border:1px solid #394150;border-radius:13px;padding:14px;margin:0 0 12px}
@@ -39,9 +39,8 @@ async function run(){
  for(const c of Object.values(canvases)){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height)}
  status('۱/۵ · تلاش برای دریافت ماژول Three.js از jsDelivr…');
  try{
-  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-  status('۲/۵ · ماژول Three.js دریافت شد. تلاش برای دریافت GLTFLoader…');
-  const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  status('۲/۵ · دریافت بسته مستقل GLTFLoader به‌همراه وابستگی‌های داخلی…');
+  const {GLTFLoader}=await import('https://esm.sh/three-stdlib@2.29.4?bundle');
   status('۳/۵ · کتابخانه‌ها آماده‌اند. در حال دریافت فایل مدل GLB…');
   const loader=new GLTFLoader();
   const url='https://raw.githubusercontent.com/slfresh/fitmitwith-anatomy-atlas/master/models/full-body-male-mobile.glb';
