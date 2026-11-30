@@ -58,7 +58,7 @@ jobs:
           m = re.search(r'<script id="SEH_WORKOUT_PLANNER_LAUNCH_FIX_V1">(.*?)</script>', html, re.S)
           assert m, 'Quick planner launch script missing'
           Path('/tmp/quick-planner-launch.js').write_text(m.group(1), encoding='utf-8')
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', planner, re.S)
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', planner, re.S)
           target = next((x for x in scripts if 'atomicEditorBaselinePromise' in x), None)
           assert target, 'Quick planner integration script missing'
           Path('/tmp/quick-planner-page.js').write_text(target, encoding='utf-8')
