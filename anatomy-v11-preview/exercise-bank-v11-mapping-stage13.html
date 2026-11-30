@@ -24,7 +24,7 @@ select{max-width:310px;width:100%;font-size:12px}.status{white-space:pre-wrap;co
 <p class="muted">این صفحه فقط فایل JSON انتخاب‌شده را در همین مرورگر پردازش می‌کند. اتصال زنده به Supabase ندارد، هیچ داده‌ای ارسال نمی‌کند و هیچ رکوردی را تغییر نمی‌دهد.</p>
 <section class="card">
 <h2>۱) ورود خروجی بانک تمرین شخصی مربی</h2>
-<p>از خروجی جدول <b>trainer_exercises</b> استفاده کن. فیلدهای موردنیاز: <b>id, name, target_muscle, category, equipment, coach_note</b>. آرایه JSON یا ساختار <b>{ "exercises": [...] }</b> پذیرفته می‌شود.</p>
+<p>برای گرفتن خروجی امن، در طراح آزمایشی برنامه تمرینی که از پنل مربی باز می‌کنی، پس از بارگذاری بانک شخصی روی دکمه «خروجی JSON بانک شخصی برای ممیزی آناتومی» بزن؛ این دکمه فقط ردیف‌هایی را که با نشست احرازشده مربی و RLS خوانده شده‌اند، در فایل محلی ذخیره می‌کند. سپس همان فایل را اینجا انتخاب کن. فیلدهای موردنیاز: <b>id, name, target_muscle, category, equipment, coach_note</b>. آرایه JSON یا ساختار <b>{ "exercises": [...] }</b> پذیرفته می‌شود.</p>
 <div class="toolbar"><label class="file-label" for="file">انتخاب فایل JSON بانک مربی</label><input id="file" type="file" accept=".json,application/json"><button class="secondary" id="clear">پاک‌کردن داده واردشده</button></div>
 <p id="status" class="status">هنوز فایلی بارگذاری نشده است.</p>
 </section>
