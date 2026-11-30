@@ -38,6 +38,7 @@ canvas{display:block;width:100%;height:440px;background:#090b10;border-radius:8p
 <div class="item"><span class="swatch" style="background:#55b7ce"></span>دوقلو · سر خارجی</div>
 <div class="item"><span class="swatch" style="background:#9b83d8"></span>نعلی</div>
 </div><div class="controls" id="controls"></div><p class="muted" id="status">در حال بارگذاری مدل منبع…</p></section>
+<section class="panel" id="mesh-qa"><h2>گزارش هندسی شش مش ساق</h2><p class="muted">این ممیزی از هندسه بارگذاری‌شده محاسبه می‌شود: تعداد رأس/مثلث، ابعاد و مرکز هر مش. اختلاف چپ و راست صرفاً عددی است و به‌تنهایی اثبات‌کننده تقارن آناتومیک نیست.</p><div id="mesh-qa-result" class="landmark-report">در انتظار بارگذاری مش‌ها…</div><div class="controls"><button type="button" id="export-mesh-qa" disabled>دریافت گزارش کامل هندسه (JSON)</button></div></section>
 <section class="note"><strong>محدودیت علمی مهم:</strong> این مش‌ها از یک مدل مشتق‌شده از Z‑Anatomy استخراج شده‌اند؛ مانیفست آن‌ها را با نام‌های مستقل معرفی می‌کند، اما این خروجی توسط متخصص آناتومی بازبینی نشده است. مدل زن این مخزن نیز تغییرشکل هنری از مدل مرد است و مرجع مستقل آناتومی زن محسوب نمی‌شود؛ بنابراین در این مرحله فقط مدل مرد برای تطبیق منبع استفاده می‌شود.</section>
 <section class="note"><strong>وضعیت اتصال به V11:</strong> هنوز هیچ‌یک از این شش مش به مسیرهای SVG موجود در V11 نگاشت نشده است. قدم بعد، تعیین مقیاس/چرخش و تطبیق لندمارک‌های زانو، قوزک و تاندون آشیل است. تا آن زمان انتخاب مستقل دوقلو و نعلی در V11 فعال نمی‌شود.</section>
 <section class="note muted">اعتبار و مجوز: مدل‌های مشتق‌شده تحت CC BY‑SA 4.0 منتشر شده‌اند. انتساب: “Z‑Anatomy – The libre 3D atlas of anatomy – CC‑BY‑SA 4.0”; “BodyParts3D – The Database Center for Life Science”. <a href="https://github.com/slfresh/fitmitwith-anatomy-atlas" target="_blank" rel="noopener">مخزن مدل و نقشه مش‌ها</a> · <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">منبع رسمی Z‑Anatomy</a>.</section>
@@ -103,6 +104,32 @@ function draw2DOverlay(side){
  }
  ctx.restore();
 }
+let meshQaReport=null;
+function buildMeshQaReport(){
+ const rows=sourceMeshes.map(mesh=>{
+  mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
+  const size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());
+  const pos=mesh.geometry.getAttribute('position'),idx=mesh.geometry.index;
+  return {name:mesh.userData.sourceName,vertices:pos?.count||0,triangles:idx?Math.floor(idx.count/3):Math.floor((pos?.count||0)/3),
+   bounds:{min:{x:b.min.x,y:b.min.y,z:b.min.z},max:{x:b.max.x,y:b.max.y,z:b.max.z}},
+   dimensions:{x:size.x,y:size.y,z:size.z},center:{x:center.x,y:center.y,z:center.z}};
+ });
+ const pairs=[['Medial head of gastrocnemius.l','Medial head of gastrocnemius.r'],['Lateral head of gastrocnemius.l','Lateral head of gastrocnemius.r'],['Soleus muscle.l','Soleus muscle.r']];
+ const symmetry=pairs.map(([left,right])=>{
+  const a=rows.find(x=>x.name===left),b=rows.find(x=>x.name===right);
+  if(!a||!b)return {left,right,status:'missing'};
+  const pct=(x,y)=>Math.abs(x-y)/Math.max(Math.abs(x),Math.abs(y),1e-9)*100;
+  return {left,right,dimensionDeltaPercent:{x:pct(a.dimensions.x,b.dimensions.x),y:pct(a.dimensions.y,b.dimensions.y),z:pct(a.dimensions.z,b.dimensions.z)},vertexCountDelta:Math.abs(a.vertices-b.vertices),triangleCountDelta:Math.abs(a.triangles-b.triangles)};
+ });
+ meshQaReport={generatedAt:new Date().toISOString(),source:URL,coordinateNote:'Bounds are in the source GLB coordinate frame after mesh world transforms; units are model units (reported as metres by source page metadata).',meshCount:rows.length,expectedMeshCount:targets.length,missing:targets.map(t=>t.name).filter(n=>!rows.some(x=>x.name===n)),meshes:rows,leftRightComparison:symmetry};
+ const box=document.getElementById('mesh-qa-result');
+ box.innerHTML='<p class="'+(rows.length===targets.length?'ok':'warn')+'">مش‌های پیدا شده: '+rows.length+' از '+targets.length+'</p><table><thead><tr><th>ساختار</th><th>رأس</th><th>مثلث</th><th>ابعاد X × Y × Z</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.name.replace('.l',' · چپ').replace('.r',' · راست')+'</td><td>'+x.vertices.toLocaleString('en-US')+'</td><td>'+x.triangles.toLocaleString('en-US')+'</td><td>'+[x.dimensions.x,x.dimensions.y,x.dimensions.z].map(v=>v.toFixed(4)).join(' × ')+'</td></tr>').join('')+'</tbody></table><p>مقایسه ابعاد چپ/راست (% اختلاف): '+symmetry.map(x=>x.status==='missing'?'مش ناقص':x.left.split(' ')[0]+' '+[x.dimensionDeltaPercent.x,x.dimensionDeltaPercent.y,x.dimensionDeltaPercent.z].map(v=>v.toFixed(1)+'%').join(' / ')).join(' · ')+'</p>';
+ document.getElementById('export-mesh-qa').disabled=false;
+}
+document.getElementById('export-mesh-qa').addEventListener('click',()=>{
+ if(!meshQaReport)return;const blob=new Blob([JSON.stringify(meshQaReport,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calf-source-mesh-qa.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 function renderAll(){
  draw2DOverlay('front');draw2DOverlay('back');
 }
@@ -120,6 +147,7 @@ new GLTFLoader().load(URL,gltf=>{
   }
  });
  lockSourceFrame();
+ buildMeshQaReport();
  const found=new Set(sourceMeshes.map(x=>x.userData.sourceName));
  const missing=targets.filter(x=>!found.has(x.name)).map(x=>x.name);
  // 2D projection intentionally does not create a WebGL context. This keeps it usable on phones/browsers where WebGL is unavailable.
