@@ -15741,12 +15741,17 @@ window.sehNutritionBuilderBridge={
   }
   function selectedTrainee(){
     const live=(typeof currentClient!=='undefined'&&currentClient&&currentClient.id)?currentClient:window.currentClient;
+    // The live selection always wins; the stable ID is only a recovery fallback.
+    if(live&&live.id){
+      window.__sehCoachSelectedTraineeId=String(live.id);
+      return live;
+    }
     const stable=String(window.__sehCoachSelectedTraineeId||'');
     if(stable && (typeof clients !== 'undefined' && Array.isArray(clients))){
       const found=clients.find(x=>String(x.id)===stable);
       if(found)return found;
     }
-    return live&&live.id?live:null;
+    return null;
   }
   function updateTraineeStatus(){
     const box=document.getElementById('workoutTraineeStatus');
@@ -15909,6 +15914,9 @@ window.sehNutritionBuilderBridge={
     target?.scrollIntoView({behavior:'smooth',block:'center'});
   };
   updateTraineeStatus();
+  if(!document.body.classList.contains('locked') && typeof authProfile!=='undefined' && authProfile?.role==='coach'){
+    setTimeout(()=>{ if(typeof window.loadLibraryExercises==='function') window.loadLibraryExercises(); },0);
+  }
 })();
 </script>
 </body></html>
