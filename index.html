@@ -1387,6 +1387,14 @@ function renderCoachSelectedTraineeHeader(){
 }
 function selectClient(id){
   currentClient=clients.find(x=>String(x.id)===String(id));if(!currentClient)return;
+  // Publish the selection synchronously, before any asynchronous profile loaders run.
+  window.currentClient=currentClient;
+  window.__sehCoachSelectedTraineeId=String(currentClient.id);
+  const workoutStatus=document.getElementById('workoutTraineeStatus');
+  if(workoutStatus){
+    workoutStatus.textContent='شاگرد انتخاب‌شده: '+(currentClient.name||currentClient.full_name||'بدون نام')+' — طراح سریع برای همین شاگرد آماده است.';
+    workoutStatus.dataset.traineeId=String(currentClient.id);
+  }
   renderCoachSelectedTraineeHeader();
   if(typeof window.sehUseCalorieTrainee==="function")window.sehUseCalorieTrainee(currentClient.id);
   $("pn").value=currentClient.name||"";$("page").value=currentClient.age??"";$("pbirth").value=window.isoToJalaliDate?window.isoToJalaliDate(currentClient.birth_date)||"":"";$("pweight").value=currentClient.weight??"";
@@ -15810,8 +15818,23 @@ window.sehNutritionBuilderBridge={
     window.__sehCoachSelectedTraineeId=String(trainee.id);
     window.__sehWorkoutPlannerTargetId=String(trainee.id);
     updateTraineeStatus();
+    // One-time, short-lived same-origin handoff for Android/PWA browsers that
+    // open a new tab without preserving window.opener.
+    const launch={
+      version:1,createdAt:Date.now(),traineeId:String(trainee.id),
+      traineeName:String(trainee.name||trainee.full_name||'شاگرد'),
+      supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_KEY,
+      authStorageKey:window.AUTH_SUPABASE?.auth?.storageKey||null,
+      title:String(document.getElementById('workoutTitle')?.value||'').trim(),
+      planDate:String(document.getElementById('workoutStartDate')?.value||'').trim(),
+      goal:String(document.getElementById('workoutGoal')?.value||'').trim(),
+      notes:String(document.getElementById('workoutNotes')?.value||'').trim()
+    };
+    try{localStorage.setItem('sehWorkoutPlannerLaunchV1',JSON.stringify(launch));}
+    catch(error){alert('انتقال امن انتخاب شاگرد به طراح ممکن نشد: '+(error.message||String(error)));return;}
     const url=new URL('./experiments/workout-template-planner.html',window.location.href).href;
-    const popup=window.open(url,'sehWorkoutPlanner','popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes');
+    const popupName='sehWorkoutPlanner_'+String(trainee.id).replace(/[^a-zA-Z0-9_-]/g,'_');
+    const popup=window.open(url,popupName,'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes');
     if(!popup)alert('مرورگر پنجره طراحی را مسدود کرد؛ اجازه بازشدن پنجره را بده و دوباره بزن.');
   };
 
