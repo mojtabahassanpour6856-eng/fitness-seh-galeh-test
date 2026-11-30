@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پروژکشن دوبعدی مش‌های مستقل ساق · ممیزی V11</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111318;color:#eee;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+main{max-width:1100px;margin:auto;padding:18px}.hero,.panel,.note{background:#1c2028;border:1px solid #343b48;border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:21px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:#aeb8c7;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.view{background:#0d1016;border:1px solid #343b48;border-radius:12px;padding:10px;min-width:0}
+canvas{display:block;width:100%;height:440px;background:#090b10;border-radius:8px}.viewhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.badge{font-size:11px;background:#303846;padding:3px 8px;border-radius:20px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.item{display:flex;align-items:center;gap:6px;background:#11151c;border-radius:8px;padding:5px 9px;font-size:12px}.swatch{width:12px;height:12px;border-radius:3px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #485263;background:#252c37;color:#fff;padding:8px 12px;border-radius:8px;font:inherit;font-size:12px}button.off{opacity:.35;text-decoration:line-through}
+.note strong{color:#f0c77b}.ok{color:#9fe0ad}.warn{color:#f2c77b}a{color:#91c7ff}
+@media(max-width:700px){main{padding:10px}.grid{grid-template-columns:1fr}canvas{height:390px}h1{font-size:18px}}
+</style></head><body><main>
+<section class="hero"><h1>ممیزی مرحله بعد ساق · پروژکشن دوبعدی مش‌های منبع</h1>
+<p>در این صفحه، شش مش نام‌گذاری‌شده از مدل منبع در نمای روبه‌رو و پشت به‌صورت تصویر دوبعدی نمایش داده می‌شوند. این صفحه ابزار بررسی منبع است؛ مدل سه‌بعدی به V11 یا اپلیکیشن اضافه نشده است.</p>
+<div class="muted">منبع مدل: Z‑Anatomy / BodyParts3D · خروجی مشتق‌شده از مخزن عمومی Fit Mit With · واحد مختصات متر · محور Y بالا · نمای قدامی +Z</div>
+</section>
+<div class="grid">
+<section class="view"><div class="viewhead"><h2>نمای قدامی · Front</h2><span class="badge">پروژکشن دوبعدی</span></div><canvas id="front"></canvas></section>
+<section class="view"><div class="viewhead"><h2>نمای خلفی · Back</h2><span class="badge">پروژکشن دوبعدی</span></div><canvas id="back"></canvas></section>
+</div>
+<section class="panel"><h2>کنترل نمایش ساختارها</h2><div class="legend">
+<div class="item"><span class="swatch" style="background:#e5a04b"></span>دوقلو · سر داخلی</div>
+<div class="item"><span class="swatch" style="background:#55b7ce"></span>دوقلو · سر خارجی</div>
+<div class="item"><span class="swatch" style="background:#9b83d8"></span>نعلی</div>
+</div><div class="controls" id="controls"></div><p class="muted" id="status">در حال بارگذاری مدل منبع…</p></section>
+<section class="note"><strong>محدودیت علمی مهم:</strong> این مش‌ها از یک مدل مشتق‌شده از Z‑Anatomy استخراج شده‌اند؛ مانیفست آن‌ها را با نام‌های مستقل معرفی می‌کند، اما این خروجی توسط متخصص آناتومی بازبینی نشده است. مدل زن این مخزن نیز تغییرشکل هنری از مدل مرد است و مرجع مستقل آناتومی زن محسوب نمی‌شود؛ بنابراین در این مرحله فقط مدل مرد برای تطبیق منبع استفاده می‌شود.</section>
+<section class="note"><strong>وضعیت اتصال به V11:</strong> هنوز هیچ‌یک از این شش مش به مسیرهای SVG موجود در V11 نگاشت نشده است. قدم بعد، تعیین مقیاس/چرخش و تطبیق لندمارک‌های زانو، قوزک و تاندون آشیل است. تا آن زمان انتخاب مستقل دوقلو و نعلی در V11 فعال نمی‌شود.</section>
+<section class="note muted">اعتبار و مجوز: مدل‌های مشتق‌شده تحت CC BY‑SA 4.0 منتشر شده‌اند. انتساب: “Z‑Anatomy – The libre 3D atlas of anatomy – CC‑BY‑SA 4.0”; “BodyParts3D – The Database Center for Life Science”. <a href="https://github.com/slfresh/fitmitwith-anatomy-atlas" target="_blank" rel="noopener">مخزن مدل و نقشه مش‌ها</a> · <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">منبع رسمی Z‑Anatomy</a>.</section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const URL='https://raw.githubusercontent.com/slfresh/fitmitwith-anatomy-atlas/master/models/full-body-male-mobile.glb';
+const targets=[
+ {name:'Medial head of gastrocnemius.l',label:'دوقلو داخلی · چپ',color:0xe5a04b},
+ {name:'Medial head of gastrocnemius.r',label:'دوقلو داخلی · راست',color:0xe5a04b},
+ {name:'Lateral head of gastrocnemius.l',label:'دوقلو خارجی · چپ',color:0x55b7ce},
+ {name:'Lateral head of gastrocnemius.r',label:'دوقلو خارجی · راست',color:0x55b7ce},
+ {name:'Soleus muscle.l',label:'نعلی · چپ',color:0x9b83d8},
+ {name:'Soleus muscle.r',label:'نعلی · راست',color:0x9b83d8}
+];
+const canvases=[{id:'front',z:1},{id:'back',z:-1}], enabled=new Set(targets.map(x=>x.name)), renderers=[];
+function setStatus(t){document.getElementById('status').textContent=t}
+function buildControls(){
+ const root=document.getElementById('controls');
+ targets.forEach(t=>{const b=document.createElement('button');b.textContent=t.label;b.style.borderColor='#596273';b.dataset.name=t.name;b.onclick=()=>{enabled.has(t.name)?enabled.delete(t.name):enabled.add(t.name);b.classList.toggle('off',!enabled.has(t.name));renderAll()};root.appendChild(b)});
+}
+let sourceMeshes=[];
+function renderAll(){
+ renderers.forEach(({scene,camera,renderer,group})=>{
+  group.clear();
+  sourceMeshes.filter(m=>enabled.has(m.userData.sourceName)).forEach(m=>group.add(m.clone()));
+  const box=new THREE.Box3().setFromObject(group);
+  if(!box.isEmpty()){
+   const center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
+   group.position.sub(center);
+   const maxDim=Math.max(size.x,size.y,size.z);
+   camera.left=-maxDim*.72;camera.right=maxDim*.72;camera.top=maxDim*.92;camera.bottom=-maxDim*.92;camera.near=.001;camera.far=20;camera.position.set(0,0,canvases.find(x=>x.id===renderer.domElement.id).z*maxDim*3);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+  }
+  renderer.render(scene,camera);
+ });
+}
+buildControls();
+setStatus('در حال دریافت فایل GLB منبع (حدود 2.5 مگابایت)…');
+new GLTFLoader().load(URL,gltf=>{
+ const names=new Set(targets.map(x=>x.name));
+ gltf.scene.updateMatrixWorld(true);
+ gltf.scene.traverse(obj=>{
+  const n=obj.userData?.sourceName||obj.userData?.source_name||obj.name;
+  if(obj.isMesh && names.has(n)){
+   const t=targets.find(x=>x.name===n);
+   const mesh=obj.clone();mesh.geometry=obj.geometry.clone();mesh.material=new THREE.MeshStandardMaterial({color:t.color,roughness:.72,metalness:0,side:THREE.DoubleSide});
+   mesh.userData.sourceName=n;mesh.updateMatrixWorld(true);sourceMeshes.push(mesh);
+  }
+ });
+ const found=new Set(sourceMeshes.map(x=>x.userData.sourceName));
+ const missing=targets.filter(x=>!found.has(x.name)).map(x=>x.name);
+ canvases.forEach(v=>{
+  const canvas=document.getElementById(v.id),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  renderer.setClearColor(0x090b10,1);
+  const scene=new THREE.Scene();scene.add(new THREE.AmbientLight(0xffffff,1.5));
+  const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(2,4,5);scene.add(light);
+  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.001,20);
+  const group=new THREE.Group();scene.add(group);
+  renderers.push({scene,camera,renderer,group});
+ });
+ if(missing.length)setStatus('هشدار: بعضی نام‌ها در GLB پیدا نشدند: '+missing.join('، '));
+ else setStatus('بارگذاری موفق: هر ۶ مش مستقل پیدا شد. با دکمه‌ها هر ساختار را جداگانه روشن/خاموش کن.');
+ renderAll();
+},undefined,e=>{console.error(e);setStatus('بارگذاری فایل منبع ناموفق بود. اگر CDN یا مخزن در شبکه در دسترس نیست، صفحه را با اینترنت دیگر دوباره باز کن.')});
+window.addEventListener('resize',()=>{renderers.forEach(({renderer})=>{const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)});renderAll()});
+</script></body></html>
