@@ -13106,8 +13106,11 @@ body.workout-output.workout-compact{
       if(typeof window.loadLibraryExercises==='function')try{await window.loadLibraryExercises();}catch(e){console.warn('بارگذاری بانک حرکات انجام نشد',e);}
       var err=document.getElementById('authError');if(err)err.style.display='none';
     }catch(e){
-      console.error(e);
-      showError(e&&e.message?e.message:String(e));
+      var detail=String(e&&e.message?e.message:e||'خطای نامشخص');
+      window.__sehCoachLoginLastError={message:detail,at:new Date().toISOString(),source:'seh-coach-login-recovery-20261015'};
+      console.error('[coach-login-recovery] sign-in failed:',e);
+      showError('خطای واقعی ورود مربی: '+detail);
+      throw e; // Preserve the failure so the outer login diagnostic cannot replace it with a generic message.
     }finally{
       if(btn){btn.disabled=false;btn.textContent=oldText||'🔐 ورود مربی';}
     }
