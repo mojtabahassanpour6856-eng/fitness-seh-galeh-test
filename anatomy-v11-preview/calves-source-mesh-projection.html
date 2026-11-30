@@ -144,8 +144,24 @@ function draw2DOverlay(side){
   return {name:t.name,enabled:enabled.has(t.name),visiblePixels:i>=0?counts[i]:0,
    bounds:b&&Number.isFinite(b.minX)?{x1:Math.round(b.minX/w*1000)/10,y1:Math.round(b.minY/h*1000)/10,x2:Math.round(b.maxX/w*1000)/10,y2:Math.round(b.maxY/h*1000)/10}:null};
  });
+ const pairs=[
+  ['Medial head of gastrocnemius.l','Medial head of gastrocnemius.r','دوقلو داخلی'],
+  ['Lateral head of gastrocnemius.l','Lateral head of gastrocnemius.r','دوقلو خارجی'],
+  ['Soleus muscle.l','Soleus muscle.r','نعلی']
+ ];
+ const symmetry=pairs.map(([left,right,label])=>{
+  const a=stats.find(x=>x.name===left),b=stats.find(x=>x.name===right);
+  if(!a?.bounds||!b?.bounds)return {label,status:'insufficient'};
+  const pct=(x,y)=>Math.abs(x-y)/Math.max(x,y,1)*100;
+  const ac=(a.bounds.x1+a.bounds.x2)/2,bc=(b.bounds.x1+b.bounds.x2)/2;
+  return {label,status:'measured',pixelDelta:Math.abs(a.visiblePixels-b.visiblePixels),
+   pixelDeltaPercent:pct(a.visiblePixels,b.visiblePixels),
+   mirrorCenterErrorPercent:Math.abs((ac+bc)-100),
+   widthDeltaPercent:pct(a.bounds.x2-a.bounds.x1,b.bounds.x2-b.bounds.x1),
+   heightDeltaPercent:pct(a.bounds.y2-a.bounds.y1,b.bounds.y2-b.bounds.y1)};
+ });
  window.calfProjectionAudit=window.calfProjectionAudit||{};
- window.calfProjectionAudit[side]={width:w,height:h,activeMeshes:active.length,visiblePixels:visible,meshes:stats};
+ window.calfProjectionAudit[side]={width:w,height:h,activeMeshes:active.length,visiblePixels:visible,meshes:stats,leftRightSymmetry:symmetry};
  const qaBox=document.getElementById('projection-qa-result');
  if(qaBox){
   const title=side==='front'?'نمای جلو':'نمای پشت';
