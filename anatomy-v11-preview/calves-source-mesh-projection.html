@@ -49,18 +49,29 @@ function buildControls(){
  const root=document.getElementById('controls');
  targets.forEach(t=>{const b=document.createElement('button');b.textContent=t.label;b.style.borderColor='#596273';b.dataset.name=t.name;b.onclick=()=>{enabled.has(t.name)?enabled.delete(t.name):enabled.add(t.name);b.classList.toggle('off',!enabled.has(t.name));renderAll()};root.appendChild(b)});
 }
-let sourceMeshes=[];
+let sourceMeshes=[],sourceFrame=null;
+function lockSourceFrame(){
+ const all=new THREE.Group();
+ sourceMeshes.forEach(m=>all.add(m.clone()));
+ const box=new THREE.Box3().setFromObject(all);
+ if(box.isEmpty())return;
+ const size=box.getSize(new THREE.Vector3());
+ sourceFrame={center:box.getCenter(new THREE.Vector3()),size,maxDim:Math.max(size.x,size.y,size.z)};
+}
 function renderAll(){
+ if(!sourceFrame)return;
  renderers.forEach(({scene,camera,renderer,group})=>{
-  group.clear();group.position.set(0,0,0);
+  group.clear();
   sourceMeshes.filter(m=>enabled.has(m.userData.sourceName)).forEach(m=>group.add(m.clone()));
-  const box=new THREE.Box3().setFromObject(group);
-  if(!box.isEmpty()){
-   const center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
-   group.position.sub(center);
-   const maxDim=Math.max(size.x,size.y,size.z);
-   camera.left=-maxDim*.72;camera.right=maxDim*.72;camera.top=maxDim*.92;camera.bottom=-maxDim*.92;camera.near=.001;camera.far=20;camera.position.set(0,0,renderer.userData.z*maxDim*3);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
-  }
+  // Keep the camera and world origin fixed across toggles; otherwise each mesh jumps/scales independently.
+  group.position.copy(sourceFrame.center).multiplyScalar(-1);
+  const canvas=renderer.domElement,aspect=Math.max(.35,canvas.clientWidth/Math.max(1,canvas.clientHeight));
+  const halfHeight=Math.max(sourceFrame.size.y,sourceFrame.size.x/aspect)*.58;
+  camera.left=-halfHeight*aspect;camera.right=halfHeight*aspect;
+  camera.top=halfHeight;camera.bottom=-halfHeight;
+  camera.near=.001;camera.far=20;
+  camera.position.set(0,0,renderer.userData.z*sourceFrame.maxDim*3);
+  camera.lookAt(0,0,0);camera.updateProjectionMatrix();
   renderer.render(scene,camera);
  });
 }
@@ -77,6 +88,7 @@ new GLTFLoader().load(URL,gltf=>{
    mesh.geometry.applyMatrix4(obj.matrixWorld);mesh.userData.sourceName=n;sourceMeshes.push(mesh);
   }
  });
+ lockSourceFrame();
  const found=new Set(sourceMeshes.map(x=>x.userData.sourceName));
  const missing=targets.filter(x=>!found.has(x.name)).map(x=>x.name);
  canvases.forEach(v=>{
@@ -90,7 +102,7 @@ new GLTFLoader().load(URL,gltf=>{
   renderer.userData.z=v.z;renderer.userData.overlay=!!v.overlay;renderers.push({scene,camera,renderer,group});
  });
  if(missing.length)setStatus('هشدار: بعضی نام‌ها در GLB پیدا نشدند: '+missing.join('، '));
- else setStatus('بارگذاری موفق: هر ۶ مش مستقل پیدا شد. با دکمه‌ها هر ساختار را جداگانه روشن/خاموش کن.');
+ else setStatus('بارگذاری موفق: هر ۶ مش پیدا شد. قاب و مقیاس دوربین ثابت است؛ با دکمه‌ها ساختارها را جداگانه مقایسه کن.');
  renderAll();
 },undefined,e=>{console.error(e);setStatus('بارگذاری فایل منبع ناموفق بود. اگر CDN یا مخزن در شبکه در دسترس نیست، صفحه را با اینترنت دیگر دوباره باز کن.')});
 
