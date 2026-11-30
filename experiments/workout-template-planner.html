@@ -627,112 +627,136 @@ $('downloadWorkoutImageButton').addEventListener('click',async()=>{
  finally{if(stage)stage.remove();button.disabled=false;button.textContent=oldText;}
 });
 $('export').addEventListener('click',()=>{render();const data=window.__trial;if(data.errors.length){$('status').textContent+='\nابتدا خطاها را اصلاح کن تا خروجی گرفته شود.';return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitness-seh-galeh-workout-trial.json';a.click();URL.revokeObjectURL(a.href);});
- // Capture the concurrency baseline as soon as this editor page opens.
-  // If the selected trainee changes in the parent window, saving is blocked.
-  const atomicEditorBaselinePromise = (async () => {
-    try {
-      if (!window.opener || window.opener.closed) return { error: 'این صفحه از پنل مربی باز نشده است؛ برای ذخیره، طراح را از داخل پنل مربی باز کن.' };
-      if (window.opener.location.origin !== location.origin) return { error: 'پنل مربی باید در همین دامنه باز باشد.' };
-      if (typeof window.opener.getWorkoutPlannerContext !== 'function') return { error: 'پل ارتباطی پنل مربی پیدا نشد؛ از دکمه طراحی سریع داخل پنل وارد شو.' };
-      const context = window.opener.getWorkoutPlannerContext();
-      const client = context && context.supabase;
-      const traineeId = context && context.traineeId;
-      if (!client || typeof client.rpc !== 'function' || typeof client.from !== 'function') return { error: 'اتصال احرازشده پنل مربی پیدا نشد؛ ابتدا وارد پنل مربی شو.' };
-      if (!traineeId) return { error: 'ابتدا یک شاگرد را در پنل مربی انتخاب کن.' };
-      if (!window.SehAtomicWorkoutAdapter) return { error: 'ماژول ذخیره اتمی بارگذاری نشده است؛ صفحه را تازه‌سازی کن.' };
-      const snapshot = await window.SehAtomicWorkoutAdapter.captureSnapshot({ supabase: client, traineeId });
-      return { client, traineeId: String(traineeId), snapshot };
-    } catch (e) {
-      return { error: e && e.message ? e.message : String(e) };
+ // Consume a one-time launch handoff. This supports installed Android/PWA windows
+  // where the browser may open the planner without a usable window.opener.
+  const launchKey='sehWorkoutPlannerLaunchV1';
+  let launchInfo=null;
+  try{
+    const raw=localStorage.getItem(launchKey);
+    if(raw){localStorage.removeItem(launchKey);launchInfo=JSON.parse(raw);}
+  }catch(error){launchInfo=null;}
+  if(!launchInfo||launchInfo.version!==1||!Number.isFinite(Number(launchInfo.createdAt))||
+     Date.now()-Number(launchInfo.createdAt)>180000||Date.now()<Number(launchInfo.createdAt)){
+    launchInfo=null;
+  }
+
+  const plannerContextPromise=(async()=>{
+    const parent=window.opener&&!window.opener.closed?window.opener:null;
+    if(parent){
+      try{
+        if(parent.location.origin!==location.origin)throw new Error('پنل مربی باید در همین دامنه باز باشد.');
+        if(typeof parent.getWorkoutPlannerContext!=='function')throw new Error('پل ارتباطی پنل مربی پیدا نشد؛ طراح را از دکمه داخل پنل باز کن.');
+        const context=parent.getWorkoutPlannerContext();
+        const client=context&&context.supabase,traineeId=context&&context.traineeId;
+        if(!client||typeof client.rpc!=='function'||typeof client.from!=='function')throw new Error('اتصال احرازشده پنل مربی پیدا نشد.');
+        if(!traineeId)throw new Error('ابتدا یک شاگرد را در پنل مربی انتخاب کن.');
+        return {client,traineeId:String(traineeId),parent,launch:launchInfo};
+      }catch(error){return {error:error&&error.message?error.message:String(error)};}
     }
+    if(!launchInfo||!launchInfo.traineeId||!launchInfo.supabaseUrl||!launchInfo.supabaseKey)
+      return {error:'اطلاعات انتخاب شاگرد به طراح نرسید؛ به پنل مربی برگرد و طراح سریع را دوباره از همان‌جا باز کن.'};
+    try{
+      if(!window.supabase||typeof window.supabase.createClient!=='function')
+        throw new Error('کتابخانه اتصال پایگاه داده در طراح بارگذاری نشده است.');
+      const client=window.supabase.createClient(launchInfo.supabaseUrl,launchInfo.supabaseKey,{
+        auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false,
+          storage:window.localStorage,storageKey:launchInfo.authStorageKey||undefined}
+      });
+      const sessionResult=await client.auth.getSession();
+      if(sessionResult.error)throw sessionResult.error;
+      const user=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user;
+      if(!user)throw new Error('نشست ورود مربی در این پنجره پیدا نشد؛ پنل مربی را دوباره باز و وارد شو.');
+      const profileResult=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();
+      if(profileResult.error)throw profileResult.error;
+      if(!profileResult.data||profileResult.data.role!=='coach')throw new Error('نقش مربی برای این نشست تأیید نشد.');
+      const traineeResult=await client.from('trainees').select('id,full_name').eq('id',launchInfo.traineeId).maybeSingle();
+      if(traineeResult.error)throw traineeResult.error;
+      if(!traineeResult.data)throw new Error('شاگرد انتخاب‌شده از نشست فعلی قابل دسترسی نیست؛ دوباره از پنل مربی انتخابش کن.');
+      return {client,traineeId:String(launchInfo.traineeId),parent:null,launch:launchInfo,trainee:traineeResult.data};
+    }catch(error){return {error:error&&error.message?error.message:String(error)};}
   })();
 
-  // Load the coach's exercise bank independently from the trainee save-snapshot.
-  // A snapshot/concurrency error must never make a readable coach bank appear empty.
-  const coachBankContext = (() => {
-    try {
-      if (!window.opener || window.opener.closed) return { error: 'طراح باید از داخل پنل مربی باز شود.' };
-      if (window.opener.location.origin !== location.origin) return { error: 'پنل مربی باید در همین دامنه باز باشد.' };
-      if (typeof window.opener.getWorkoutPlannerContext !== 'function') return { error: 'پل ارتباطی پنل مربی پیدا نشد؛ از دکمه طراحی سریع داخل پنل وارد شو.' };
-      const context = window.opener.getWorkoutPlannerContext();
-      const client = context && context.supabase;
-      if (!client || typeof client.from !== 'function') return { error: 'اتصال پنل مربی برای خواندن بانک در دسترس نیست.' };
-      return { client };
-    } catch (e) {
-      return { error: e && e.message ? e.message : String(e) };
-    }
-  })();
+  // Capture the trainee's current plan snapshot through the resolved parent-or-PWA context.
+  const atomicEditorBaselinePromise=plannerContextPromise.then(async context=>{
+    if(!context||context.error)return context||{error:'اتصال طراح برقرار نشد.'};
+    if(!window.SehAtomicWorkoutAdapter)return {error:'ماژول ذخیره اتمی بارگذاری نشده است؛ صفحه را تازه‌سازی کن.'};
+    try{
+      const snapshot=await window.SehAtomicWorkoutAdapter.captureSnapshot({supabase:context.client,traineeId:context.traineeId});
+      return {...context,snapshot};
+    }catch(error){return {error:error&&error.message?error.message:String(error)};}
+  });
 
-  (async () => {
-    if (!coachBankContext || coachBankContext.error) {
-      $('bankStatus').textContent = 'اتصال بانک برقرار نشد: ' + (coachBankContext && coachBankContext.error || 'خطای ناشناخته');
+  // The exercise catalog is readable independently of whether coach-owned
+  // trainer_exercises rows exist. Both category cards and selectable names use it.
+  const coachBankContextPromise=plannerContextPromise.then(context=>
+    context&&context.error?context:{client:context.client}
+  );
+  (async()=>{
+    const coachBankContext=await coachBankContextPromise;
+    if(!coachBankContext||coachBankContext.error){
+      $('bankStatus').textContent='اتصال بانک برقرار نشد: '+(coachBankContext&&coachBankContext.error||'خطای ناشناخته');
       return;
     }
-    try {
-      const [catalogResult, coachResult] = await Promise.all([
+    try{
+      const [catalogResult,coachResult]=await Promise.all([
         coachBankContext.client.from('exercises')
           .select('id,name,category,muscle_group,equipment,instructions')
-          .order('name', { ascending: true }),
+          .order('name',{ascending:true}).order('id',{ascending:true}),
         coachBankContext.client.from('trainer_exercises')
           .select('id,name,target_muscle,category,equipment,coach_note,is_favorite')
-          .order('name', { ascending: true })
+          .order('name',{ascending:true})
       ]);
-      if (catalogResult.error && coachResult.error) throw catalogResult.error;
-      const catalogRows = catalogResult.error ? [] : (catalogResult.data || []);
-      const coachRows = coachResult.error ? [] : (coachResult.data || []);
-      const normalizeName = value => String(value || '').trim().toLocaleLowerCase('fa')
+      if(catalogResult.error)throw catalogResult.error;
+      const catalogRows=catalogResult.data||[];
+      const coachRows=coachResult.error?[]:(coachResult.data||[]);
+      const normalizeName=value=>String(value||'').normalize('NFKC').trim().toLocaleLowerCase('fa')
         .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\s_-]+/g,' ');
-      const mergedRows = new Map();
-      catalogRows.forEach(row => {
-        const key = normalizeName(row.name);
-        if (key) mergedRows.set(key, {...row, _catalog_id:row.id, _coach_row_id:null});
+      const metadataScore=row=>['category','muscle_group','equipment','instructions']
+        .reduce((total,key)=>total+(String(row[key]||'').trim()?1:0),0);
+      const mergedRows=new Map();
+      catalogRows.forEach(row=>{
+        const key=normalizeName(row.name);if(!key)return;
+        const prior=mergedRows.get(key);
+        if(!prior||metadataScore(row)>metadataScore(prior))
+          mergedRows.set(key,{...row,_catalog_id:row.id,_coach_row_id:null});
       });
-      coachRows.forEach(row => {
-        const key = normalizeName(row.name);
-        if (!key) return;
-        const prior = mergedRows.get(key) || {};
-        mergedRows.set(key, {
-          ...prior, ...row,
-          id: prior.id ?? row.id,
-          _catalog_id: prior._catalog_id ?? null,
-          _coach_row_id: row.id,
-          category: prior.category || row.category,
-          muscle_group: prior.muscle_group || row.target_muscle,
-          target_muscle: row.target_muscle || prior.target_muscle,
-          equipment: prior.equipment || row.equipment,
-          coach_note: row.coach_note || prior.coach_note
+      coachRows.forEach(row=>{
+        const key=normalizeName(row.name);if(!key)return;
+        const prior=mergedRows.get(key)||{};
+        mergedRows.set(key,{...prior,...row,
+          id:prior.id??row.id,_catalog_id:prior._catalog_id??null,_coach_row_id:row.id,
+          category:prior.category||row.category,
+          muscle_group:prior.muscle_group||row.target_muscle,
+          target_muscle:row.target_muscle||prior.target_muscle,
+          equipment:prior.equipment||row.equipment,
+          coach_note:row.coach_note||prior.coach_note
         });
       });
-      const rows = Array.from(mergedRows.values()).filter(row =>
-        !String(row.equipment || '').trim().startsWith('منزل:')
+      // Private-only movements cannot yet satisfy the trainee_workout_exercises
+      // exercise_id foreign key. Keep them out of this save-capable picker.
+      const rows=Array.from(mergedRows.values()).filter(row=>
+        row._catalog_id!=null&&!String(row.equipment||'').trim().startsWith('منزل:')
       );
-      personalExerciseBankRows = rows.map(row => ({
-        id:row._catalog_id ?? row.id,
-        name:row.name,
-        category:row.category || null,
-        muscle_group:row.muscle_group || null,
-        target_muscle:row.target_muscle || null,
-        equipment:row.equipment || null,
-        coach_note:row.coach_note ?? null,
-        source:row._coach_row_id != null ? 'coach-overlay' : 'exercise-catalog'
+      personalExerciseBankRows=rows.map(row=>({
+        id:row._catalog_id,name:row.name,category:row.category||null,
+        muscle_group:row.muscle_group||null,target_muscle:row.target_muscle||null,
+        equipment:row.equipment||null,coach_note:row.coach_note??null,
+        source:row._coach_row_id!=null?'coach-overlay':'exercise-catalog'
       }));
-      $('exportCoachExerciseBank').disabled = !personalExerciseBankRows.length;
-      if (!rows.length) {
-        exerciseLibrary = {};
-        renderExerciseBank();
-        $('bankStatus').textContent = 'در بانک حرکات باشگاه موردی پیدا نشد؛ اتصال و فیلتر بانک را بررسی کن.';
+      $('exportCoachExerciseBank').disabled=!personalExerciseBankRows.length;
+      if(!rows.length){
+        exerciseLibrary={};renderExerciseBank();
+        $('bankStatus').textContent='بانک اصلی حرکات خالی است یا دسترسی خواندن آن تأیید نشد.';
         return;
       }
-      const groups = {};
-      const classify = row => {
-        // Broad catalog category is authoritative; target_muscle may contain a detailed anatomical label.
-        const exact = [row.category, row.muscle_group, row.target_muscle]
-          .map(value => String(value || '').trim())
-          .find(value => ['سینه','پشت','سرشانه','جلو بازو','پشت بازو','پا','شکم','کاردیو','اصلاحی','سایر'].includes(value));
-        if (exact) return exact;
-        const fields = [row.category,row.muscle_group,row.target_muscle,row.name]
-          .map(value => String(value || '').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک'));
-        const rules = [
+      const groups={};
+      const classify=row=>{
+        const exact=[row.category,row.muscle_group,row.target_muscle].map(value=>String(value||'').trim())
+          .find(value=>['سینه','پشت','سرشانه','جلو بازو','پشت بازو','پا','شکم','کاردیو','اصلاحی','سایر'].includes(value));
+        if(exact)return exact;
+        const fields=[row.category,row.muscle_group,row.target_muscle,row.name]
+          .map(value=>String(value||'').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک'));
+        const rules=[
           ['پشت بازو',['پشت بازو','triceps','tricep']],
           ['جلو بازو',['جلو بازو','biceps','bicep','curl']],
           ['سینه',['سینه','قفسه','فلای','chest','pectoral']],
@@ -743,38 +767,29 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
           ['کاردیو',['کاردیو','هوازی','تردمیل','دوچرخه ثابت','طناب','cardio','treadmill']],
           ['اصلاحی',['اصلاحی','کششی','موبیلیتی','توانبخشی','corrective','rehab','mobility','stretch']]
         ];
-        for (const [category,keys] of rules) {
-          if (fields.some(field => keys.some(key => field.includes(key)))) return category;
-        }
+        for(const [category,keys] of rules)if(fields.some(field=>keys.some(key=>field.includes(key))))return category;
         return 'سایر';
       };
-      rows.forEach(row => {
-        const name = String(row.name || '').trim();
-        if (!name) return;
-        const category = classify(row);
-        if (!groups[category]) groups[category] = [];
-        if (!groups[category].includes(name)) groups[category].push(name);
+      rows.forEach(row=>{
+        const name=String(row.name||'').trim();if(!name)return;
+        const category=classify(row);if(!groups[category])groups[category]=[];
+        if(!groups[category].includes(name))groups[category].push(name);
       });
-      exerciseLibrary = groups;
-      const select = $('bankCategory');
-      const existing = new Set(Array.from(select.options).map(option => option.value));
-      Object.keys(groups).sort((a,b)=>a.localeCompare(b,'fa')).forEach(category => {
-        if (category !== 'همه' && !existing.has(category)) {
-          const option = document.createElement('option');
-          option.value = category;
-          option.textContent = category;
-          select.appendChild(option);
+      exerciseLibrary=groups;
+      const select=$('bankCategory');
+      const existing=new Set(Array.from(select.options).map(option=>option.value));
+      Object.keys(groups).sort((a,b)=>a.localeCompare(b,'fa')).forEach(category=>{
+        if(category!=='همه'&&!existing.has(category)){
+          const option=document.createElement('option');option.value=category;option.textContent=category;select.appendChild(option);
         }
       });
-      if (!Object.keys(groups).includes(select.value) && select.value !== 'همه') select.value = 'همه';
-      renderExerciseBank();
-      buildMobileComposer();
-      $('bankStatus').textContent = 'بانک حرکات باشگاه بارگذاری شد: ' + rows.length + ' حرکت؛ دسته‌بندی‌ها از همان فهرست انتخاب حرکت خوانده می‌شوند.';
-
-    } catch (error) {
-      $('bankStatus').textContent = 'خواندن بانک تمرین شخصی ناموفق بود: ' + (error && error.message || String(error));
+      if(!Object.keys(groups).includes(select.value)&&select.value!=='همه')select.value='همه';
+      renderExerciseBank();buildMobileComposer();
+      $('bankStatus').textContent='بانک حرکات بارگذاری شد: '+rows.length+' حرکت یکتا از '+catalogRows.length+' رکورد اصلی؛ کارت‌های عضلانی و فهرست انتخاب از یک منبع هستند.';
+    }catch(error){
+      $('bankStatus').textContent='خواندن بانک اصلی حرکات ناموفق بود: '+(error&&error.message||String(error));
     }
-  });
+  })();
 
   $('sendToCoachApp').addEventListener('click',async()=>{
     render();
