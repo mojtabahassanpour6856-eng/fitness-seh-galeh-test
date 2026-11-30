@@ -55,7 +55,7 @@ const targets=[
  {name:'Soleus muscle.l',label:'نعلی · چپ',color:0x9b83d8},
  {name:'Soleus muscle.r',label:'نعلی · راست',color:0x9b83d8}
 ];
-const canvases=[{id:'front',z:1,source:'front'},{id:'back',z:-1,source:'back'}], enabled=new Set(targets.map(x=>x.name)), renderers=[];
+const overlaySides=['front','back'], enabled=new Set(targets.map(x=>x.name)), renderers=[];
 function setStatus(t){document.getElementById('status').textContent=t}
 function buildControls(){
  const root=document.getElementById('controls');
@@ -102,21 +102,7 @@ function draw2DOverlay(side){
  ctx.restore();
 }
 function renderAll(){
- if(!sourceFrame)return;
- renderers.forEach(({scene,camera,renderer,group})=>{
-  group.clear();
-  sourceMeshes.filter(m=>enabled.has(m.userData.sourceName)).forEach(m=>group.add(m.clone()));
-  // Keep the camera and world origin fixed across toggles; otherwise each mesh jumps/scales independently.
-  group.position.copy(sourceFrame.center).multiplyScalar(-1);
-  const canvas=renderer.domElement,aspect=Math.max(.35,canvas.clientWidth/Math.max(1,canvas.clientHeight));
-  const halfHeight=Math.max(sourceFrame.size.y,sourceFrame.size.x/aspect)*.72;
-  camera.left=-halfHeight*aspect;camera.right=halfHeight*aspect;
-  camera.top=halfHeight;camera.bottom=-halfHeight;
-  camera.near=Math.max(.0001,sourceFrame.maxDim*.001);camera.far=sourceFrame.maxDim*12;
-  camera.position.set(0,0,renderer.userData.z*sourceFrame.maxDim*3);
-  camera.lookAt(0,0,0);camera.updateProjectionMatrix();
-  renderer.render(scene,camera);
- });
+ draw2DOverlay('front');draw2DOverlay('back');
 }
 buildControls();
 setStatus('در حال دریافت فایل GLB منبع (حدود 2.5 مگابایت)…');
@@ -134,20 +120,11 @@ new GLTFLoader().load(URL,gltf=>{
  lockSourceFrame();
  const found=new Set(sourceMeshes.map(x=>x.userData.sourceName));
  const missing=targets.filter(x=>!found.has(x.name)).map(x=>x.name);
- canvases.forEach(v=>{
-  const canvas=document.getElementById(v.id);if(!canvas)return;const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:!!v.overlay,premultipliedAlpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-  renderer.setClearColor(0x090b10,1);
-  const scene=new THREE.Scene();scene.add(new THREE.AmbientLight(0xffffff,1.5));
-  const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(2,4,5);scene.add(light);
-  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.001,20);
-  const group=new THREE.Group();scene.add(group);
-  renderer.userData.z=v.z;renderers.push({scene,camera,renderer,group});
- });
+ // 2D projection intentionally does not create a WebGL context. This keeps it usable on phones/browsers where WebGL is unavailable.
  if(missing.length)setStatus('هشدار: بعضی نام‌ها در GLB پیدا نشدند: '+missing.join('، '));
- else setStatus('بارگذاری موفق: هر ۶ مش پیدا شد. قاب و مقیاس دوربین ثابت است؛ با دکمه‌ها ساختارها را جداگانه مقایسه کن.');
- renderAll();draw2DOverlay('front');draw2DOverlay('back');
-},undefined,e=>{console.error(e);setStatus('بارگذاری فایل منبع ناموفق بود. اگر CDN یا مخزن در شبکه در دسترس نیست، صفحه را با اینترنت دیگر دوباره باز کن.')});
+ else setStatus('بارگذاری موفق: هر ۶ مش پیدا شد؛ پروژکشن دوبعدی مستقل از WebGL رسم شد.');
+ renderAll();
+},undefined,e=>{console.error(e);setStatus('خطا در دریافت/خواندن مدل GLB؛ اتصال به مخزن منبع یا دسترسی شبکه را بررسی کن.');});
 
 // Manual registration overlay: SVG stays untouched; only this audit canvas is transformed.
 ['front','back'].forEach(side=>{const stage=document.getElementById(side+'-stage');const source=document.querySelector('.v11-grid .view:nth-child('+ (side==='front'?1:2)+') svg');if(stage&&source)stage.querySelector('.overlay-svg').appendChild(source.cloneNode(true));});
@@ -193,5 +170,5 @@ function renderLandmarks(side){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calf-landmarks-'+side+'.json';a.click();URL.revokeObjectURL(url);
  });
 });
-window.addEventListener('resize',()=>{renderers.forEach(({renderer})=>{const c=renderer.domElement;renderer.setSize(c.clientWidth,c.clientHeight,false)});renderAll();draw2DOverlay('front');draw2DOverlay('back')});
+window.addEventListener('resize',()=>{renderAll();draw2DOverlay('front');draw2DOverlay('back')});
 </script></body></html>
