@@ -325,6 +325,12 @@ function fitLandmarks(side){
 document.querySelectorAll('.cal-controls input').forEach(input=>{input.addEventListener('input',()=>{const p=calibration[input.dataset.target],prop=input.dataset.prop,v=Number(input.value);p[prop]=prop==='scale'?v/100:prop==='opacity'?v/100:v;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);applyCalibration(input.dataset.target);saveAuditState();});});
 document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{const side=button.dataset.reset,p=calibration[side];Object.assign(p,{x:0,y:0,scale:1,rotation:0,opacity:.65});document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop;input.value=prop==='scale'?100:prop==='opacity'?65:0;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?input.value+'%':prop==='rotation'?'0°':'0';});applyCalibration(side);saveAuditState();}));
 const landmarkNames={knee:'زیر زانو',ankle:'قوزک',achilles:'آشیل'};
+const landmarkData={front:{},back:{}},landmarkMode={front:'v11',back:'v11'};
+const contourData={front:{},back:{}};
+const contourLevels=[['knee','زیر زانو'],['widest','پهن‌ترین بخش ساق'],['narrow','باریک‌ترین بخش ساق'],['ankle','بالای قوزک']];
+const contourLegs=[['imageLeft','پای سمت چپ تصویر'],['imageRight','پای سمت راست تصویر']];
+const contourEdges=[['inner','لبه رو به خط وسط'],['outer','لبه بیرونی']];
+const contourLabel=key=>{const [leg,level,edge]=key.split(':');return contourLegs.find(x=>x[0]===leg)[1]+' · '+contourLevels.find(x=>x[0]===level)[1]+' · '+contourEdges.find(x=>x[0]===edge)[1];};
 document.querySelectorAll('.landmark-tools').forEach(tools=>{
  const side=tools.dataset.side,button=document.createElement('button');
  const contourSelect=document.createElement('select');contourSelect.setAttribute('data-contour','');contourSelect.innerHTML='<option value="">ثبت لندمارک معمولی</option>'+contourLegs.flatMap(([leg])=>contourLevels.flatMap(([level])=>contourEdges.map(([edge])=>{const key=leg+':'+level+':'+edge;return '<option value="'+key+'">'+contourLabel(key)+'</option>';}))).join('');tools.querySelector('.landmark-row').prepend(contourSelect);
@@ -333,12 +339,6 @@ document.querySelectorAll('.landmark-tools').forEach(tools=>{
  button.addEventListener('click',()=>fitLandmarks(side));
  tools.querySelector('.landmark-row').appendChild(button);
 });
-const landmarkData={front:{},back:{}},landmarkMode={front:'v11',back:'v11'};
-const contourData={front:{},back:{}};
-const contourLevels=[['knee','زیر زانو'],['widest','پهن‌ترین بخش ساق'],['narrow','باریک‌ترین بخش ساق'],['ankle','بالای قوزک']];
-const contourLegs=[['imageLeft','پای سمت چپ تصویر'],['imageRight','پای سمت راست تصویر']];
-const contourEdges=[['inner','لبه رو به خط وسط'],['outer','لبه بیرونی']];
-const contourLabel=key=>{const [leg,level,edge]=key.split(':');return contourLegs.find(x=>x[0]===leg)[1]+' · '+contourLevels.find(x=>x[0]===level)[1]+' · '+contourEdges.find(x=>x[0]===edge)[1];};
 restoreAuditState();
 document.querySelectorAll('.cal-controls input').forEach(input=>{
  const p=calibration[input.dataset.target],prop=input.dataset.prop;
@@ -375,15 +375,23 @@ function renderLandmarks(side){
  const contourRows=contourLegs.flatMap(([leg,legLabel])=>contourLevels.map(([level,levelLabel])=>{const a=contourData[side][leg+':'+level+':inner']||{},b=contourData[side][leg+':'+level+':outer']||{};if(!a.v11||!b.v11||!a.source||!b.source)return '<tr><td>'+legLabel+'</td><td>'+levelLabel+'</td><td colspan="3">مرزها ناقص است</td></tr>';const v11Width=Math.abs(a.v11.x-b.v11.x)/100*w;const srcA=transformedLandmark(side,a.source),srcB=transformedLandmark(side,b.source);const meshWidth=Math.abs(srcA.x-srcB.x);const ratio=v11Width>0?meshWidth/v11Width:0;return '<tr><td>'+legLabel+'</td><td>'+levelLabel+'</td><td>'+v11Width.toFixed(1)+' px</td><td>'+meshWidth.toFixed(1)+' px</td><td class="delta">'+(ratio*100).toFixed(1)+'٪</td></tr>'; })).join('');
  const contourSummary='<h3>نسبت عرض مش به مرز ساق V11</h3><p>هر ردیف فقط وقتی معتبر است که دو لبه در همان تراز روی هر دو لایه ثبت شده باشند. درصد ۱۰۰٪ یعنی عرض تصویری برابر؛ این مقایسه به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><table><thead><tr><th>پا</th><th>تراز</th><th>عرض V11</th><th>عرض مش</th><th>نسبت</th></tr></thead><tbody>'+contourRows+'</tbody></table>';
  const report=document.querySelector('.landmark-tools[data-side="'+side+'"] .landmark-report');
+ const knee=landmarkData[side].knee,ankle=landmarkData[side].ankle;
+ let lengthMetric='<p class="warn">نسبت طول ساق: برای محاسبه، زیر زانو و قوزک را روی هر دو لایه ثبت کن.</p>';
+ if(knee?.v11&&ankle?.v11&&knee?.source&&ankle?.source){
+  const v11Length=Math.hypot((knee.v11.x-ankle.v11.x)/100*w,(knee.v11.y-ankle.v11.y)/100*h);
+  const ka=transformedLandmark(side,knee.source),aa=transformedLandmark(side,ankle.source),meshLength=Math.hypot(ka.x-aa.x,ka.y-aa.y);
+  lengthMetric='<p>طول تصویری زیر زانو تا قوزک: V11 '+v11Length.toFixed(1)+' px · مش '+meshLength.toFixed(1)+' px · نسبت '+(v11Length>0?(meshLength/v11Length*100).toFixed(1):'—')+'٪</p>';
+ }
+ const baseReport='<p>وضعیت ثبت نقاط: '+completeness+'</p>'+contourSummary+lengthMetric;
  if(!pairs.length){
-  report.innerHTML='<p>وضعیت ثبت نقاط: '+completeness+'</p>'+(rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>هنوز نقطه‌ای ثبت نشده است.</p>')+'<p class="warn">برای تراز معتبر، هر سه نقطه باید روی هر دو لایه ثبت شوند.</p>';
+  report.innerHTML=baseReport+(rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>هنوز نقطه‌ای ثبت نشده است.</p>')+'<p class="warn">برای تراز معتبر، هر سه نقطه باید روی هر دو لایه ثبت شوند.</p>';
   return;
  }
  const rms=Math.sqrt(errors.reduce((sum,e)=>sum+e.distance*e.distance,0)/errors.length);
  const max=Math.max(...errors.map(e=>e.distance));
  const rmsPct=diagonal?rms/diagonal*100:0,maxPct=diagonal?max/diagonal*100:0;
  const limitNote=fitLimitWarnings[side].length?'<p class="warn">هشدار محدودیت تراز خودکار: '+fitLimitWarnings[side].join('؛ ')+'. پارامترهای درخواستی از محدوده ابزار خارج بوده و بریده شده‌اند.</p>':'';
- report.innerHTML='<p>وضعیت ثبت نقاط: '+completeness+'</p><div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div>'+limitNote+'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
+ report.innerHTML=baseReport+'<div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div>'+limitNote+'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
 }
 ['front','back'].forEach(side=>{
  const tools=document.querySelector('.landmark-tools[data-side="'+side+'"]'),stage=document.getElementById(side+'-stage');
