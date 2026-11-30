@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مرحله هشتم | تطبیق بانک حرکات با آناتومی V11</title>
+<style>
+:root{color-scheme:dark;--bg:#10100f;--panel:#1b1a17;--line:#51452f;--gold:#d9b45f;--text:#f4ead5;--muted:#b9ad98;--green:#7bc69b;--red:#e68a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Tahoma,Arial,sans-serif;line-height:1.8}
+.wrap{max-width:1050px;margin:auto;padding:14px}h1{font-size:20px;color:var(--gold);margin:8px 0}h2{font-size:16px;margin:0 0 8px;color:var(--gold)}
+p{margin:6px 0}.muted{color:var(--muted);font-size:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0}
+button,.file-label,select,input{font:inherit;border-radius:8px;border:1px solid var(--line);padding:9px;background:#25231e;color:var(--text)}
+button,.file-label{cursor:pointer;background:#80632b;border-color:#a98742;color:#fff}.secondary{background:#302d26}.danger{background:#64332e}
+input[type=file]{display:none}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#25231e;border-radius:9px;padding:9px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar>*{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 7px;border-bottom:1px solid #39352c;text-align:right;vertical-align:middle}th{color:var(--gold);position:sticky;top:0;background:#201e19}
+.table-wrap{overflow:auto;max-height:65vh}.tag{display:inline-block;border-radius:20px;padding:2px 8px;background:#343027;color:#e7d6ac;font-size:11px}.ok{color:var(--green)}.bad{color:var(--red)}select{max-width:220px;width:100%;font-size:12px}.status{white-space:pre-wrap;color:var(--gold)}
+@media(max-width:620px){.wrap{padding:9px}.stats{grid-template-columns:repeat(2,1fr)}table{min-width:760px}.toolbar>*{flex:1 1 45%}}
+</style>
+</head>
+<body><main class="wrap">
+<h1>فیتنس سه‌قلعه | مرحله هشتم: تطبیق بانک واقعی حرکات</h1>
+<p class="muted">این ابزار فقط در همین مرورگر فایل خروجی بانک را می‌خواند؛ هیچ اتصال زنده‌ای به Supabase ندارد و هیچ داده‌ای ذخیره یا ارسال نمی‌کند.</p>
+<section class="card">
+<h2>۱) ورود خروجی بانک آزمایشی</h2>
+<p>فایل JSON باید آرایه‌ای از رکوردهای حرکات با حداقل فیلد <b>name</b> داشته باشد؛ خروجی جدول trainer_exercises (id, name, target_muscle, category, equipment) مناسب است. همچنین قالب { "exercises": [...] } پشتیبانی می‌شود.</p>
+<div class="toolbar"><label class="file-label" for="file">انتخاب فایل JSON بانک</label><input id="file" type="file" accept=".json,application/json"><button class="secondary" id="sample">بارگذاری نمونه ساختاری (بدون داده واقعی)</button><button class="secondary" id="clear">پاک‌کردن داده واردشده</button></div>
+<p id="status" class="status">هنوز فایلی بارگذاری نشده است.</p>
+</section>
+<section class="card">
+<h2>۲) خلاصه تطبیق</h2>
+<div class="stats">
+<div class="stat"><b id="total">۰</b><span>حرکت‌های واردشده</span></div>
+<div class="stat"><b id="matched">۰</b><span>تطبیق دقیق خودکار</span></div>
+<div class="stat"><b id="review">۰</b><span>نیازمند انتخاب دستی</span></div>
+<div class="stat"><b id="unmatched">۰</b><span>بدون نگاشت فعلی</span></div>
+</div>
+<p class="muted">تطبیق خودکار فقط با نام نرمال‌شده و یکتای حرکت انجام می‌شود. مشابهت اسمی به‌تنهایی اتصال قطعی ایجاد نمی‌کند؛ موارد مشابه یا تکراری باید دستی بررسی شوند.</p>
+</section>
+<section class="card">
+<h2>۳) بازبینی نگاشت به عضلات چهار نمای V11</h2>
+<div class="toolbar"><input id="search" type="search" placeholder="جست‌وجوی نام حرکت..." style="flex:1;min-width:180px"><select id="filter"><option value="all">همه وضعیت‌ها</option><option value="matched">تطبیق دقیق</option><option value="review">نیازمند بازبینی</option><option value="unmatched">بدون نگاشت</option></select><button id="export">خروجی گزارش JSON</button></div>
+<div class="table-wrap"><table><thead><tr><th>نام در بانک</th><th>شناسه</th><th>نگاشت مرجع</th><th>وضعیت</th><th>انتخاب نگاشت</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="muted">ابتدا فایل بانک را وارد کن.</td></tr></tbody></table></div>
+</section>
+<section class="card">
+<h2>نکته فنی مهم</h2>
+<p>در کد فعلی طراح برنامه، بانک شخصی مربی از جدول <b>trainer_exercises</b> با فیلدهای id، name، target_muscle، category، equipment و coach_note خوانده می‌شود. برای ذخیره برنامه، نام حرکت باید با بانک عمومی <b>exercises</b> نیز به شناسه یکتا برسد؛ حرکت خصوصیِ فاقد شناسه عمومی فعلاً نباید خودکار به جدول عمومی کپی شود.</p>
+<p class="muted">بنابراین این صفحه صرفاً ممیزی فایل خروجی است. اتصال زنده یا ذخیره برنامه شاگرد عمداً خارج از این مرحله نگه داشته شده است. برای آزمایش، فقط خروجی بانک تست/حرکات غیرشخصی را وارد کن؛ هیچ خروجی شامل اطلاعات شاگردان لازم نیست.</p>
+</section>
+</main>
+<script>
+const reference=[
+{id:"bench",name:"پرس سینه هالتر",cat:"سینه",primary:["CHEST_STERNOCOSTAL_MID"],secondary:["SHOULDERS_FRONT","TRICEPS"]},
+{id:"incline",name:"پرس بالاسینه دمبل",cat:"سینه",primary:["CHEST_CLAVICULAR"],secondary:["SHOULDERS_FRONT","TRICEPS"]},
+{id:"fly",name:"قفسه سینه دمبل",cat:"سینه",primary:["CHEST_STERNOCOSTAL_MID"],secondary:["CHEST_CLAVICULAR","CHEST_STERNOCOSTAL_LOWER"]},
+{id:"row",name:"پارویی سیم‌کش نشسته",cat:"پشت",primary:["LATS","RHOMBOIDS"],secondary:["TRAPEZIUS","SHOULDERS_REAR","BICEPS","FOREARMS"]},
+{id:"pulldown",name:"لت سیم‌کش از جلو",cat:"پشت",primary:["LATS"],secondary:["BICEPS","TRAPEZIUS","FOREARMS"]},
+{id:"shrug",name:"شراگ دمبل",cat:"پشت",primary:["TRAPEZIUS"],secondary:["SHOULDERS_SIDE"]},
+{id:"curl",name:"جلو بازو هالتر",cat:"بازو",primary:["BICEPS"],secondary:["FOREARMS"]},
+{id:"hammer",name:"جلو بازو چکشی",cat:"بازو",primary:["FOREARMS"],secondary:["BICEPS"]},
+{id:"pushdown",name:"پشت بازو سیم‌کش",cat:"بازو",primary:["TRICEPS"],secondary:["SHOULDERS_REAR"]},
+{id:"overhead",name:"پشت بازو بالای سر",cat:"بازو",primary:["TRICEPS"],secondary:["SHOULDERS_FRONT"]},
+{id:"lateral",name:"نشر جانب دمبل",cat:"سرشانه",primary:["SHOULDERS_SIDE"],secondary:["TRAPEZIUS"]},
+{id:"press",name:"پرس سرشانه دمبل",cat:"سرشانه",primary:["SHOULDERS_FRONT","SHOULDERS_SIDE"],secondary:["TRICEPS","TRAPEZIUS"]},
+{id:"squat",name:"اسکوات",cat:"پا",primary:["QUADS"],secondary:["GLUTES","ADDUCTORS","BACK_LOWER"]},
+{id:"rdl",name:"ددلیفت رومانیایی",cat:"پا",primary:["HAMSTRINGS","GLUTES"],secondary:["BACK_LOWER","TRAPEZIUS"]},
+{id:"calf",name:"ساق ایستاده",cat:"پا",primary:["CALVES"],secondary:["HAMSTRINGS"]},
+{id:"crunch",name:"کرانچ شکم",cat:"شکم",primary:["CORE"],secondary:["OBLIQUES"]}
+];
+const muscleNames={CHEST_STERNOCOSTAL_MID:"سینه میانی",CHEST_CLAVICULAR:"بالاسینه",CHEST_STERNOCOSTAL_LOWER:"زیرسینه",SHOULDERS_FRONT:"دلتوئید قدامی",SHOULDERS_SIDE:"دلتوئید میانی",SHOULDERS_REAR:"دلتوئید خلفی",BICEPS:"دوسر بازویی",TRICEPS:"سه‌سر بازویی",FOREARMS:"ساعد تجمیعی",TRAPEZIUS:"کول",RHOMBOIDS:"لوزی‌ها",LATS:"پشتی بزرگ",BACK_LOWER:"فیله کمر",CORE:"راست شکمی",OBLIQUES:"مایل شکمی",QUADS:"چهارسر ران",HAMSTRINGS:"همسترینگ",GLUTES:"سرینی",ADDUCTORS:"نزدیک‌کننده ران",ABDUCTORS:"دورکننده ران",CALVES:"ساق"};
+const faDigits=s=>String(s??"").replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c))).replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c)));
+function norm(s){return faDigits(String(s||"")).normalize("NFKC").toLocaleLowerCase("fa").replace(/[\u200c\u200f\u202a-\u202e\u0640]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[أإآ]/g,"ا").replace(/[ًٌٍَُِّْ]/g,"").replace(/[^\p{L}\p{N}]+/gu,"").trim();}
+let imported=[],report=[];
+const $=id=>document.getElementById(id);
+function muscleText(x){return [...x.primary.map(k=>"اصلی: "+(muscleNames[k]||k)),...x.secondary.map(k=>"کمکی: "+(muscleNames[k]||k))].join(" · ");}
+function setData(records,label){
+ if(!Array.isArray(records)||!records.length)throw Error("فایل باید آرایه غیرخالی از رکوردهای حرکت باشد.");
+ const valid=records.filter(x=>x&&typeof x==="object"&&String(x.name||"").trim());
+ if(!valid.length)throw Error("هیچ رکورد دارای فیلد name پیدا نشد.");
+ imported=valid.map((r,i)=>({row:r,name:String(r.name).trim(),id:r.id??r.exercise_id??"",category:r.category??r.target_muscle??"",index:i}));
+ const buckets=new Map();reference.forEach(x=>{const k=norm(x.name);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(x);});
+ const inputBuckets=new Map();imported.forEach(x=>{const k=norm(x.name);if(!inputBuckets.has(k))inputBuckets.set(k,[]);inputBuckets.get(k).push(x);});
+ report=imported.map(x=>{
+  const key=norm(x.name),found=buckets.get(key)||[],duplicate=(inputBuckets.get(key)||[]).length>1;
+  return {...x,ref:found.length===1?found[0]:null,status:duplicate||found.length>1?"review":found.length===1?"matched":"unmatched",choice:found.length===1?found[0].id:""};
+ });
+ $("status").textContent=label+" · "+report.length+" رکورد خوانده شد. فایل فقط در همین صفحه پردازش شد.";
+ render();
+}
+function render(){
+ const q=norm($("search").value),filter=$("filter").value;
+ const visible=report.filter(x=>(filter==="all"||x.status===filter)&&(!q||norm(x.name).includes(q)));
+ $("rows").innerHTML="";
+ visible.forEach(x=>{
+  const tr=document.createElement("tr");
+  const td=(txt)=>{const e=document.createElement("td");e.textContent=txt;return e;};
+  tr.append(td(x.name),td(x.id?String(x.id):"—"));
+  const map=td(x.ref?x.ref.name+" | "+muscleText(x.ref):"—");tr.append(map);
+  const st=td(x.status==="matched"?"تطبیق دقیق":x.status==="review"?"نیازمند بازبینی":"بدون نگاشت");st.className=x.status==="matched"?"ok":x.status==="review"?"":"bad";tr.append(st);
+  const cell=td("");const sel=document.createElement("select");const none=document.createElement("option");none.value="";none.textContent="— انتخاب دستی —";sel.append(none);
+  reference.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" · "+r.cat;if(x.choice===r.id)o.selected=true;sel.append(o);});
+  sel.addEventListener("change",()=>{x.choice=sel.value;x.manual=!!sel.value;renderCountsOnly();});cell.append(sel);tr.append(cell);$("rows").append(tr);
+ });
+ if(!visible.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="موردی با این فیلتر پیدا نشد.";tr.append(td);$("rows").append(tr);}
+ renderCountsOnly();
+}
+function renderCountsOnly(){
+ const total=report.length,matched=report.filter(x=>x.status==="matched"&&!x.manual).length,review=report.filter(x=>x.status==="review"||x.manual).length,unmatched=report.filter(x=>x.status==="unmatched"&&!x.manual).length;
+ $("total").textContent=total;$("matched").textContent=matched;$("review").textContent=review;$("unmatched").textContent=unmatched;
+}
+$("file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.exercises;if(!Array.isArray(arr))throw Error("ساختار JSON شناخته نشد.");setData(arr,"فایل "+f.name);}catch(err){$("status").textContent="خطا: "+err.message;}finally{e.target.value="";}});
+$("sample").addEventListener("click",()=>setData([{id:"demo-01",name:"پرس سینه هالتر",category:"سینه"},{id:"demo-02",name:"اسکوات",category:"پا"},{id:"demo-03",name:"جلو بازو دمبل تناوبی",category:"جلو بازو"},{id:"demo-04",name:"پرس سینه هالتر",category:"سینه"}],"نمونه ساختاری آزمایشی"));
+$("clear").addEventListener("click",()=>{imported=[];report=[];$("rows").innerHTML='<tr><td colspan="5" class="muted">ابتدا فایل بانک را وارد کن.</td></tr>';$("status").textContent="داده واردشده پاک شد.";$("total").textContent=$("matched").textContent=$("review").textContent=$("unmatched").textContent="۰";});
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("export").addEventListener("click",()=>{if(!report.length){$("status").textContent="ابتدا بانک را وارد کن.";return;}const out={format:"seh-galeh-anatomy-bank-audit",version:1,source:"local-json-import",records:report.map(x=>({id:x.id,name:x.name,category:x.category,status:x.status,reference_id:x.choice||null,reference_name:reference.find(r=>r.id===x.choice)?.name||null,primary:reference.find(r=>r.id===x.choice)?.primary||[],secondary:reference.find(r=>r.id===x.choice)?.secondary||[],manual:!!x.manual}))};const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="seh-galeh-exercise-bank-audit.json";a.click();URL.revokeObjectURL(url);$("status").textContent="گزارش تطبیق آماده شد؛ هیچ داده‌ای ارسال نشد.";});
+</script></body></html>
