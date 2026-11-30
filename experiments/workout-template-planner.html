@@ -103,7 +103,7 @@
 <p class="muted">گروه عضلانی را انتخاب یا نام حرکت را جست‌وجو کن؛ با لمس حرکت، نام آن در فرم ثبت می‌شود و بعد می‌توانی جلسه، سیستم و ست‌ها را تنظیم کنی.</p>
 <div class="row"><div class="field"><label for="bankCategory">گروه عضلانی</label><select id="bankCategory"><option value="همه">همه حرکات</option><option>سینه</option><option>پشت</option><option>پا</option><option>سرشانه</option><option>جلو بازو</option><option>پشت بازو</option><option>شکم</option><option>باسن</option><option>ساق</option></select></div>
 <div class="field"><label for="bankSearch">جست‌وجوی حرکت</label><input id="bankSearch" placeholder="مثلاً اسکوات یا پرس سینه"></div></div>
-<div id="exerciseBank" class="row" style="margin-top:10px" aria-live="polite"></div><div class="row no-print" style="margin-top:8px"><button id="selectVisibleBankForAdd" type="button" class="secondary">انتخاب همه نتایج برای افزودن</button></div><div class="row" style="margin-top:10px;align-items:end"><div class="field"><label for="bankBulkSession">جلسه مقصد افزودن گروهی</label><select id="bankBulkSession"><option value="1">جلسه ۱</option><option value="2">جلسه ۲</option><option value="3">جلسه ۳</option><option value="4">جلسه ۴</option><option value="5">جلسه ۵</option><option value="6">جلسه ۶</option></select></div><button id="addSelectedBankExercises" type="button">افزودن حرکت‌های انتخاب‌شده به جلسه</button></div><div class="row" style="margin-top:10px"><button id="groupSelectedExercises" type="button">گروه‌بندی حرکات انتخاب‌شده</button><button id="clearSelectedExercises" type="button" class="secondary">پاک‌کردن انتخاب‌ها</button></div><p class="muted">برای ساخت گروه، دقیقاً ۲ حرکت برای سوپرست، ۳ حرکت برای تری‌ست یا ۴ حرکت برای جاینت‌ست تیک بزن؛ ترتیب انتخاب، ترتیب نمایش حرکت‌هاست. جلسه و جزئیات از فرم افزودن سریع گرفته می‌شود.</p><p id="bankStatus" class="muted" role="status"></p></div>
+<div id="exerciseBank" class="row" style="margin-top:10px" aria-live="polite"></div><div class="row no-print" style="margin-top:8px"><button id="selectVisibleBankForAdd" type="button" class="secondary">انتخاب همه نتایج برای افزودن</button></div><div class="row" style="margin-top:10px;align-items:end"><div class="field"><label for="bankBulkSession">جلسه مقصد افزودن گروهی</label><select id="bankBulkSession"><option value="1">جلسه ۱</option><option value="2">جلسه ۲</option><option value="3">جلسه ۳</option><option value="4">جلسه ۴</option><option value="5">جلسه ۵</option><option value="6">جلسه ۶</option></select></div><button id="addSelectedBankExercises" type="button">افزودن حرکت‌های انتخاب‌شده به جلسه</button></div><div class="row" style="margin-top:10px"><button id="groupSelectedExercises" type="button">گروه‌بندی حرکات انتخاب‌شده</button><button id="clearSelectedExercises" type="button" class="secondary">پاک‌کردن انتخاب‌ها</button><button id="exportCoachExerciseBank" type="button" class="secondary" disabled>خروجی JSON بانک شخصی برای ممیزی آناتومی</button></div><p class="muted">برای ساخت گروه، دقیقاً ۲ حرکت برای سوپرست، ۳ حرکت برای تری‌ست یا ۴ حرکت برای جاینت‌ست تیک بزن؛ ترتیب انتخاب، ترتیب نمایش حرکت‌هاست. جلسه و جزئیات از فرم افزودن سریع گرفته می‌شود.</p><p id="bankStatus" class="muted" role="status"></p></div>
 <div class="card" style="background:#fcfaf4;margin-top:10px">
 <h3 style="margin-top:0">افزودن سریع یک حرکت</h3>
 <p class="muted">حرکت را وارد کن و Enter بزن؛ لازم نیست دکمه افزودن را هر بار لمس کنی. از بانک هم روی نام حرکت بزن و سپس Enter بزن تا سریع به فهرست اضافه شود.</p>
@@ -227,6 +227,7 @@ $('quickSystem').addEventListener('change',()=>{
  else if(!$('quickGroup').value||$('quickGroup').value==='—')$('quickGroup').value='A';
 });
 let exerciseLibrary={}; // Filled only from the authenticated coach's trainer_exercises bank.
+let personalExerciseBankRows=[];
 let selectedBankAddNames=new Set();
 let selectedBankGroupNames=new Set();
 function renderExerciseBank(){
@@ -452,6 +453,12 @@ $('selectVisibleBankForAdd').addEventListener('click',()=>{
 });
 $('bankCategory').addEventListener('change',renderExerciseBank);
 $('bankSearch').addEventListener('input',renderExerciseBank);
+$('exportCoachExerciseBank').addEventListener('click',()=>{
+ if(!personalExerciseBankRows.length){$('bankStatus').textContent='بانک شخصی احرازشده هنوز بارگذاری نشده است؛ خروجی ساخته نشد.';return;}
+ const payload={format:'seh-galeh-authenticated-trainer-exercises',version:1,source:'authenticated-coach-planner-with-RLS',exported_at:new Date().toISOString(),read_only:true,exercises:personalExerciseBankRows};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='seh-galeh-trainer-exercises.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('bankStatus').textContent='خروجی محلی '+personalExerciseBankRows.length+' حرکت آماده شد؛ هیچ داده‌ای به سرور ارسال نشد.';
+});
 $('clearSelectedExercises').addEventListener('click',()=>{selectedBankAddNames.clear();selectedBankGroupNames.clear();document.querySelectorAll('.bankMoveCheck,.bankAddMoveCheck').forEach(x=>x.checked=false);$('bankStatus').textContent='انتخاب‌ها پاک شدند.';});
 $('groupSelectedExercises').addEventListener('click',()=>{
  const selected=Array.from(selectedBankGroupNames);
@@ -652,6 +659,8 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
         .order('name', { ascending: true });
       if (result.error) throw result.error;
       const rows = result.data || [];
+      personalExerciseBankRows = rows.map(row => ({id:row.id,name:row.name,target_muscle:row.target_muscle,category:row.category,equipment:row.equipment}));
+      $('exportCoachExerciseBank').disabled = !personalExerciseBankRows.length;
       if (!rows.length) {
         exerciseLibrary = {};
         renderExerciseBank();
