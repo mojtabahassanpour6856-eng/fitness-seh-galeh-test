@@ -647,14 +647,29 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
     }
   })();
 
-  // Replace the demo list with the authenticated coach's personal exercise bank.
-  atomicEditorBaselinePromise.then(async baseline => {
-    if (!baseline || baseline.error) {
-      $('bankStatus').textContent = 'برای نمایش بانک تمرین شخصی، طراح را از پنل مربی باز کن.';
+  // Load the coach's exercise bank independently from the trainee save-snapshot.
+  // A snapshot/concurrency error must never make a readable coach bank appear empty.
+  const coachBankContext = (() => {
+    try {
+      if (!window.opener || window.opener.closed) return { error: 'طراح باید از داخل پنل مربی باز شود.' };
+      if (window.opener.location.origin !== location.origin) return { error: 'پنل مربی باید در همین دامنه باز باشد.' };
+      if (typeof window.opener.getWorkoutPlannerContext !== 'function') return { error: 'پل ارتباطی پنل مربی پیدا نشد؛ از دکمه طراحی سریع داخل پنل وارد شو.' };
+      const context = window.opener.getWorkoutPlannerContext();
+      const client = context && context.supabase;
+      if (!client || typeof client.from !== 'function') return { error: 'اتصال پنل مربی برای خواندن بانک در دسترس نیست.' };
+      return { client };
+    } catch (e) {
+      return { error: e && e.message ? e.message : String(e) };
+    }
+  })();
+
+  (async () => {
+    if (!coachBankContext || coachBankContext.error) {
+      $('bankStatus').textContent = 'اتصال بانک برقرار نشد: ' + (coachBankContext && coachBankContext.error || 'خطای ناشناخته');
       return;
     }
     try {
-      const result = await baseline.client.from('trainer_exercises')
+      const result = await coachBankContext.client.from('trainer_exercises')
         .select('id,name,target_muscle,category,equipment,coach_note')
         .order('name', { ascending: true });
       if (result.error) throw result.error;
