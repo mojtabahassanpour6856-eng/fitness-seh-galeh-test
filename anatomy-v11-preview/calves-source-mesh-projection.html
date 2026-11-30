@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:440px;background:#090b10;border-radius:8p
 .landmark-report{font-size:11px;color:#d9e0ea;overflow-wrap:anywhere}
 .landmark-report table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center}
 .landmark-report td,.landmark-report th{border-bottom:1px solid #394150;padding:4px 2px}
-.landmark-report .delta{color:#f0c77b}.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.item{display:flex;align-items:center;gap:6px;background:#11151c;border-radius:8px;padding:5px 9px;font-size:12px}.swatch{width:12px;height:12px;border-radius:3px}
+.landmark-report .delta{color:#f0c77b}.landmark-score{padding:9px;margin:7px 0;border:1px solid #655333;border-radius:8px;background:#282318;color:#f2d59b;line-height:1.9}.landmark-score strong{font-size:13px}.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.item{display:flex;align-items:center;gap:6px;background:#11151c;border-radius:8px;padding:5px 9px;font-size:12px}.swatch{width:12px;height:12px;border-radius:3px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #485263;background:#252c37;color:#fff;padding:8px 12px;border-radius:8px;font:inherit;font-size:12px}button.off{opacity:.35;text-decoration:line-through}
 .note strong{color:#f0c77b}.ok{color:#9fe0ad}.warn{color:#f2c77b}a{color:#91c7ff}
 @media(max-width:700px){main{padding:10px}.grid{grid-template-columns:1fr}canvas{height:390px}.v11-grid svg{height:390px}.overlay-stage{height:390px}h1{font-size:18px}}
@@ -193,15 +193,29 @@ function renderLandmarks(side){
  Object.entries(landmarkData[side]).forEach(([key,entry])=>['v11','source'].forEach(kind=>{
   const p=entry[kind];if(!p)return;const pin=document.createElement('span');pin.className='landmark-pin '+(kind==='source'?'source':'');pin.style.left=p.x+'%';pin.style.top=p.y+'%';pin.textContent=key==='knee'?'ز':key==='ankle'?'ق':'آ';pin.title=landmarkNames[key]+' · '+(kind==='v11'?'V11':'مش منبع');layer.appendChild(pin);
  }));
+ const stage=document.getElementById(side+'-stage'),w=stage.clientWidth,h=stage.clientHeight,diagonal=Math.hypot(w,h);
+ const pairs=Object.entries(landmarkData[side]).filter(([key,e])=>e.v11&&e.source);
+ const errors=pairs.map(([key,e])=>{
+  const dx=(e.source.x-e.v11.x)*w/100,dy=(e.source.y-e.v11.y)*h/100;
+  return {key,dx,dy,distance:Math.hypot(dx,dy)};
+ });
  const rows=Object.entries(landmarkData[side]).map(([key,e])=>{
   const a=e.v11,b=e.source;if(!a&&!b)return '';
   const label=landmarkNames[key],fmt=p=>p?p.x.toFixed(1)+'% / '+p.y.toFixed(1)+'%':'—';
-  const dx=a&&b?((b.x-a.x)/100*document.getElementById(side+'-stage').clientWidth).toFixed(1):'—';
-  const dy=a&&b?((b.y-a.y)/100*document.getElementById(side+'-stage').clientHeight).toFixed(1):'—';
-  return '<tr><td>'+label+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td class="delta">'+(a&&b?dx+'px , '+dy+'px':'—')+'</td></tr>';
+  const dx=a&&b?((b.x-a.x)*w/100).toFixed(1):'—';
+  const dy=a&&b?((b.y-a.y)*h/100).toFixed(1):'—';
+  const distance=a&&b?Math.hypot((b.x-a.x)*w/100,(b.y-a.y)*h/100).toFixed(1)+' px':'—';
+  return '<tr><td>'+label+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td class="delta">'+(a&&b?dx+'px , '+dy+'px':'—')+'</td><td class="delta">'+distance+'</td></tr>';
  }).join('');
  const report=document.querySelector('.landmark-tools[data-side="'+side+'"] .landmark-report');
- report.innerHTML=rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف مش−V11</th></tr></thead><tbody>'+rows+'</tbody></table><p>مختصات به درصد قاب ثبت شده‌اند؛ اختلاف پیکسلی فقط برای اندازه فعلی همین پنل معتبر است.</p>':'هنوز نقطه‌ای ثبت نشده است.';
+ if(!pairs.length){
+  report.innerHTML=rows?'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p class="warn">برای محاسبه خطای تطبیق، هر نشانه باید هم روی V11 و هم روی مش ثبت شود.</p>':'هنوز نقطه‌ای ثبت نشده است.';
+  return;
+ }
+ const rms=Math.sqrt(errors.reduce((sum,e)=>sum+e.distance*e.distance,0)/errors.length);
+ const max=Math.max(...errors.map(e=>e.distance));
+ const rmsPct=diagonal?rms/diagonal*100:0,maxPct=diagonal?max/diagonal*100:0;
+ report.innerHTML='<div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div><table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
 }
 ['front','back'].forEach(side=>{
  const tools=document.querySelector('.landmark-tools[data-side="'+side+'"]'),stage=document.getElementById(side+'-stage');
