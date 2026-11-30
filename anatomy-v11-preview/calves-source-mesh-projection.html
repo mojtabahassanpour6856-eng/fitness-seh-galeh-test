@@ -175,12 +175,19 @@ const calibration={front:{x:0,y:0,scale:1,opacity:.65},back:{x:0,y:0,scale:1,opa
 const AUDIT_STORAGE_KEY='seh-galeh-calf-projection-audit-v2';
 function saveAuditState(){try{localStorage.setItem(AUDIT_STORAGE_KEY,JSON.stringify({calibration,landmarkData}));}catch(e){console.warn('Audit state could not be saved',e);}}
 function restoreAuditState(){try{const saved=JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY)||'null');if(!saved)return;['front','back'].forEach(side=>{const p=saved.calibration?.[side];if(p){calibration[side].x=Number.isFinite(p.x)?Math.max(-300,Math.min(300,p.x)):0;calibration[side].y=Number.isFinite(p.y)?Math.max(-300,Math.min(300,p.y)):0;calibration[side].scale=Number.isFinite(p.scale)?Math.max(.5,Math.min(2,p.scale)):1;calibration[side].opacity=Number.isFinite(p.opacity)?Math.max(0,Math.min(1,p.opacity)):.65;}const marks=saved.landmarkData?.[side];if(marks&&typeof marks==='object')landmarkData[side]=marks;});}catch(e){console.warn('Saved audit state is invalid',e);}}
-restoreAuditState();
+
 function applyCalibration(side){const c=document.getElementById(side+'-overlay');const p=calibration[side];if(c){c.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.scale+')';c.style.opacity=String(p.opacity);}}
 document.querySelectorAll('.cal-controls input').forEach(input=>{input.addEventListener('input',()=>{const p=calibration[input.dataset.target],prop=input.dataset.prop,v=Number(input.value);p[prop]=prop==='scale'?v/100:prop==='opacity'?v/100:v;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);applyCalibration(input.dataset.target);saveAuditState();});});
 document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{const side=button.dataset.reset,p=calibration[side];Object.assign(p,{x:0,y:0,scale:1,opacity:.65});document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop;input.value=prop==='scale'?100:prop==='opacity'?65:0;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?input.value+'%':'0';});applyCalibration(side);saveAuditState();}));
 const landmarkNames={knee:'زیر زانو',ankle:'قوزک',achilles:'آشیل'};
 const landmarkData={front:{},back:{}},landmarkMode={front:'v11',back:'v11'};
+restoreAuditState();
+document.querySelectorAll('.cal-controls input').forEach(input=>{
+ const p=calibration[input.dataset.target],prop=input.dataset.prop;
+ const value=prop==='scale'?Math.round(p.scale*100):prop==='opacity'?Math.round(p.opacity*100):Math.round(p[prop]);
+ input.value=String(value);
+ input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?value+'%':String(value);
+});
 function renderLandmarks(side){
  const layer=document.getElementById(side+'-markers');if(!layer)return;layer.innerHTML='';
  Object.entries(landmarkData[side]).forEach(([key,entry])=>['v11','source'].forEach(kind=>{
