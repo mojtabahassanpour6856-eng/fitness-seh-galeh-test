@@ -63,10 +63,20 @@ function buildControls(){
  targets.forEach(t=>{const b=document.createElement('button');b.textContent=t.label;b.style.borderColor='#596273';b.dataset.name=t.name;b.onclick=()=>{enabled.has(t.name)?enabled.delete(t.name):enabled.add(t.name);b.classList.toggle('off',!enabled.has(t.name));renderAll();draw2DOverlay('front');draw2DOverlay('back')};root.appendChild(b)});
 }
 let sourceMeshes=[],sourceFrame=null;
-function lockSourceFrame(){
- const all=new THREE.Group();
- sourceMeshes.forEach(m=>all.add(m.clone()));
- const box=new THREE.Box3().setFromObject(all);
+function lockSourceFrame(fullScene){
+ // Keep the coordinate frame of the WHOLE source body. Framing only the six calf
+ // meshes makes them expand to fill the canvas, which is a crop/overlay, not a
+ // body-relative 2D projection that can be registered against the V11 full-body SVG.
+ const box=new THREE.Box3();
+ if(fullScene){
+  fullScene.updateMatrixWorld(true);
+  fullScene.traverse(obj=>{if(obj.isMesh)box.expandByObject(obj);});
+ }
+ if(box.isEmpty()){
+  const fallback=new THREE.Group();
+  sourceMeshes.forEach(m=>fallback.add(m.clone()));
+  box.setFromObject(fallback);
+ }
  if(box.isEmpty())return;
  const size=box.getSize(new THREE.Vector3());
  sourceFrame={center:box.getCenter(new THREE.Vector3()),size,min:box.min.clone(),max:box.max.clone(),maxDim:Math.max(size.x,size.y,size.z)};
@@ -175,7 +185,7 @@ new GLTFLoader().load(URL,gltf=>{
    mesh.geometry.applyMatrix4(obj.matrixWorld);mesh.userData.sourceName=n;sourceMeshes.push(mesh);
   }
  });
- lockSourceFrame();
+ lockSourceFrame(gltf.scene);
  buildMeshQaReport();
  const found=new Set(sourceMeshes.map(x=>x.userData.sourceName));
  const missing=targets.filter(x=>!found.has(x.name)).map(x=>x.name);
