@@ -130,6 +130,22 @@ function draw2DOverlay(side){
   }
  }
  ctx.putImageData(image,0,0);
+ // Mirror the exact same 2D raster into the two summary canvases at the top.
+ // Previously these canvases had IDs "front"/"back" but the renderer only
+ // targeted "front-overlay"/"back-overlay", leaving the prominent previews black.
+ const summaryCanvas=document.getElementById(side);
+ if(summaryCanvas){
+  const summaryDpr=Math.min(window.devicePixelRatio||1,2);
+  const sw=Math.max(1,Math.round(summaryCanvas.clientWidth*summaryDpr));
+  const sh=Math.max(1,Math.round(summaryCanvas.clientHeight*summaryDpr));
+  if(summaryCanvas.width!==sw||summaryCanvas.height!==sh){summaryCanvas.width=sw;summaryCanvas.height=sh;}
+  const summaryCtx=summaryCanvas.getContext('2d',{alpha:true});
+  summaryCtx.clearRect(0,0,sw,sh);
+  summaryCtx.drawImage(canvas,0,0,canvas.width,canvas.height,0,0,sw,sh);
+  summaryCanvas.dataset.projection='mirrored-orthographic-xy-zbuffer';
+  summaryCanvas.dataset.projectedMeshes=String(active.length);
+  summaryCanvas.dataset.rasterizedPixels=String(visible);
+ }
  canvas.dataset.projection='orthographic-xy-zbuffer';
  canvas.dataset.projectedMeshes=String(active.length);
  canvas.dataset.rasterizedPixels=String(visible);
