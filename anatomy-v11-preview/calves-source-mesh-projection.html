@@ -107,23 +107,36 @@ function draw2DOverlay(side){
 let meshQaReport=null;
 function buildMeshQaReport(){
  const rows=sourceMeshes.map(mesh=>{
-  mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
+  const g=mesh.geometry;g.computeBoundingBox();const b=g.boundingBox;
   const size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());
-  const pos=mesh.geometry.getAttribute('position'),idx=mesh.geometry.index;
-  return {name:mesh.userData.sourceName,vertices:pos?.count||0,triangles:idx?Math.floor(idx.count/3):Math.floor((pos?.count||0)/3),
+  const pos=g.getAttribute('position'),idx=g.index,count=idx?idx.count:pos.count;
+  const point=i=>new THREE.Vector3().fromBufferAttribute(pos,idx?idx.getX(i):i);
+  const edgeUse=new Map(),quantize=v=>Math.round(v*1e5),vertexKey=v=>quantize(v.x)+','+quantize(v.y)+','+quantize(v.z);
+  let surfaceArea=0,signedVolume=0,degenerateTriangles=0;
+  const addEdge=(a,c)=>{const ka=vertexKey(a),kc=vertexKey(c),key=ka<kc?ka+'|'+kc:kc+'|'+ka;edgeUse.set(key,(edgeUse.get(key)||0)+1);};
+  for(let i=0;i+2<count;i+=3){
+   const a=point(i),c=point(i+1),d=point(i+2),cross=new THREE.Vector3().subVectors(c,a).cross(new THREE.Vector3().subVectors(d,a));
+   const area=cross.length()*.5;surfaceArea+=area;if(area<1e-10)degenerateTriangles++;
+   signedVolume+=a.dot(new THREE.Vector3().crossVectors(c,d))/6;
+   addEdge(a,c);addEdge(c,d);addEdge(d,a);
+  }
+  const edgeCounts=[...edgeUse.values()],boundaryEdges=edgeCounts.filter(n=>n===1).length,nonManifoldEdges=edgeCounts.filter(n=>n>2).length;
+  return {name:mesh.userData.sourceName,vertices:pos.count,triangles:Math.floor(count/3),
    bounds:{min:{x:b.min.x,y:b.min.y,z:b.min.z},max:{x:b.max.x,y:b.max.y,z:b.max.z}},
-   dimensions:{x:size.x,y:size.y,z:size.z},center:{x:center.x,y:center.y,z:center.z}};
+   dimensions:{x:size.x,y:size.y,z:size.z},center:{x:center.x,y:center.y,z:center.z},
+   topology:{uniqueGeometricEdges:edgeUse.size,boundaryEdges,nonManifoldEdges,degenerateTriangles},
+   surfaceAreaModelUnitsSquared:surfaceArea,absoluteSignedVolumeModelUnitsCubed:Math.abs(signedVolume),signedVolumeModelUnitsCubed:signedVolume};
  });
  const pairs=[['Medial head of gastrocnemius.l','Medial head of gastrocnemius.r'],['Lateral head of gastrocnemius.l','Lateral head of gastrocnemius.r'],['Soleus muscle.l','Soleus muscle.r']];
  const symmetry=pairs.map(([left,right])=>{
   const a=rows.find(x=>x.name===left),b=rows.find(x=>x.name===right);
   if(!a||!b)return {left,right,status:'missing'};
   const pct=(x,y)=>Math.abs(x-y)/Math.max(Math.abs(x),Math.abs(y),1e-9)*100;
-  return {left,right,dimensionDeltaPercent:{x:pct(a.dimensions.x,b.dimensions.x),y:pct(a.dimensions.y,b.dimensions.y),z:pct(a.dimensions.z,b.dimensions.z)},vertexCountDelta:Math.abs(a.vertices-b.vertices),triangleCountDelta:Math.abs(a.triangles-b.triangles)};
+  return {left,right,dimensionDeltaPercent:{x:pct(a.dimensions.x,b.dimensions.x),y:pct(a.dimensions.y,b.dimensions.y),z:pct(a.dimensions.z,b.dimensions.z)},surfaceAreaDeltaPercent:pct(a.surfaceAreaModelUnitsSquared,b.surfaceAreaModelUnitsSquared),volumeDeltaPercent:pct(a.absoluteSignedVolumeModelUnitsCubed,b.absoluteSignedVolumeModelUnitsCubed),vertexCountDelta:Math.abs(a.vertices-b.vertices),triangleCountDelta:Math.abs(a.triangles-b.triangles)};
  });
- meshQaReport={generatedAt:new Date().toISOString(),source:URL,coordinateNote:'Bounds are in the source GLB coordinate frame after mesh world transforms; units are model units (reported as metres by source page metadata).',meshCount:rows.length,expectedMeshCount:targets.length,missing:targets.map(t=>t.name).filter(n=>!rows.some(x=>x.name===n)),meshes:rows,leftRightComparison:symmetry};
+ meshQaReport={generatedAt:new Date().toISOString(),source:URL,coordinateNote:'Bounds use source GLB coordinates after world transforms. Area and volume are in model units; signed volume assumes consistently wound closed geometry. Boundary-edge counts are estimated after quantizing coordinates to 1e-5 model units.',meshCount:rows.length,expectedMeshCount:targets.length,missing:targets.map(t=>t.name).filter(n=>!rows.some(x=>x.name===n)),meshes:rows,leftRightComparison:symmetry};
  const box=document.getElementById('mesh-qa-result');
- box.innerHTML='<p class="'+(rows.length===targets.length?'ok':'warn')+'">مش‌های پیدا شده: '+rows.length+' از '+targets.length+'</p><table><thead><tr><th>ساختار</th><th>رأس</th><th>مثلث</th><th>ابعاد X × Y × Z</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.name.replace('.l',' · چپ').replace('.r',' · راست')+'</td><td>'+x.vertices.toLocaleString('en-US')+'</td><td>'+x.triangles.toLocaleString('en-US')+'</td><td>'+[x.dimensions.x,x.dimensions.y,x.dimensions.z].map(v=>v.toFixed(4)).join(' × ')+'</td></tr>').join('')+'</tbody></table><p>مقایسه ابعاد چپ/راست (% اختلاف): '+symmetry.map(x=>x.status==='missing'?'مش ناقص':x.left.split(' ')[0]+' '+[x.dimensionDeltaPercent.x,x.dimensionDeltaPercent.y,x.dimensionDeltaPercent.z].map(v=>v.toFixed(1)+'%').join(' / ')).join(' · ')+'</p>';
+ box.innerHTML='<p class="'+(rows.length===targets.length?'ok':'warn')+'">مش‌های پیدا شده: '+rows.length+' از '+targets.length+'</p><table><thead><tr><th>ساختار</th><th>رأس</th><th>مثلث</th><th>مساحت سطح</th><th>لبه باز</th><th>مثلث معیوب</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.name.replace('.l',' · چپ').replace('.r',' · راست')+'</td><td>'+x.vertices.toLocaleString('en-US')+'</td><td>'+x.triangles.toLocaleString('en-US')+'</td><td>'+x.surfaceAreaModelUnitsSquared.toFixed(5)+'</td><td>'+x.topology.boundaryEdges+'</td><td>'+x.topology.degenerateTriangles+'</td></tr>').join('')+'</tbody></table><p>مقایسه چپ/راست: '+symmetry.map(x=>x.status==='missing'?'مش ناقص':x.left.split(' ')[0]+' · اختلاف مساحت '+x.surfaceAreaDeltaPercent.toFixed(1)+'٪ · اختلاف حجم '+x.volumeDeltaPercent.toFixed(1)+'٪').join(' | ')+'</p><p>لبه غیرمانیفولد: '+rows.reduce((n,x)=>n+x.topology.nonManifoldEdges,0)+' · توجه: اختلاف عددی چپ/راست به‌تنهایی نشانه خطای آناتومیک نیست.</p>';
  document.getElementById('export-mesh-qa').disabled=false;
 }
 document.getElementById('export-mesh-qa').addEventListener('click',()=>{
