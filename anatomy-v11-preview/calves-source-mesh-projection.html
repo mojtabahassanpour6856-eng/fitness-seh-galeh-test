@@ -72,8 +72,10 @@ function lockSourceFrame(){
 }
 function draw2DOverlay(side){
  const canvas=document.getElementById(side+'-overlay');if(!canvas||!sourceFrame)return;
- const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
- const w=Math.max(1,Math.round(rect.width*dpr)),hgt=Math.max(1,Math.round(rect.height*dpr));
+ // Use the untransformed layout box: getBoundingClientRect() includes the CSS calibration scale,
+ // which would otherwise apply the scale twice after every redraw.
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const w=Math.max(1,Math.round(canvas.clientWidth*dpr)),hgt=Math.max(1,Math.round(canvas.clientHeight*dpr));
  if(canvas.width!==w||canvas.height!==hgt){canvas.width=w;canvas.height=hgt;}
  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,hgt);
  const pad=.06,rangeX=Math.max(.0001,sourceFrame.size.x),rangeY=Math.max(.0001,sourceFrame.size.y);
@@ -129,9 +131,13 @@ new GLTFLoader().load(URL,gltf=>{
 // Manual registration overlay: SVG stays untouched; only this audit canvas is transformed.
 ['front','back'].forEach(side=>{const stage=document.getElementById(side+'-stage');const source=document.querySelector('.v11-grid .view:nth-child('+ (side==='front'?1:2)+') svg');if(stage&&source)stage.querySelector('.overlay-svg').appendChild(source.cloneNode(true));});
 const calibration={front:{x:0,y:0,scale:1,opacity:.65},back:{x:0,y:0,scale:1,opacity:.65}};
+const AUDIT_STORAGE_KEY='seh-galeh-calf-projection-audit-v2';
+function saveAuditState(){try{localStorage.setItem(AUDIT_STORAGE_KEY,JSON.stringify({calibration,landmarkData}));}catch(e){console.warn('Audit state could not be saved',e);}}
+function restoreAuditState(){try{const saved=JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY)||'null');if(!saved)return;['front','back'].forEach(side=>{const p=saved.calibration?.[side];if(p){calibration[side].x=Number.isFinite(p.x)?Math.max(-300,Math.min(300,p.x)):0;calibration[side].y=Number.isFinite(p.y)?Math.max(-300,Math.min(300,p.y)):0;calibration[side].scale=Number.isFinite(p.scale)?Math.max(.5,Math.min(2,p.scale)):1;calibration[side].opacity=Number.isFinite(p.opacity)?Math.max(0,Math.min(1,p.opacity)):.65;}const marks=saved.landmarkData?.[side];if(marks&&typeof marks==='object')landmarkData[side]=marks;});}catch(e){console.warn('Saved audit state is invalid',e);}}
+restoreAuditState();
 function applyCalibration(side){const c=document.getElementById(side+'-overlay');const p=calibration[side];if(c){c.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.scale+')';c.style.opacity=String(p.opacity);}}
-document.querySelectorAll('.cal-controls input').forEach(input=>{input.addEventListener('input',()=>{const p=calibration[input.dataset.target],prop=input.dataset.prop,v=Number(input.value);p[prop]=prop==='scale'?v/100:prop==='opacity'?v/100:v;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);applyCalibration(input.dataset.target);});});
-document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{const side=button.dataset.reset,p=calibration[side];Object.assign(p,{x:0,y:0,scale:1,opacity:.65});document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop;input.value=prop==='scale'?100:prop==='opacity'?65:0;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?input.value+'%':'0';});applyCalibration(side);}));
+document.querySelectorAll('.cal-controls input').forEach(input=>{input.addEventListener('input',()=>{const p=calibration[input.dataset.target],prop=input.dataset.prop,v=Number(input.value);p[prop]=prop==='scale'?v/100:prop==='opacity'?v/100:v;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);applyCalibration(input.dataset.target);saveAuditState();});});
+document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{const side=button.dataset.reset,p=calibration[side];Object.assign(p,{x:0,y:0,scale:1,opacity:.65});document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop;input.value=prop==='scale'?100:prop==='opacity'?65:0;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?input.value+'%':'0';});applyCalibration(side);saveAuditState();}));
 const landmarkNames={knee:'زیر زانو',ankle:'قوزک',achilles:'آشیل'};
 const landmarkData={front:{},back:{}},landmarkMode={front:'v11',back:'v11'};
 function renderLandmarks(side){
@@ -161,14 +167,15 @@ function renderLandmarks(side){
    px=(px-cx-p.x)/p.scale+cx;py=(py-cy-p.y)/p.scale+cy;
   }
   const point={x:Math.max(0,Math.min(100,px/rect.width*100)),y:Math.max(0,Math.min(100,py/rect.height*100))};
-  landmarkData[side][key]??={};landmarkData[side][key][landmarkMode[side]]=point;renderLandmarks(side);
+  landmarkData[side][key]??={};landmarkData[side][key][landmarkMode[side]]=point;renderLandmarks(side);saveAuditState();
  });
- tools.querySelector('[data-clear]').addEventListener('click',()=>{landmarkData[side]={};renderLandmarks(side);});
+ tools.querySelector('[data-clear]').addEventListener('click',()=>{landmarkData[side]={};renderLandmarks(side);saveAuditState();});
  tools.querySelector('[data-export]').addEventListener('click',()=>{
   const payload={view:side,units:'percent_of_overlay_stage',calibration:calibration[side],landmarks:landmarkData[side],note:'Source coordinates are corrected for the overlay CSS transform. No anatomical mapping is implied.'};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calf-landmarks-'+side+'.json';a.click();URL.revokeObjectURL(url);
  });
 });
+['front','back'].forEach(side=>{applyCalibration(side);renderLandmarks(side);});
 window.addEventListener('resize',()=>{renderAll();draw2DOverlay('front');draw2DOverlay('back')});
 </script></body></html>
