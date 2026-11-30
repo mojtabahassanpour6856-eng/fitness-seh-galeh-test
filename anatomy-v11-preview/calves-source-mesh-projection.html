@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:440px;background:#090b10;border-radius:8p
 <div class="item"><span class="swatch" style="background:#55b7ce"></span>دوقلو · سر خارجی</div>
 <div class="item"><span class="swatch" style="background:#9b83d8"></span>نعلی</div>
 </div><div class="controls" id="controls"></div><p class="muted" id="status">در حال بارگذاری مدل منبع…</p></section>
-<section class="panel" id="projection-qa"><h2>ممیزی پوشش پروجکشن دوبعدی</h2><p class="muted">این گزارش تعداد پیکسل‌هایی را که پس از آزمون عمق به هر مش اختصاص یافته‌اند و محدوده تصویر دوبعدی آن را نشان می‌دهد. صفر بودن پیکسل می‌تواند نشانه خاموش بودن مش، خارج بودن از قاب یا مشکل پروجکشن باشد؛ این شاخص به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><div id="projection-qa-result"><div data-side="front">در انتظار پروجکشن نمای جلو…</div><div data-side="back">در انتظار پروجکشن نمای پشت…</div></div></section>
+<section class="panel" id="projection-qa"><h2>ممیزی پوشش پروجکشن دوبعدی</h2><p class="muted">این گزارش تعداد پیکسل‌هایی را که پس از آزمون عمق به هر مش اختصاص یافته‌اند و محدوده تصویر دوبعدی آن را نشان می‌دهد. صفر بودن پیکسل می‌تواند نشانه خاموش بودن مش، خارج بودن از قاب یا مشکل پروجکشن باشد؛ این شاخص به‌تنهایی صحت آناتومیک را ثابت نمی‌کند.</p><div id="projection-qa-result"><div data-side="front">در انتظار پروجکشن نمای جلو…</div><div data-side="back">در انتظار پروجکشن نمای پشت…</div></div><div class="controls"><button type="button" id="export-projection-qa" disabled>دریافت گزارش پوشش پروجکشن (JSON)</button></div></section>
 <section class="panel" id="mesh-qa"><h2>گزارش هندسی شش مش ساق</h2><p class="muted">این ممیزی از هندسه بارگذاری‌شده محاسبه می‌شود: تعداد رأس/مثلث، ابعاد و مرکز هر مش. اختلاف چپ و راست صرفاً عددی است و به‌تنهایی اثبات‌کننده تقارن آناتومیک نیست.</p><div id="mesh-qa-result" class="landmark-report">در انتظار بارگذاری مش‌ها…</div><div class="controls"><button type="button" id="export-mesh-qa" disabled>دریافت گزارش کامل هندسه (JSON)</button></div></section>
 <section class="note"><strong>محدودیت علمی مهم:</strong> این مش‌ها از یک مدل مشتق‌شده از Z‑Anatomy استخراج شده‌اند؛ مانیفست آن‌ها را با نام‌های مستقل معرفی می‌کند، اما این خروجی توسط متخصص آناتومی بازبینی نشده است. مدل زن این مخزن نیز تغییرشکل هنری از مدل مرد است و مرجع مستقل آناتومی زن محسوب نمی‌شود؛ بنابراین در این مرحله فقط مدل مرد برای تطبیق منبع استفاده می‌شود.</section>
 <section class="note"><strong>وضعیت اتصال به V11:</strong> هنوز هیچ‌یک از این شش مش به مسیرهای SVG موجود در V11 نگاشت نشده است. قدم بعد، تعیین مقیاس/چرخش و تطبیق لندمارک‌های زانو، قوزک و تاندون آشیل است. تا آن زمان انتخاب مستقل دوقلو و نعلی در V11 فعال نمی‌شود.</section>
@@ -131,13 +131,14 @@ function draw2DOverlay(side){
     const z=wa*a.z+wb*b.z+wc*c.z,index=y*w+x;
     if(z<=depthBuffer[index])continue;
     depthBuffer[index]=z;ownerBuffer[index]=meshIndex;
-    const k=index*4;pixels[k]=cr;pixels[k+1]=cg;pixels[k+2]=cb;pixels[k+3]=224;visible++;
+    const k=index*4;pixels[k]=cr;pixels[k+1]=cg;pixels[k+2]=cb;pixels[k+3]=224;
    }
   }
  }
  ctx.putImageData(image,0,0);
  const counts=new Uint32Array(active.length);
  for(let i=0;i<ownerBuffer.length;i++){const owner=ownerBuffer[i];if(owner>=0)counts[owner]++;}
+ visible=counts.reduce((sum,n)=>sum+n,0);
  const stats=targets.map(t=>{
   const i=active.findIndex(m=>m.userData.sourceName===t.name),b=i>=0?projectedStats[i]:null;
   return {name:t.name,enabled:enabled.has(t.name),visiblePixels:i>=0?counts[i]:0,
@@ -148,8 +149,8 @@ function draw2DOverlay(side){
  const qaBox=document.getElementById('projection-qa-result');
  if(qaBox){
   const title=side==='front'?'نمای جلو':'نمای پشت';
-  const rows=stats.map(x=>'<tr><td>'+x.name.replace('.l',' · چپ').replace('.r',' · راست')+'</td><td>'+(x.enabled?'فعال':'خاموش')+'</td><td>'+x.visiblePixels.toLocaleString('en-US')+'</td><td>'+(x.bounds?[x.bounds.x1,x.bounds.y1,x.bounds.x2,x.bounds.y2].join('٪، ')+'٪':'—')+'</td></tr>').join('');
-  qaBox.querySelector('[data-side="'+side+'"]').innerHTML='<strong>'+title+'</strong><table><thead><tr><th>عضله</th><th>وضعیت</th><th>پیکسل قابل‌مشاهده</th><th>محدوده تصویر (x1,y1,x2,y2)</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  const rows=stats.map(x=>'<tr><td>'+x.name.replace('.l',' · چپ').replace('.r',' · راست')+'</td><td>'+(x.enabled?'فعال':'خاموش')+'</td><td>'+x.visiblePixels.toLocaleString('en-US')+'</td><td>'+(visible?((x.visiblePixels/visible)*100).toFixed(1)+'٪':'—')+'</td><td>'+(x.bounds?[x.bounds.x1,x.bounds.y1,x.bounds.x2,x.bounds.y2].join('٪، ')+'٪':'—')+'</td></tr>').join('');
+  qaBox.querySelector('[data-side="'+side+'"]').innerHTML='<strong>'+title+'</strong><table><thead><tr><th>عضله</th><th>وضعیت</th><th>پیکسل نهایی قابل‌مشاهده</th><th>سهم از سطح قابل‌مشاهده</th><th>محدوده تصویر (x1,y1,x2,y2)</th></tr></thead><tbody>'+rows+'</tbody></table>';
  }
  // Mirror the exact same 2D raster into the two summary canvases at the top.
  // Previously these canvases had IDs "front"/"back" but the renderer only
@@ -212,6 +213,8 @@ document.getElementById('export-mesh-qa').addEventListener('click',()=>{
 });
 function renderAll(){
  draw2DOverlay('front');draw2DOverlay('back');
+ const exportButton=document.getElementById('export-projection-qa');
+ if(exportButton)exportButton.disabled=!window.calfProjectionAudit?.front||!window.calfProjectionAudit?.back;
 }
 
 // Re-render after responsive layout changes (phone rotation, viewport resize,
@@ -228,6 +231,11 @@ if('ResizeObserver' in window){
  const projectionObserver=new ResizeObserver(scheduleProjectionResize);
  document.querySelectorAll('.overlay-stage').forEach(el=>projectionObserver.observe(el));
 }
+document.getElementById('export-projection-qa').addEventListener('click',()=>{
+ const report={generatedAt:new Date().toISOString(),method:'orthographic XY projection with per-pixel depth buffer',note:'Visible pixel counts are final z-buffer ownership counts, not triangle overdraw. They measure screen coverage only and do not validate anatomical correctness.',views:window.calfProjectionAudit||{}};
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calf-2d-projection-coverage.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 buildControls();
 setStatus('در حال دریافت فایل GLB منبع (حدود 2.5 مگابایت)…');
 new GLTFLoader().load(URL,gltf=>{
