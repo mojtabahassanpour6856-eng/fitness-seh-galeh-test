@@ -31,13 +31,14 @@ jobs:
           assert html.count(key) == 2, 'Expected preload plus one early login script'
           assert html.index('seh-auth-redesign-early') < html.index('<div class="page">'), 'Login script must run before app body'
           assert 'seh-auth-first-paint-guard' in html, 'First-paint guard missing'
+          assert 'seh-activity-card-initial-visibility-guard' in html, 'Activity card initial visibility guard missing'
           assert 'loading="lazy"' in html, 'Nutrition iframe must not block initial page load'
           assert 'if(!window.__sehAuthRedesignConnected)buildAuthTabs();' in html, 'Legacy builder guard missing'
           assert "if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;" in html, 'Legacy fallback must not replace the connected redesign'
           assert 'window.__sehAuthRedesignConnected=true;' in auth, 'Auth ready flag missing'
           assert "document.addEventListener('DOMContentLoaded',init,{once:true})" in auth, 'Auth script must wait until login DOM exists'
           assert 'min-height:100dvh!important' in auth, 'Login card and viewport units differ'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v18'" in sw, 'PWA shell cache was not invalidated'
+          assert "SHELL_CACHE_NAME = 'seh-shell-v19'" in sw, 'PWA shell cache was not invalidated'
           print('PASS: first paint, early auth, legacy guard, lazy iframe, viewport and PWA cache contracts')
           PY
       - name: Cache-bust restored approved login screen
@@ -120,6 +121,7 @@ jobs:
           grep -Fq 'FITNESS SEH GALEH' "$body"
           grep -Fq 'auth-preview/connected-auth.js?v=20261125-fallback-guard-v1' "$body"
           grep -Fq 'seh-auth-first-paint-guard' "$body"
+          grep -Fq 'seh-activity-card-initial-visibility-guard' "$body"
           grep -Fq 'loading="lazy"' "$body"
           grep -Fq 'if(!window.__sehAuthRedesignConnected)buildAuthTabs();' "$body"
           grep -Fq "if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;" "$body"
@@ -131,7 +133,7 @@ jobs:
             echo "::error::Published TEST service worker failed to load (HTTP ${sw_status:-no response})"
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v18'" "$sw_body"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v19'" "$sw_body"
           auth_status="$(curl --silent --show-error --location --max-time 30 --output "$auth_js" --write-out '%{http_code}' "${PAGES_URL}auth-preview/connected-auth.js?v=20261125-fallback-guard-v1" || true)"
           if [ "$auth_status" != "200" ]; then
             echo "::error::Connected login redesign JS failed to load (HTTP ${auth_status:-no response})"
