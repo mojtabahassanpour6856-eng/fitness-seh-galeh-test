@@ -15894,3 +15894,79 @@ window.sehNutritionBuilderBridge={
 })();
 </script>
 
+
+
+<!-- FINAL COACH LOGIN REPAIR: one explicit auth path with visible underlying errors; test mirror only. -->
+<script id="seh-coach-login-final-repair-v1">
+(function(){
+  'use strict';
+  if(window.__sehCoachLoginFinalRepair)return;
+  window.__sehCoachLoginFinalRepair=true;
+  function show(message){
+    var e=document.getElementById('authError');
+    if(!e){
+      var card=document.querySelector('#authScreen .auth-card');
+      if(card){e=document.createElement('div');e.id='authError';card.appendChild(e);}
+    }
+    if(e){
+      e.textContent=String(message||'ورود انجام نشد.');
+      e.style.setProperty('display','block','important');
+      e.style.setProperty('visibility','visible','important');
+      e.style.setProperty('opacity','1','important');
+      e.style.setProperty('white-space','pre-wrap','important');
+    }
+  }
+  window.loginApp=async function(){
+    var emailEl=document.getElementById('loginEmail');
+    var passEl=document.getElementById('loginPassword');
+    var email=String(emailEl&&emailEl.value||'').trim();
+    var password=String(passEl&&passEl.value||'');
+    if(!email||!password){show('ایمیل و رمز عبور را وارد کنید.');return false;}
+    try{
+      var client=window.AUTH_SUPABASE;
+      if(!client||!client.auth){
+        if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('کتابخانه Supabase بارگذاری نشده است؛ اتصال اینترنت یا فایل SDK را بررسی کنید.');
+        if(typeof SUPABASE_URL==='undefined'||typeof SUPABASE_KEY==='undefined')throw new Error('تنظیمات اتصال پایگاه داده در این نسخه بارگذاری نشده است.');
+        client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+        window.AUTH_SUPABASE=client;
+      }
+      if(typeof client.auth.signInWithPassword!=='function')throw new Error('تابع ورود ایمیل و رمز در SDK آماده نیست.');
+      var signed=await client.auth.signInWithPassword({email:email,password:password});
+      if(signed.error)throw new Error('خطای احراز هویت Supabase: '+(signed.error.message||String(signed.error)));
+      var user=signed.data&&signed.data.user;
+      if(!user)throw new Error('ورود پاسخ موفق داد اما اطلاعات حساب دریافت نشد.');
+      var profileResult=await client.from('profiles').select('*').eq('id',user.id).limit(1);
+      if(profileResult.error)throw new Error('ورود تأیید شد، اما خواندن پروفایل از جدول profiles ناموفق بود: '+(profileResult.error.message||String(profileResult.error)));
+      var profile=profileResult.data&&profileResult.data[0];
+      if(!profile)throw new Error('حساب احراز هویت شد اما پروفایلی با شناسه این حساب در جدول profiles پیدا نشد. شناسه: '+user.id);
+      if(profile.role==='trainee')throw new Error('این حساب نقش شاگرد دارد؛ برای آن از بخش ورود شاگرد استفاده کنید.');
+      var sessionResult=await client.auth.getSession();
+      if(sessionResult.error)throw new Error('حساب شناسایی شد اما بررسی نشست ذخیره‌شده خطا داد: '+(sessionResult.error.message||String(sessionResult.error)));
+      if(sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user&&sessionResult.data.session.user.id!==user.id)throw new Error('نشست ذخیره‌شده متعلق به حساب دیگری است؛ ورود را متوقف کردم تا حساب‌ها با هم قاطی نشوند.');
+      try{authProfile=profile;}catch(_){}
+      window.authProfile=profile;
+      document.body.classList.remove('locked');
+      var screen=document.getElementById('authScreen');if(screen)screen.style.display='none';
+      var bar=document.getElementById('authUserBar');if(bar)bar.style.display='block';
+      var userText=document.getElementById('authUserText');if(userText)userText.textContent=(profile.full_name||user.email||email)+' | مربی';
+      document.querySelectorAll('.nav button').forEach(function(b){b.style.display='block';});
+      var nav=Array.from(document.querySelectorAll('.nav button')).find(function(b){var v=String(b.getAttribute('onclick')||'');return v.indexOf("'coach'")!==-1||v.indexOf('"coach"')!==-1;});
+      if(typeof window.showSection==='function')window.showSection('coach',nav||null);
+      try{currentClient=null;}catch(_){}
+      window.currentClient=null;
+      if(typeof window.loadClients==='function'){
+        try{await window.loadClients();}catch(loadError){console.error('[coach-login-final] loadClients failed after sign-in',loadError);}
+      }else console.warn('[coach-login-final] loadClients is not available after sign-in');
+      if(typeof window.loadExercises==='function')try{await window.loadExercises();}catch(loadError){console.warn('[coach-login-final] exercise load failed',loadError);}
+      if(typeof window.loadLibraryExercises==='function')try{await window.loadLibraryExercises();}catch(loadError){console.warn('[coach-login-final] personal exercise bank load failed',loadError);}
+      var err=document.getElementById('authError');if(err)err.style.display='none';
+      return true;
+    }catch(error){
+      window.__sehCoachLoginLastError={message:String(error&&error.message||error),at:new Date().toISOString()};
+      console.error('[coach-login-final] sign-in failed',error);
+      show('ورود انجام نشد: '+String(error&&error.message||error));
+      throw error;
+    }
+  };
+})();
+</script>
