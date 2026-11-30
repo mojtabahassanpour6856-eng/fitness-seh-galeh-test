@@ -441,7 +441,8 @@ body.locked{overflow:hidden!important}
 @media(max-width:420px){#authScreen{padding:10px}#authScreen .auth-card{padding:16px}#authScreen #authTabs>button{min-height:62px;font-size:13px}}
 </style>
 
-<style id="seh-auth-first-paint-guard">#authScreen,.page{visibility:hidden!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var g=document.getElementById("seh-auth-first-paint-guard");if(g)g.remove();r.style.visibility="visible";}},8000);})();</script>
+<style id="seh-auth-first-paint-guard">#authScreen,.page{visibility:hidden!important}</style>
+<style id="seh-activity-card-initial-visibility-guard">/* Keep the standalone activity card hidden until its own route is opened; prevents the pre-auth flash while the page shell initializes. */#activityDailyPanel{display:none!important;visibility:hidden!important}#activitySection.active>#activityDailyPanel{display:block!important;visibility:visible!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var g=document.getElementById("seh-auth-first-paint-guard");if(g)g.remove();r.style.visibility="visible";}},8000);})();</script>
 </head>
 <body class="locked">
 <div id="authScreen">
