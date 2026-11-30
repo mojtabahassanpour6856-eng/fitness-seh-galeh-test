@@ -227,6 +227,7 @@ function transformedLandmark(side,point){
  const a=p.rotation*Math.PI/180,x=(point.x/100*stage.clientWidth-cx)*p.scale,y=(point.y/100*stage.clientHeight-cy)*p.scale;
  return {x:x*Math.cos(a)-y*Math.sin(a)+cx+p.x,y:x*Math.sin(a)+y*Math.cos(a)+cy+p.y};
 }
+const fitLimitWarnings={front:[],back:[]};
 function fitLandmarks(side){
  const stage=document.getElementById(side+'-stage'),w=stage.clientWidth,h=stage.clientHeight;
  const pairs=Object.values(landmarkData[side]).filter(e=>e.v11&&e.source);
@@ -241,13 +242,19 @@ function fitLandmarks(side){
   dot+=x*u+y*v;cross+=x*v-y*u;denominator+=x*x+y*y;targetVariance+=u*u+v*v;
  });
  if(denominator<1e-6||targetVariance<1e-6){setStatus('نقاط ثبت‌شده فاصله کافی ندارند؛ نشانه‌ها را دوباره انتخاب کن.');return;}
- const rotation=Math.max(-25,Math.min(25,Math.atan2(cross,dot)*180/Math.PI));
- const scale=Math.max(.5,Math.min(1.8,Math.hypot(dot,cross)/denominator));
+ const rawRotation=Math.atan2(cross,dot)*180/Math.PI,rawScale=Math.hypot(dot,cross)/denominator;
+ const rotation=Math.max(-25,Math.min(25,rawRotation)),scale=Math.max(.5,Math.min(1.8,rawScale));
  const a=rotation*Math.PI/180,rx=scale*(cs.x*Math.cos(a)-cs.y*Math.sin(a)),ry=scale*(cs.x*Math.sin(a)+cs.y*Math.cos(a));
- const p=calibration[side];p.scale=scale;p.rotation=rotation;p.x=Math.max(-300,Math.min(300,cd.x-rx));p.y=Math.max(-300,Math.min(300,cd.y-ry));
+ const rawX=cd.x-rx,rawY=cd.y-ry,p=calibration[side];
+ const x=Math.max(-300,Math.min(300,rawX)),y=Math.max(-300,Math.min(300,rawY));
+ fitLimitWarnings[side]=[];
+ if(Math.abs(rotation-rawRotation)>.01)fitLimitWarnings[side].push('چرخش خارج از محدوده ±۲۵°');
+ if(Math.abs(scale-rawScale)>.001)fitLimitWarnings[side].push('مقیاس خارج از محدوده ۵۰٪ تا ۱۸۰٪');
+ if(Math.abs(x-rawX)>.1||Math.abs(y-rawY)>.1)fitLimitWarnings[side].push('جابه‌جایی خارج از محدوده ±۳۰۰ پیکسل');
+ p.scale=scale;p.rotation=rotation;p.x=x;p.y=y;
  document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop,v=prop==='scale'?Math.round(p.scale*100):prop==='opacity'?Math.round(p.opacity*100):Math.round(p[prop]);input.value=String(v);input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':prop==='rotation'?v+'°':String(v);});
  applyCalibration(side);saveAuditState();renderLandmarks(side);
- setStatus('تراز اولیه مقیاس، چرخش و جابه‌جایی با '+pairs.length+' نشانه محاسبه شد؛ خطای باقیمانده را بررسی کن.');
+ setStatus('تراز اولیه با '+pairs.length+' نشانه انجام شد.'+(fitLimitWarnings[side].length?' هشدار: '+fitLimitWarnings[side].join('؛ ')+'. پارامترها به سقف ابزار محدود شدند؛ خطای باقی‌مانده را با احتیاط تفسیر کن.':' خطای باقی‌مانده را بررسی کن.'));
 }
 document.querySelectorAll('.cal-controls input').forEach(input=>{input.addEventListener('input',()=>{const p=calibration[input.dataset.target],prop=input.dataset.prop,v=Number(input.value);p[prop]=prop==='scale'?v/100:prop==='opacity'?v/100:v;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);applyCalibration(input.dataset.target);saveAuditState();});});
 document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{const side=button.dataset.reset,p=calibration[side];Object.assign(p,{x:0,y:0,scale:1,rotation:0,opacity:.65});document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop;input.value=prop==='scale'?100:prop==='opacity'?65:0;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?input.value+'%':prop==='rotation'?'0°':'0';});applyCalibration(side);saveAuditState();}));
@@ -295,7 +302,8 @@ function renderLandmarks(side){
  const rms=Math.sqrt(errors.reduce((sum,e)=>sum+e.distance*e.distance,0)/errors.length);
  const max=Math.max(...errors.map(e=>e.distance));
  const rmsPct=diagonal?rms/diagonal*100:0,maxPct=diagonal?max/diagonal*100:0;
- report.innerHTML='<div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div><table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
+ const limitNote=fitLimitWarnings[side].length?'<p class="warn">هشدار محدودیت تراز خودکار: '+fitLimitWarnings[side].join('؛ ')+'. پارامترهای درخواستی از محدوده ابزار خارج بوده و بریده شده‌اند.</p>':'';
+ report.innerHTML='<div class="landmark-score"><strong>خطای RMS تطبیق: '+rms.toFixed(1)+' px ('+rmsPct.toFixed(2)+'٪ قطر قاب)</strong><br>بیشترین اختلاف: '+max.toFixed(1)+' px ('+maxPct.toFixed(2)+'٪ قطر قاب) · نقاط کامل: '+pairs.length+' از 3</div>'+limitNote+'<table><thead><tr><th>نشانه</th><th>V11 (X/Y)</th><th>مش (X/Y)</th><th>اختلاف X/Y</th><th>فاصله</th></tr></thead><tbody>'+rows+'</tbody></table><p>RMS از فاصله دوبعدی نقاط متناظر محاسبه شده و نسبت به قطر قاب نرمال شده است؛ این معیار فقط کیفیت ثبت دستی لندمارک‌ها را می‌سنجد، نه صحت آناتومیک مش.</p>';
 }
 ['front','back'].forEach(side=>{
  const tools=document.querySelector('.landmark-tools[data-side="'+side+'"]'),stage=document.getElementById(side+'-stage');
