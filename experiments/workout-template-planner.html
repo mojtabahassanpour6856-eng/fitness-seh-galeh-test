@@ -642,20 +642,29 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
   }
 
   const plannerContextPromise=(async()=>{
-    const parent=window.opener&&!window.opener.closed?window.opener:null;
+    let parent=window.opener&&!window.opener.closed?window.opener:null;
+    let parentBridgeError=null;
     if(parent){
       try{
         if(parent.location.origin!==location.origin)throw new Error('پنل مربی باید در همین دامنه باز باشد.');
-        if(typeof parent.getWorkoutPlannerContext!=='function')throw new Error('پل ارتباطی پنل مربی پیدا نشد؛ طراح را از دکمه داخل پنل باز کن.');
+        if(typeof parent.getWorkoutPlannerContext!=='function')throw new Error('پل ارتباطی پنل مربی در این نسخه/پنجره در دسترس نیست.');
         const context=parent.getWorkoutPlannerContext();
         const client=context&&context.supabase,traineeId=context&&context.traineeId;
         if(!client||typeof client.rpc!=='function'||typeof client.from!=='function')throw new Error('اتصال احرازشده پنل مربی پیدا نشد.');
         if(!traineeId)throw new Error('ابتدا یک شاگرد را در پنل مربی انتخاب کن.');
         return {client,traineeId:String(traineeId),parent,launch:launchInfo};
-      }catch(error){return {error:error&&error.message?error.message:String(error)};}
+      }catch(error){
+        // A stale PWA/opener can lack the latest bridge even though the
+        // one-time handoff was written by the current coach panel. In that
+        // case, continue through the authenticated handoff path below.
+        parentBridgeError=error&&error.message?error.message:String(error);
+        parent=null;
+      }
     }
     if(!launchInfo||!launchInfo.traineeId||!launchInfo.supabaseUrl||!launchInfo.supabaseKey)
-      return {error:'اطلاعات انتخاب شاگرد به طراح نرسید؛ به پنل مربی برگرد و طراح سریع را دوباره از همان‌جا باز کن.'};
+      return {error:parentBridgeError
+        ?'ارتباط مستقیم پنل مربی برقرار نشد ('+parentBridgeError+') و اطلاعات انتقال شاگرد نیز در دسترس نیست؛ طراح را دوباره از پنل مربی باز کن.'
+        :'اطلاعات انتخاب شاگرد به طراح نرسید؛ به پنل مربی برگرد و طراح سریع را دوباره از همان‌جا باز کن.'};
     try{
       if(!window.supabase||typeof window.supabase.createClient!=='function')
         throw new Error('کتابخانه اتصال پایگاه داده در طراح بارگذاری نشده است.');
