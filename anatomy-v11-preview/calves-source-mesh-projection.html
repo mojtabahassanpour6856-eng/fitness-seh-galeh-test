@@ -176,6 +176,21 @@ document.getElementById('export-mesh-qa').addEventListener('click',()=>{
 function renderAll(){
  draw2DOverlay('front');draw2DOverlay('back');
 }
+
+// Re-render after responsive layout changes (phone rotation, viewport resize,
+// or panel width changes). Without this, the canvas backing resolution can stay
+// stale while the SVG underneath has already resized.
+let resizeQueued=false;
+function scheduleProjectionResize(){
+ if(resizeQueued)return;
+ resizeQueued=true;
+ requestAnimationFrame(()=>{resizeQueued=false;renderAll();});
+}
+window.addEventListener('resize',scheduleProjectionResize,{passive:true});
+if('ResizeObserver' in window){
+ const projectionObserver=new ResizeObserver(scheduleProjectionResize);
+ document.querySelectorAll('.overlay-stage').forEach(el=>projectionObserver.observe(el));
+}
 buildControls();
 setStatus('در حال دریافت فایل GLB منبع (حدود 2.5 مگابایت)…');
 new GLTFLoader().load(URL,gltf=>{
