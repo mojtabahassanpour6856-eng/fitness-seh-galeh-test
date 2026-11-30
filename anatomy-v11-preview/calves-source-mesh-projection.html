@@ -221,10 +221,38 @@ const AUDIT_STORAGE_KEY='seh-galeh-calf-projection-audit-v2';
 function saveAuditState(){try{localStorage.setItem(AUDIT_STORAGE_KEY,JSON.stringify({calibration,landmarkData}));}catch(e){console.warn('Audit state could not be saved',e);}}
 function restoreAuditState(){try{const saved=JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY)||'null');if(!saved)return;['front','back'].forEach(side=>{const p=saved.calibration?.[side];if(p){calibration[side].x=Number.isFinite(p.x)?Math.max(-300,Math.min(300,p.x)):0;calibration[side].y=Number.isFinite(p.y)?Math.max(-300,Math.min(300,p.y)):0;calibration[side].scale=Number.isFinite(p.scale)?Math.max(.5,Math.min(2,p.scale)):1;calibration[side].opacity=Number.isFinite(p.opacity)?Math.max(0,Math.min(1,p.opacity)):.65;}const marks=saved.landmarkData?.[side];if(marks&&typeof marks==='object')landmarkData[side]=marks;});}catch(e){console.warn('Saved audit state is invalid',e);}}
 
-function applyCalibration(side){const c=document.getElementById(side+'-overlay');const p=calibration[side];if(c){c.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.scale+')';c.style.opacity=String(p.opacity);}}
+function applyCalibration(side){const c=document.getElementById(side+'-overlay');const p=calibration[side];if(c){c.style.transformOrigin='50% 50%';c.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.scale+')';c.style.opacity=String(p.opacity);}}
+function transformedLandmark(side,point){
+ const p=calibration[side],stage=document.getElementById(side+'-stage'),cx=stage.clientWidth/2,cy=stage.clientHeight/2;
+ return {x:(point.x/100*stage.clientWidth-cx)*p.scale+cx+p.x,y:(point.y/100*stage.clientHeight-cy)*p.scale+cy+p.y};
+}
+function fitLandmarks(side){
+ const stage=document.getElementById(side+'-stage'),w=stage.clientWidth,h=stage.clientHeight;
+ const pairs=Object.values(landmarkData[side]).filter(e=>e.v11&&e.source);
+ if(pairs.length<2){setStatus('برای تراز خودکار، دست‌کم دو نشانه متناظر را در هر دو لایه ثبت کن.');return;}
+ const src=pairs.map(e=>({x:e.source.x/100*w,y:e.source.y/100*h}));
+ const dst=pairs.map(e=>({x:e.v11.x/100*w,y:e.v11.y/100*h}));
+ const mean=a=>a.reduce((s,p)=>({x:s.x+p.x/a.length,y:s.y+p.y/a.length}),{x:0,y:0});
+ const cs=mean(src),cd=mean(dst);
+ let numerator=0,denominator=0;
+ src.forEach((p,i)=>{const x=p.x-cs.x,y=p.y-cs.y;numerator+=x*(dst[i].x-cd.x)+y*(dst[i].y-cd.y);denominator+=x*x+y*y;});
+ if(denominator<1e-6){setStatus('نقاط ثبت‌شده فاصله کافی ندارند؛ نشانه‌ها را دوباره انتخاب کن.');return;}
+ const scale=Math.max(.5,Math.min(1.8,numerator/denominator));
+ const ox=cd.x-scale*cs.x,oy=cd.y-scale*cs.y,cx=w/2,cy=h/2;
+ const p=calibration[side];p.scale=scale;p.x=Math.max(-300,Math.min(300,ox-(1-scale)*cx));p.y=Math.max(-300,Math.min(300,oy-(1-scale)*cy));
+ document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop,v=prop==='scale'?Math.round(p.scale*100):prop==='opacity'?Math.round(p.opacity*100):Math.round(p[prop]);input.value=String(v);input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);});
+ applyCalibration(side);saveAuditState();renderLandmarks(side);
+ setStatus('تراز اولیه با '+pairs.length+' نشانه محاسبه شد؛ خطای باقیمانده را در گزارش بررسی کن.');
+}
 document.querySelectorAll('.cal-controls input').forEach(input=>{input.addEventListener('input',()=>{const p=calibration[input.dataset.target],prop=input.dataset.prop,v=Number(input.value);p[prop]=prop==='scale'?v/100:prop==='opacity'?v/100:v;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?v+'%':String(v);applyCalibration(input.dataset.target);saveAuditState();});});
 document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{const side=button.dataset.reset,p=calibration[side];Object.assign(p,{x:0,y:0,scale:1,opacity:.65});document.querySelectorAll('.cal-controls input[data-target="'+side+'"]').forEach(input=>{const prop=input.dataset.prop;input.value=prop==='scale'?100:prop==='opacity'?65:0;input.nextElementSibling.textContent=prop==='scale'||prop==='opacity'?input.value+'%':'0';});applyCalibration(side);saveAuditState();}));
 const landmarkNames={knee:'زیر زانو',ankle:'قوزک',achilles:'آشیل'};
+document.querySelectorAll('.landmark-tools').forEach(tools=>{
+ const side=tools.dataset.side,button=document.createElement('button');
+ button.type='button';button.textContent='تراز خودکار با نقاط';button.className='fit-landmarks';
+ button.addEventListener('click',()=>fitLandmarks(side));
+ tools.querySelector('.landmark-row').appendChild(button);
+});
 const landmarkData={front:{},back:{}},landmarkMode={front:'v11',back:'v11'};
 restoreAuditState();
 document.querySelectorAll('.cal-controls input').forEach(input=>{
@@ -241,15 +269,17 @@ function renderLandmarks(side){
  const stage=document.getElementById(side+'-stage'),w=stage.clientWidth,h=stage.clientHeight,diagonal=Math.hypot(w,h);
  const pairs=Object.entries(landmarkData[side]).filter(([key,e])=>e.v11&&e.source);
  const errors=pairs.map(([key,e])=>{
-  const dx=(e.source.x-e.v11.x)*w/100,dy=(e.source.y-e.v11.y)*h/100;
+  const fitted=transformedLandmark(side,e.source),target={x:e.v11.x/100*w,y:e.v11.y/100*h};
+  const dx=fitted.x-target.x,dy=fitted.y-target.y;
   return {key,dx,dy,distance:Math.hypot(dx,dy)};
  });
  const rows=Object.entries(landmarkData[side]).map(([key,e])=>{
   const a=e.v11,b=e.source;if(!a&&!b)return '';
   const label=landmarkNames[key],fmt=p=>p?p.x.toFixed(1)+'% / '+p.y.toFixed(1)+'%':'—';
-  const dx=a&&b?((b.x-a.x)*w/100).toFixed(1):'—';
-  const dy=a&&b?((b.y-a.y)*h/100).toFixed(1):'—';
-  const distance=a&&b?Math.hypot((b.x-a.x)*w/100,(b.y-a.y)*h/100).toFixed(1)+' px':'—';
+  const fitted=b?transformedLandmark(side,b):null;
+  const dx=a&&b?(fitted.x-a.x/100*w).toFixed(1):'—';
+  const dy=a&&b?(fitted.y-a.y/100*h).toFixed(1):'—';
+  const distance=a&&b?Math.hypot(fitted.x-a.x/100*w,fitted.y-a.y/100*h).toFixed(1)+' px':'—';
   return '<tr><td>'+label+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td class="delta">'+(a&&b?dx+'px , '+dy+'px':'—')+'</td><td class="delta">'+distance+'</td></tr>';
  }).join('');
  const report=document.querySelector('.landmark-tools[data-side="'+side+'"] .landmark-report');
