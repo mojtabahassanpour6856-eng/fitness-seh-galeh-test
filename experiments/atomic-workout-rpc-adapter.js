@@ -51,25 +51,11 @@
       fail('ماژول اعتبارسنجی برنامه بارگذاری نشده است.');
     }
 
-    // The coach's own exercise bank is the source of truth.
-    const personalResult = await client.from('trainer_exercises')
-      .select('id,name,target_muscle,category,equipment,coach_note')
-      .order('name', { ascending: true });
-    if (personalResult.error) fail('خواندن بانک تمرین شخصی مربی ناموفق بود: ' + personalResult.error.message);
-    const personalBank = new Map();
-    for (const row of (personalResult.data || [])) {
-      const key = normalizeName(row.name);
-      if (!key) continue;
-      if (!personalBank.has(key)) personalBank.set(key, []);
-      personalBank.get(key).push(row);
-    }
-
-    // Existing workout rows require a public.exercises FK. Resolve by normalized
-    // name only when the same movement exists in both the personal and shared
-    // catalogs; never create shared rows from private-bank data.
+    // The shared exercises catalog is the source of truth for selectable
+    // movements and the exercise_id foreign key in trainee workout rows.
     const publicResult = await client.from('exercises')
       .select('id,name,category,muscle_group,equipment,instructions');
-    if (publicResult.error) fail('خواندن شناسه‌های سازگار با برنامه شاگرد ناموفق بود: ' + publicResult.error.message);
+    if (publicResult.error) fail('خواندن بانک اصلی حرکات ناموفق بود: ' + publicResult.error.message);
     const publicBank = new Map();
     for (const row of (publicResult.data || [])) {
       const key = normalizeName(row.name);
@@ -79,22 +65,16 @@
     }
 
     const resolveExerciseId = async name => {
-      const key = normalizeName(name);
-      const personalRows = personalBank.get(key) || [];
-      if (personalRows.length !== 1) {
-        if (personalRows.length > 1) fail('نام حرکت «' + name + '» در بانک تمرین شخصی تکراری است؛ ابتدا همان بانک را اصلاح کن.');
-        fail('حرکت «' + name + '» در بانک تمرین شخصی تو پیدا نشد؛ از بانک خودت انتخابش کن یا ابتدا آن را به بانک شخصی اضافه کن.');
-      }
-      const matches = publicBank.get(key) || [];
-      if (matches.length > 1) fail('برای حرکت «' + name + '» چند شناسه در بانک سازگار برنامه وجود دارد؛ ذخیره متوقف شد تا حرکت اشتباه انتخاب نشود.');
+      const matches = publicBank.get(normalizeName(name)) || [];
+      if (!matches.length) fail('حرکت «' + name + '» در بانک اصلی حرکات پیدا نشد؛ هیچ تغییری ذخیره نشد.');
       if (matches.length === 1) return matches[0].id;
-
-      // Do not copy personal movements into public.exercises: that table is
-      // readable by all authenticated users and has no owner column. The
-      // current trainee-workout schema requires a public exercise FK, so a
-      // private-only movement cannot safely be saved until the schema/UI
-      // support trainer_exercise_id.
-      fail('حرکت «' + name + '» در بانک شخصی تو هست، اما هنوز شناسه سازگار در بانک عمومی برنامه ندارد. برای جلوگیری از انتشار ناخواسته حرکت شخصی، ذخیره متوقف شد؛ ابتدا باید اتصال امن شناسه حرکت شخصی به برنامه شاگرد تکمیل شود.');
+      const score = row => ['category','muscle_group','equipment','instructions']
+        .reduce((total,key)=>total+(String(row[key]||'').trim()?1:0),0);
+      const ranked = matches.map(row=>({row,score:score(row)})).sort((a,b)=>b.score-a.score);
+      if (ranked.length>1 && ranked[0].score===ranked[1].score) {
+        fail('نام حرکت «' + name + '» در بانک اصلی چند شناسه هم‌ارزش دارد؛ برای جلوگیری از اتصال حرکت اشتباه، ذخیره متوقف شد.');
+      }
+      return ranked[0].row.id;
     };
 
     const trial = value.trial;
