@@ -73,36 +73,52 @@ function lockSourceFrame(){
 }
 function draw2DOverlay(side){
  const canvas=document.getElementById(side+'-overlay');if(!canvas||!sourceFrame)return;
- // Use the untransformed layout box: getBoundingClientRect() includes the CSS calibration scale,
- // which would otherwise apply the scale twice after every redraw.
+ // Orthographic XY projection with a per-pixel depth buffer. This is a true 2D raster
+ // projection of the source surfaces: hidden triangles are rejected instead of being
+ // painted over one another in approximate triangle order.
  const dpr=Math.min(window.devicePixelRatio||1,2);
- const w=Math.max(1,Math.round(canvas.clientWidth*dpr)),hgt=Math.max(1,Math.round(canvas.clientHeight*dpr));
- if(canvas.width!==w||canvas.height!==hgt){canvas.width=w;canvas.height=hgt;}
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,hgt);
+ const w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ const ctx=canvas.getContext('2d',{alpha:true});
+ ctx.clearRect(0,0,w,h);
+ const image=ctx.createImageData(w,h),pixels=image.data;
+ const depthBuffer=new Float32Array(w*h);depthBuffer.fill(-Infinity);
  const pad=.06,rangeX=Math.max(.0001,sourceFrame.size.x),rangeY=Math.max(.0001,sourceFrame.size.y);
- const scale=Math.min(w*(1-2*pad)/rangeX,hgt*(1-2*pad)/rangeY);
- const ox=w/2,oy=hgt/2;
- const tris=[];
- sourceMeshes.filter(m=>enabled.has(m.userData.sourceName)).forEach(mesh=>{
-  const pos=mesh.geometry.getAttribute('position'),idx=mesh.geometry.index;
-  const count=idx?idx.count:pos.count;
+ const scale=Math.min(w*(1-2*pad)/rangeX,h*(1-2*pad)/rangeY);
+ const ox=w/2,oy=h/2,front=side==='front';
+ let tested=0,visible=0;
+ const project=v=>({x:ox+(front?1:-1)*(v.x-sourceFrame.center.x)*scale,y:oy-(v.y-sourceFrame.center.y)*scale,z:front?v.z:-v.z});
+ const active=sourceMeshes.filter(m=>enabled.has(m.userData.sourceName));
+ for(const mesh of active){
+  const pos=mesh.geometry.getAttribute('position'),idx=mesh.geometry.index,count=idx?idx.count:pos.count;
+  const col=mesh.material.color,cr=Math.round(col.r*255),cg=Math.round(col.g*255),cb=Math.round(col.b*255);
   for(let i=0;i+2<count;i+=3){
    const ia=idx?idx.getX(i):i,ib=idx?idx.getX(i+1):i+1,ic=idx?idx.getX(i+2):i+2;
-   const a=new THREE.Vector3().fromBufferAttribute(pos,ia),b=new THREE.Vector3().fromBufferAttribute(pos,ib),c=new THREE.Vector3().fromBufferAttribute(pos,ic);
-   const depth=(a.z+b.z+c.z)/3;
-   tris.push({a,b,c,depth,color:mesh.material.color.getStyle()});
+   const a=project(new THREE.Vector3().fromBufferAttribute(pos,ia));
+   const b=project(new THREE.Vector3().fromBufferAttribute(pos,ib));
+   const c=project(new THREE.Vector3().fromBufferAttribute(pos,ic));
+   const den=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+   if(Math.abs(den)<1e-8)continue;
+   const minX=Math.max(0,Math.floor(Math.min(a.x,b.x,c.x))),maxX=Math.min(w-1,Math.ceil(Math.max(a.x,b.x,c.x)));
+   const minY=Math.max(0,Math.floor(Math.min(a.y,b.y,c.y))),maxY=Math.min(h-1,Math.ceil(Math.max(a.y,b.y,c.y)));
+   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+    const px=x+.5,py=y+.5;
+    const wa=((b.y-c.y)*(px-c.x)+(c.x-b.x)*(py-c.y))/den;
+    const wb=((c.y-a.y)*(px-c.x)+(a.x-c.x)*(py-c.y))/den;
+    const wc=1-wa-wb;
+    if(wa<-.0001||wb<-.0001||wc<-.0001)continue;
+    tested++;
+    const z=wa*a.z+wb*b.z+wc*c.z,index=y*w+x;
+    if(z<=depthBuffer[index])continue;
+    depthBuffer[index]=z;
+    const k=index*4;pixels[k]=cr;pixels[k+1]=cg;pixels[k+2]=cb;pixels[k+3]=224;visible++;
+   }
   }
- });
- // Painter order: far surfaces first, camera on +Z for front and -Z for back.
- tris.sort((a,b)=>side==='front'?a.depth-b.depth:b.depth-a.depth);
- ctx.save();ctx.globalAlpha=.88;ctx.lineJoin='round';
- for(const t of tris){
-  const pt=v=>({x:ox+(side==='front'?1:-1)*(v.x-sourceFrame.center.x)*scale,y:oy-(v.y-sourceFrame.center.y)*scale});
-  const a=pt(t.a),b=pt(t.b),c=pt(t.c);
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.closePath();
-  ctx.fillStyle=t.color;ctx.fill();ctx.strokeStyle=t.color;ctx.lineWidth=.25*dpr;ctx.stroke();
  }
- ctx.restore();
+ ctx.putImageData(image,0,0);
+ canvas.dataset.projection='orthographic-xy-zbuffer';
+ canvas.dataset.projectedMeshes=String(active.length);
+ canvas.dataset.rasterizedPixels=String(visible);
 }
 let meshQaReport=null;
 function buildMeshQaReport(){
