@@ -75,7 +75,7 @@
 </style></head>
 <body>
 <h1>فیتنس سه‌قلعه | آزمایش قالب و تقسیم سریع تمرین</h1>
-<p class="muted">نمونه مستقل آزمایشی است؛ اطلاعات فقط در همین صفحه پردازش می‌شود و به شاگرد یا پایگاه داده ارسال نمی‌شود.</p>
+<p class="muted">برای خواندن بانک واقعی مربی، این صفحه باید از داخل نسخه تست باشگاه و با دکمه «طراح سریع برنامه آزمایشی» باز شود؛ بازکردن مستقیم این نشانی، اتصال پنل مربی را ندارد و فقط صفحه خالی را نشان می‌دهد. پس از بازشدن از پنل، فهرست trainer_exercises فقط خوانده می‌شود؛ خروجی JSON نیز روی همین دستگاه ساخته می‌شود.</p>
 <nav class="card workflow" aria-label="مراحل طراحی برنامه"><h2>مسیر سریع طراحی برنامه</h2><p class="muted">به‌ترتیب پیش برو؛ در پایان، همه جلسه‌ها را یک‌جا بازبینی کن.</p><div class="row"><button type="button" data-step="planSetup">۱. تنظیم برنامه</button><button type="button" data-step="planMoves">۲. انتخاب و گروه‌بندی حرکات</button><button type="button" data-step="planPreview">۳. بازبینی کل برنامه</button></div><p id="workflowStatus" class="muted" role="status">مرحله اول را شروع کن؛ این مسیر فقط در همین صفحه آزمایشی است.</p></nav>
 <section class="card" id="planSetup"><h2>۱) تنظیم قالب برنامه</h2><div class="row">
 <div class="field"><label for="gender">قالب</label><select id="gender"><option value="men">آقایان</option><option value="women">خانم‌ها</option></select></div>
@@ -659,7 +659,7 @@ $('export').addEventListener('click',()=>{render();const data=window.__trial;if(
         .order('name', { ascending: true });
       if (result.error) throw result.error;
       const rows = result.data || [];
-      personalExerciseBankRows = rows.map(row => ({id:row.id,name:row.name,target_muscle:row.target_muscle,category:row.category,equipment:row.equipment}));
+      personalExerciseBankRows = rows.map(row => ({id:row.id,name:row.name,target_muscle:row.target_muscle,category:row.category,equipment:row.equipment,coach_note:row.coach_note??null}));
       $('exportCoachExerciseBank').disabled = !personalExerciseBankRows.length;
       if (!rows.length) {
         exerciseLibrary = {};
