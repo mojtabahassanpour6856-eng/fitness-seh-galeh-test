@@ -847,7 +847,7 @@ body.locked{overflow:hidden!important}
 <h2>🏋️ برنامه تمرینی</h2>
 <button type="button" class="secondary" onclick="openSehWorkoutPlanner()">⚡ باز کردن طراح سریع برنامه آزمایشی و خروجی بانک حرکات</button>
 <p class="muted">برای دریافت بانک واقعی حرکات مربی و ممیزی V11، ابتدا یک شاگرد را از فهرست پنل مربی انتخاب کن؛ سپس این دکمه را بزن. طراح بانک را فقط می‌خواند و تا وقتی خودت دکمه ذخیره برنامه را نزنی، برنامه شاگرد تغییر نمی‌کند.</p>
-<p class="muted">اول شاگرد را انتخاب کنید. برنامه تمرینی شامل حرکت، ست، تکرار و استراحت است.</p>
+<p id="workoutTraineeStatus" class="muted" role="status">برای طراحی برنامه، ابتدا یک شاگرد را از فهرست پنل مربی انتخاب کن.</p>
 <div class="grid2">
 <div><label>عنوان برنامه</label><input id="workoutTitle" value=""></div>
 <div><label>تاریخ شروع برنامه تمرینی</label><input id="workoutStartDate" type="date" aria-describedby="workoutStartDateFa"><small id="workoutStartDateFa" class="muted">تاریخ شروع را انتخاب کنید.</small></div>
@@ -15705,6 +15705,212 @@ window.sehNutritionBuilderBridge={
 })();
 </script>
 
+<script id="seh-workout-trainee-and-bank-unification-v1">
+(function(){
+  const norm = v => String(v ?? '').trim().toLocaleLowerCase('fa')
+    .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\s_-]+/g,' ');
+  const esc = v => typeof window.escf === 'function' ? window.escf(v) :
+    String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const categories = ['سینه','پشت','سرشانه','جلو بازو','پشت بازو','پا','شکم','کاردیو','اصلاحی','سایر'];
+  const keywords = {
+    'سینه':['سینه','قفسه','فلای','chest','pectoral','pec deck'],
+    'پشت':['پشت','زیر بغل','زیربغل','لت','قایقی','ددلیفت','back','lat pulldown','row'],
+    'سرشانه':['سرشانه','نشر','دلتوئید','shoulder','deltoid'],
+    'جلو بازو':['جلو بازو','biceps','bicep','curl'],
+    'پشت بازو':['پشت بازو','triceps','tricep','pushdown'],
+    'پا':['پا','چهارسر','همسترینگ','ساق','باسن','گلوت','اسکوات','لانج','leg','quad','hamstring','glute','calf','squat','lunge'],
+    'شکم':['شکم','کرانچ','پلانک','core','abs','crunch','plank'],
+    'کاردیو':['کاردیو','هوازی','تردمیل','دوچرخه ثابت','طناب','cardio','treadmill'],
+    'اصلاحی':['اصلاحی','کششی','موبیلیتی','توانبخشی','قوز','corrective','rehab','mobility','stretch']
+  };
+  function categoryOf(row){
+    const exact = [row.category,row.muscle_group,row.target_muscle]
+      .map(v=>String(v||'').trim()).find(v=>categories.includes(v));
+    if(exact) return exact;
+    const fields = [row.category,row.muscle_group,row.target_muscle,row.name]
+      .map(norm).filter(Boolean);
+    const ordered = categories.filter(c=>c!=='سایر').sort((a,b)=>norm(b).length-norm(a).length);
+    for(const cat of ordered){
+      const keys=(keywords[cat]||[cat]).map(norm).sort((a,b)=>b.length-a.length);
+      if(fields.some(field=>keys.some(key=>field===key||field.includes(key)))){
+        if(cat==='پشت' && fields.some(field=>field.includes(norm('پشت بازو')))) continue;
+        return cat;
+      }
+    }
+    return 'سایر';
+  }
+  function selectedTrainee(){
+    const live=(typeof currentClient!=='undefined'&&currentClient&&currentClient.id)?currentClient:window.currentClient;
+    const stable=String(window.__sehCoachSelectedTraineeId||'');
+    if(stable && Array.isArray(window.clients)){
+      const found=window.clients.find(x=>String(x.id)===stable);
+      if(found)return found;
+    }
+    return live&&live.id?live:null;
+  }
+  function updateTraineeStatus(){
+    const box=document.getElementById('workoutTraineeStatus');
+    if(!box)return;
+    const trainee=selectedTrainee();
+    if(trainee&&trainee.id){
+      const name=trainee.name||trainee.full_name||'شاگرد انتخاب‌شده';
+      box.textContent='شاگرد انتخاب‌شده: '+name+' — برنامه تمرینی فقط برای همین شاگرد آماده می‌شود.';
+      box.dataset.traineeId=String(trainee.id);
+      box.style.color='#b58b36';
+    }else{
+      box.textContent='برای طراحی برنامه، ابتدا یک شاگرد را از فهرست پنل مربی انتخاب کن.';
+      delete box.dataset.traineeId;
+    }
+  }
+
+  // Keep the selected trainee ID stable across the layered selectClient wrappers.
+  const originalSelect=window.selectClient;
+  if(typeof originalSelect==='function'&&!originalSelect.__sehSelectionBoundV1){
+    const wrapped=function(id){
+      let result;
+      try{result=originalSelect.apply(this,arguments);}catch(error){updateTraineeStatus();throw error;}
+      const sync=()=>{
+        const trainee=selectedTrainee();
+        if(trainee&&trainee.id&&(id==null||String(trainee.id)===String(id))){
+          window.__sehCoachSelectedTraineeId=String(trainee.id);
+          window.currentClient=trainee;
+        }else if(id!=null){
+          const match=Array.isArray(window.clients)?window.clients.find(x=>String(x.id)===String(id)):null;
+          if(match){window.__sehCoachSelectedTraineeId=String(match.id);window.currentClient=match;}
+        }
+        updateTraineeStatus();
+      };
+      if(result&&typeof result.then==='function')return result.then(value=>{sync();return value;},error=>{sync();throw error;});
+      sync();return result;
+    };
+    wrapped.__sehSelectionBoundV1=true;
+    window.selectClient=wrapped;
+  }
+
+  window.getWorkoutPlannerContext=function(){
+    const trainee=selectedTrainee();
+    if(!trainee||!trainee.id)throw new Error('شاگرد انتخاب نشده است؛ از فهرست پنل مربی یک شاگرد را انتخاب کن.');
+    const traineeId=String(trainee.id);
+    const targetId=String(window.__sehWorkoutPlannerTargetId||'');
+    if(targetId&&targetId!==traineeId)throw new Error('شاگرد انتخاب‌شده تغییر کرده است؛ طراح را ببند و دوباره از پنل مربی باز کن.');
+    const client=window.AUTH_SUPABASE;
+    if(!client||!client.auth||typeof client.from!=='function'||typeof client.rpc!=='function')
+      throw new Error('اتصال احرازشده پایگاه داده آماده نیست؛ دوباره وارد پنل مربی شو.');
+    return {supabase:client,traineeId,trainee};
+  };
+  window.openSehWorkoutPlanner=function(){
+    const trainee=selectedTrainee();
+    if(!trainee||!trainee.id){alert('ابتدا یک شاگرد را از فهرست پنل مربی انتخاب کن.');return;}
+    window.currentClient=trainee;
+    window.__sehCoachSelectedTraineeId=String(trainee.id);
+    window.__sehWorkoutPlannerTargetId=String(trainee.id);
+    updateTraineeStatus();
+    const url=new URL('./experiments/workout-template-planner.html',window.location.href).href;
+    const popup=window.open(url,'sehWorkoutPlanner','popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes');
+    if(!popup)alert('مرورگر پنجره طراحی را مسدود کرد؛ اجازه بازشدن پنجره را بده و دوباره بزن.');
+  };
+
+  // The category cards and details now read the same exercise catalog as the workout selector.
+  // trainer_exercises remains an optional metadata/coach-owned overlay; no database writes occur here.
+  window.loadLibraryExercises=async function(){
+    const box=document.getElementById('libraryList');if(!box)return;
+    box.closest('.card')?.classList.add('library-room-card');
+    try{
+      const results=await Promise.allSettled([
+        window.sbGet('/exercises?select=id,name,category,muscle_group,equipment,instructions&order=name.asc'),
+        window.sbGet('/trainer_exercises?select=id,name,category,target_muscle,equipment,level,goal,coach_note,is_favorite&order=is_favorite.desc,created_at.desc')
+      ]);
+      const catalogResult=results[0],coachResult=results[1];
+      if(catalogResult.status!=='fulfilled' && coachResult.status!=='fulfilled')
+        throw catalogResult.reason||coachResult.reason||new Error('دریافت بانک حرکات انجام نشد.');
+      const catalog=catalogResult.status==='fulfilled'&&Array.isArray(catalogResult.value)?catalogResult.value:[];
+      const coachRows=coachResult.status==='fulfilled'&&Array.isArray(coachResult.value)?coachResult.value:[];
+      const merged=new Map();
+      catalog.forEach(row=>{
+        const key=norm(row.name);if(!key)return;
+        merged.set(key,{...row,_catalogId:row.id,_coachRowId:null,_source:'catalog'});
+      });
+      coachRows.forEach(row=>{
+        const key=norm(row.name);if(!key)return;
+        const prior=merged.get(key)||{};
+        merged.set(key,{...prior,...row,
+          id:prior.id??row.id,
+          _catalogId:prior._catalogId??null,
+          _coachRowId:row.id,
+          _source:'coach',
+          category:prior.category||row.category,
+          muscle_group:prior.muscle_group||row.target_muscle,
+          target_muscle:row.target_muscle||prior.target_muscle,
+          equipment:prior.equipment||row.equipment,
+          coach_note:row.coach_note||prior.coach_note
+        });
+      });
+      const trainee=selectedTrainee();
+      const mode=String(trainee?.training_type||trainee?.training_location||trainee?.training_mode||'').toLowerCase().trim();
+      const homeMode=mode==='home'||mode.includes('منزل')||mode.includes('خانه');
+      const q=norm(document.getElementById('libSearch')?.value||'');
+      const selected=window.__fitnessSelectedLibraryMuscle||'';
+      const source=Array.from(merged.values()).filter(row=>{
+        const equipment=String(row.equipment||'').trim();
+        const isHome=equipment.startsWith('منزل:');
+        return (homeMode?isHome:!isHome) &&
+          (!q||norm([row.name,row.category,row.muscle_group,row.target_muscle,row.equipment,row.level,row.goal,row.coach_note].join(' ')).includes(q));
+      });
+      const groups=new Map(categories.map(cat=>[cat,[]]));
+      source.forEach(row=>groups.get(categoryOf(row)).push(row));
+      const icons={'سینه':'🏋️','پشت':'💪','سرشانه':'🔱','جلو بازو':'💪','پشت بازو':'⚡','پا':'🦵','شکم':'🎯','کاردیو':'🏃','اصلاحی':'🧘','سایر':'📚'};
+      const e=esc;
+      const renderCard=row=>{
+        const cat=categoryOf(row),label=row.name||'حرکت بدون نام';
+        const meta='<span class="pill">'+e(row.target_muscle||row.muscle_group||row.category||cat)+'</span><span class="pill">'+e(row.level||'سطح نامشخص')+'</span><span class="pill">'+e(row.equipment||'بدون تجهیزات')+'</span>';
+        const note=row.coach_note?'<p class="muted">'+e(row.coach_note)+'</p>':'';
+        let actions='';
+        if(row._catalogId!=null){
+          actions='<button type="button" class="secondary mini" onclick="sehSelectCatalogExercise('+Number(row._catalogId)+',\''+e(cat)+'\')">➕ انتخاب برای برنامه</button>';
+        }
+        if(row._coachRowId!=null){
+          actions+='<button type="button" class="secondary mini" data-id="'+e(row._coachRowId)+'" onclick="editLibraryExercise(this.dataset.id)">✏️ ویرایش</button>'+
+            '<button type="button" class="secondary mini" data-id="'+e(row._coachRowId)+'" data-favorite="'+String(!!row.is_favorite)+'" onclick="toggleExerciseFavorite(this.dataset.id,this.dataset.favorite===\'true\')">'+(row.is_favorite?'☆ حذف علاقه‌مندی':'⭐ علاقه‌مندی')+'</button>'+
+            '<button type="button" class="secondary mini" data-id="'+e(row._coachRowId)+'" data-name="'+e(label)+'" onclick="deleteLibraryExercise(this.dataset.id,this.dataset.name)">🗑️ حذف از بانک مربی</button>';
+        }
+        return '<div class="library-exercise-card"><div class="library-exercise-title">'+(row.is_favorite?'⭐':'🏋️')+' '+e(label)+'</div><div class="library-exercise-meta">'+meta+'</div>'+note+'<div class="f18-actions">'+actions+'</div></div>';
+      };
+      const filters=document.getElementById('libraryMuscleFilters');
+      const search=document.getElementById('libSearch');
+      const formGrid=document.getElementById('libName')?.closest('.grid2');
+      if(search)search.style.display=selected?'none':'';
+      if(filters)filters.style.display=selected?'none':'';
+      if(formGrid)formGrid.style.display='none';
+      const note=document.getElementById('libNote');if(note)note.style.display='none';
+      document.querySelectorAll('button[onclick="saveLibraryExercise()"]').forEach(btn=>btn.style.display='none');
+      if(selected){
+        if(!box.querySelector('.library-detail-view'))window.renderLibraryMuscleShell(selected);
+        const detail=box.querySelector('.library-detail-view');
+        const list=detail?.querySelector('.library-detail-exercises');
+        if(list){const items=groups.get(selected)||[];list.innerHTML=items.length?items.map(renderCard).join(''):'<p class="muted">برای این گروه در بانک فعلی حرکتی پیدا نشد.</p>';}
+        return;
+      }
+      const ordered=categories;
+      box.innerHTML=ordered.map(cat=>'<button type="button" class="library-muscle-card library-muscle-entry" onclick="openLibraryMuscle(\''+e(cat)+'\')"><span class="library-entry-icon">'+(icons[cat]||'🏋️')+'</span><span class="library-entry-name">'+e(cat)+'</span><span class="library-group-count">'+(groups.get(cat)||[]).length+' حرکت</span><span class="library-entry-arrow">‹</span></button>').join('');
+    }catch(error){
+      console.error('Unified exercise library load failed:',error);
+      box.textContent='دریافت بانک حرکات انجام نشد؛ اتصال یا مجوز بانک را بررسی کنید.';
+    }
+  };
+
+  window.sehSelectCatalogExercise=function(id,category){
+    if(typeof window.filterWorkoutMuscle==='function')window.filterWorkoutMuscle(category);
+    const select=document.getElementById('workoutExercise');
+    if(select){
+      const option=Array.from(select.options).find(item=>String(item.value)===String(id));
+      if(option){select.value=String(id);select.focus();}
+    }
+    const target=document.getElementById('workoutExercise');
+    target?.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  updateTraineeStatus();
+})();
+</script>
 </body></html>
 
 <script id="seh-session-accessor-terminal-override-v2">
