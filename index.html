@@ -3383,8 +3383,11 @@ window.loadDashboard = loadDashboard;
       }
       if(rows.length&&rows[0].role==='trainee'){await setupTraineeAuth(user);return;}
       authProfile=rows[0];document.body.classList.remove('locked');$id('authScreen').style.display='none';$id('authUserBar').style.display='block';$id('authUserText').textContent=`${authProfile.full_name||user.email} | مربی`;
-      qsAll('.nav button').forEach(b=>b.style.display='block');showSection('coach',qsAll('.nav button').find(b=>String(b.getAttribute('onclick')||'').includes("'coach'"))||null);await window.loadClients();await loadExercises();await loadLibraryExercises();
-    }catch(e){console.error(e);showAuthError('بررسی پروفایل انجام نشد. '+(e.message||''));}
+      qsAll('.nav button').forEach(b=>b.style.display='block');showSection('coach',qsAll('.nav button').find(b=>String(b.getAttribute('onclick')||'').includes("'coach'"))||null);
+      /* SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1: once the authenticated shell is open, optional dashboard/catalog failures must never be reported as a failed login. */
+      const optionalLoads=[['فهرست شاگردان',()=>window.loadClients()],['بانک حرکات',()=>loadExercises()],['بانک حرکات مربی',()=>loadLibraryExercises()]];
+      for(const [label,loader] of optionalLoads){try{await loader();}catch(loadError){console.warn('[SEH coach] Optional post-login load failed: '+label,loadError);}}
+    }catch(e){console.error(e);showAuthError('بررسی پروفایل انجام نشد. '+(e?.message||String(e||'خطای نامشخص')));}
   };
 
   window.loginApp=async function(){const email=$id('loginEmail').value.trim(),password=$id('loginPassword').value;if(!email||!password)return showAuthError('ایمیل و رمز عبور را وارد کنید.');try{const {data,error}=await AUTH_SUPABASE.auth.signInWithPassword({email,password});if(error)throw error;await finishLogin(data.user);}catch(e){showAuthError(e.message||'ورود انجام نشد.')}};
