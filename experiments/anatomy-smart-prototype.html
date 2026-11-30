@@ -99,17 +99,7 @@ function draw(){
  });
  svg.innerHTML=out;
  svg.querySelectorAll(".muscle").forEach(el=>{
-  const activate=()=>{
-   const key=el.dataset.key;
-   const index=d.muscles.findIndex(candidate=>keyFor(candidate)===key);
-   const source=d.muscles[index];
-   const id=String(source&&source.id||"");
-   const opposite=id.endsWith("_LEFT")?id.slice(0,-5)+"_RIGHT":id.endsWith("_RIGHT")?id.slice(0,-6)+"_LEFT":null;
-   const targets=d.muscles.filter((candidate,j)=>j===index||(opposite&&candidate.group===source.group&&candidate.id===opposite));
-   const clear=selectedMap()[key]===state.role;
-   targets.forEach(candidate=>{const targetKey=keyFor(candidate);if(clear)delete selectedMap()[targetKey];else selectedMap()[targetKey]=state.role;});
-   draw();
-  };
+  const activate=()=>{const key=el.dataset.key;selectedMap()[key]=selectedMap()[key]===state.role?"":state.role;if(!selectedMap()[key])delete selectedMap()[key];draw()};
   el.addEventListener("click",activate);
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}});
  });
