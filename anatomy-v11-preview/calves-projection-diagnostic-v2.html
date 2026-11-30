@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تشخیص پروژکشن ساق V11</title>
+
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111318;color:#eee;font:14px/1.8 Tahoma,Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:14px}.box{background:#1b2029;border:1px solid #394150;border-radius:13px;padding:14px;margin:0 0 12px}
+h1{font-size:19px;margin:0 0 8px}h2{font-size:16px;margin:0 0 8px}
+#status{white-space:pre-wrap;overflow-wrap:anywhere;background:#090b10;border:1px solid #3c4656;border-radius:9px;padding:12px;color:#ffd18d}
+.ok{color:#9fe0ad}.bad{color:#ff9b9b}.muted{color:#aeb8c7;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.view{background:#090b10;border-radius:10px;padding:8px;min-width:0}
+canvas{display:block;width:100%;height:380px;background:#090b10;border-radius:7px}
+button{background:#303846;color:white;border:1px solid #596273;border-radius:8px;padding:8px 12px;font:inherit}
+@media(max-width:650px){.grid{grid-template-columns:1fr}canvas{height:360px}}
+</style></head>
+<body><main>
+<section class="box"><h1>عیب‌یابی واقعی پروژکشن دوبعدی ساق</h1>
+<p class="muted">این صفحه جدا از V11 است و فقط منبع مش را می‌خواند. نتیجه هر مرحله را همین‌جا نشان می‌دهد تا صفحه سیاه بدون علت باقی نماند.</p>
+<div id="status">۰/۵ · صفحه اجرا شد؛ در انتظار بررسی بارگذاری کتابخانه…</div>
+<p class="muted">اگر کتابخانه یا فایل مدل از شبکه در دسترس نباشد، خطای دقیق آن در همین کادر نمایش داده می‌شود.</p>
+<button id="retry" type="button">تلاش مجدد برای بارگذاری</button>
+</section>
+<div class="grid">
+<section class="box view"><h2>نمای قدامی · Front</h2><canvas id="front"></canvas></section>
+<section class="box view"><h2>نمای خلفی · Back</h2><canvas id="back"></canvas></section>
+</div>
+<section class="box muted">منبع: مدل مرد مشتق‌شده از Z-Anatomy / BodyParts3D، مجوز CC BY-SA 4.0. هنوز هیچ هندسه‌ای به V11 نگاشت نشده و این صفحه ابزار ممیزی است.</section>
+</main>
+<script>
+const statusEl=document.getElementById('status');
+function status(s){statusEl.textContent=s}
+document.getElementById('retry').addEventListener('click',run);
+window.addEventListener('error',e=>status('خطای جاوااسکریپت: '+(e.message||'نامشخص')+'\n'+(e.filename||'')+':'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>status('خطای Promise: '+String(e.reason?.message||e.reason||'نامشخص')));
+async function run(){
+ const canvases={front:document.getElementById('front'),back:document.getElementById('back')};
+ for(const c of Object.values(canvases)){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height)}
+ status('۱/۵ · تلاش برای دریافت ماژول Three.js از jsDelivr…');
+ try{
+  status('۲/۵ · دریافت بسته مستقل GLTFLoader به‌همراه وابستگی‌های داخلی…');
+  const {GLTFLoader}=await import('https://esm.sh/three-stdlib@2.29.4?bundle');
+  status('۳/۵ · کتابخانه‌ها آماده‌اند. در حال دریافت فایل مدل GLB…');
+  const loader=new GLTFLoader();
+  const url='https://raw.githubusercontent.com/slfresh/fitmitwith-anatomy-atlas/master/models/full-body-male-mobile.glb';
+  const gltf=await new Promise((resolve,reject)=>loader.load(url,resolve,p=>{
+   if(p.total)status('۳/۵ · دریافت مدل: '+Math.round(p.loaded/p.total*100)+'%');
+   else status('۳/۵ · دریافت فایل مدل؛ '+Math.round(p.loaded/1024)+' کیلوبایت دریافت شد…');
+  },reject));
+  status('۴/۵ · مدل دریافت شد. در حال جست‌وجوی شش مش نام‌گذاری‌شده…');
+  const targets=[
+   ['Medial head of gastrocnemius.l',0xe5a04b],['Medial head of gastrocnemius.r',0xe5a04b],
+   ['Lateral head of gastrocnemius.l',0x55b7ce],['Lateral head of gastrocnemius.r',0x55b7ce],
+   ['Soleus muscle.l',0x9b83d8],['Soleus muscle.r',0x9b83d8]
+  ];
+  const wanted=new Map(targets),meshes=[];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o=>{
+   const name=o.userData?.sourceName||o.userData?.source_name||o.name;
+   if(o.isMesh&&wanted.has(name)){
+    const geometry=o.geometry.clone();geometry.applyMatrix4(o.matrixWorld);
+    meshes.push({name,geometry,color:'#'+wanted.get(name).toString(16).padStart(6,'0')});
+   }
+  });
+  const found=[...new Set(meshes.map(m=>m.name))],missing=targets.map(t=>t[0]).filter(n=>!found.includes(n));
+  if(!meshes.length)throw new Error('فایل باز شد اما هیچ‌یک از ۶ نام مش مورد انتظار پیدا نشد. نام‌گذاری GLB با فهرست هدف هم‌خوان نیست.');
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,triangles=0;
+  for(const m of meshes){const p=m.geometry.getAttribute('position');for(let i=0;i<p.count;i++){minX=Math.min(minX,p.getX(i));maxX=Math.max(maxX,p.getX(i));minY=Math.min(minY,p.getY(i));maxY=Math.max(maxY,p.getY(i));}triangles+=m.geometry.index?m.geometry.index.count/3:p.count/3;}
+  if(![minX,maxX,minY,maxY].every(Number.isFinite)||maxX<=minX||maxY<=minY)throw new Error('مختصات هندسی مش‌ها معتبر نیست.');
+  status('۵/۵ · مش‌ها پیدا شدند؛ در حال رسم Canvas 2D…\nمش‌های پیدا شده: '+found.length+'/۶\nمثلث‌ها: '+Math.round(triangles).toLocaleString('fa-IR')+'\n'+(missing.length?'نام‌های پیدا نشده: '+missing.join('، '):'هر شش مش پیدا شدند.'));
+  for(const side of ['front','back']){
+   const canvas=canvases[side],rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+   canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,pad=.07;
+   const scale=Math.min(w*(1-2*pad)/(maxX-minX),h*(1-2*pad)/(maxY-minY)),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+   const tris=[];
+   for(const m of meshes){const p=m.geometry.getAttribute('position'),idx=m.geometry.index,count=idx?idx.count:p.count;
+    for(let i=0;i+2<count;i+=3){const ia=idx?idx.getX(i):i,ib=idx?idx.getX(i+1):i+1,ic=idx?idx.getX(i+2):i+2;
+     tris.push({a:[p.getX(ia),p.getY(ia),p.getZ(ia)],b:[p.getX(ib),p.getY(ib),p.getZ(ib)],c:[p.getX(ic),p.getY(ic),p.getZ(ic)],z:(p.getZ(ia)+p.getZ(ib)+p.getZ(ic))/3,color:m.color});
+    }
+   }
+   tris.sort((a,b)=>side==='front'?a.z-b.z:b.z-a.z);
+   ctx.clearRect(0,0,w,h);ctx.globalAlpha=.88;
+   for(const t of tris){const pt=v=>[w/2+(side==='front'?1:-1)*(v[0]-cx)*scale,h/2-(v[1]-cy)*scale];
+    const a=pt(t.a),b=pt(t.b),c=pt(t.c);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath();ctx.fillStyle=t.color;ctx.fill();
+   }
+   ctx.globalAlpha=1;
+  }
+  status('پروژکشن رسم شد.\nمش‌های پیدا شده: '+found.length+'/۶\nمثلث‌ها: '+Math.round(triangles).toLocaleString('fa-IR')+'\nCanvas جلو: '+canvases.front.width+'×'+canvases.front.height+'\nCanvas پشت: '+canvases.back.width+'×'+canvases.back.height+'\n'+(missing.length?'هشدار نام‌های مفقود: '+missing.join('، '):'هر شش مش پیدا شدند.')+'\nاگر تصویر هنوز دیده نمی‌شود، این کادر و خطاهای بالا را بررسی می‌کنیم.');
+ }catch(e){console.error(e);status('بارگذاری/رسم ناموفق بود.\nمرحله‌ای که متوقف شد در متن بالا مشخص است.\nخطا: '+(e?.message||String(e))+'\nنوع: '+(e?.name||'نامشخص'))}
+}
+run();
+</script></body></html>
