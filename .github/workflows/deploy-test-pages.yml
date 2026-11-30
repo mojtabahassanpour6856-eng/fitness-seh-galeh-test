@@ -27,7 +27,7 @@ jobs:
           html = Path('index.html').read_text(encoding='utf-8')
           auth = Path('auth-preview/connected-auth.js').read_text(encoding='utf-8')
           sw = Path('sw.js').read_text(encoding='utf-8')
-          key = 'connected-auth.js?v=20261130-auth-overlay-hide-fix-v1'
+          key = 'connected-auth.js?v=20261130-coach-click-cache-v2'
           assert html.count(key) == 2, 'Expected preload plus one early login script'
           assert html.index('seh-auth-redesign-early') < html.index('<div class="page">'), 'Login script must run before app body'
           assert 'seh-auth-first-paint-guard' in html, 'First-paint guard missing'
@@ -40,7 +40,7 @@ jobs:
           assert '#authScreen[style*="display: none"]{display:none!important' in auth, 'Authenticated state must be able to hide the login overlay'
           assert "document.addEventListener('DOMContentLoaded',init,{once:true})" in auth, 'Auth script must wait until login DOM exists'
           assert 'min-height:100dvh!important' in auth, 'Login card and viewport units differ'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v21'" in sw, 'PWA shell cache was not invalidated'
+          assert "SHELL_CACHE_NAME = 'seh-shell-v22'" in sw, 'PWA shell cache was not invalidated'
           print('PASS: first paint, early auth, legacy guard, lazy iframe, viewport and PWA cache contracts')
           PY
       - name: Cache-bust restored approved login screen
@@ -49,7 +49,7 @@ jobs:
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
-          expected = 'connected-auth.js?v=20261130-auth-overlay-hide-fix-v1'
+          expected = 'connected-auth.js?v=20261130-coach-click-cache-v2'
           if s.count(expected) != 2:
               raise SystemExit('Expected exactly one preload and one early login script reference.')
           if 'connected-auth.js?v=20261124-scroll-fix-v2' in s:
@@ -121,7 +121,7 @@ jobs:
           fi
           grep -Fq '<title>فیتنس سه‌قلعه</title>' "$body"
           grep -Fq 'FITNESS SEH GALEH' "$body"
-          grep -Fq 'auth-preview/connected-auth.js?v=20261130-auth-overlay-hide-fix-v1' "$body"
+          grep -Fq 'auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2' "$body"
           grep -Fq 'seh-auth-first-paint-guard' "$body"
           grep -Fq 'seh-activity-card-initial-visibility-guard' "$body"
           grep -Fq 'SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1' "$body"
@@ -136,8 +136,8 @@ jobs:
             echo "::error::Published TEST service worker failed to load (HTTP ${sw_status:-no response})"
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v21'" "$sw_body"
-          auth_status="$(curl --silent --show-error --location --max-time 30 --output "$auth_js" --write-out '%{http_code}' "${PAGES_URL}auth-preview/connected-auth.js?v=20261130-auth-overlay-hide-fix-v1" || true)"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v22'" "$sw_body"
+          auth_status="$(curl --silent --show-error --location --max-time 30 --output "$auth_js" --write-out '%{http_code}' "${PAGES_URL}auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2" || true)"
           if [ "$auth_status" != "200" ]; then
             echo "::error::Connected login redesign JS failed to load (HTTP ${auth_status:-no response})"
             exit 1
