@@ -34,6 +34,11 @@ jobs:
           cache: pip
           cache-dependency-path: smart-anatomy-master-v1/tools/requirements-projection.txt
 
+      - name: Install headless rendering system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0
+
       - name: Install projection dependencies
         run: |
           python -m pip install --upgrade pip
@@ -62,8 +67,8 @@ jobs:
 
       - name: Generate isolated four-view SVG candidates
         run: |
-          python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind male --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/generated/male
-          python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind female --atlas smart-anatomy-master-v1/source/female/atlas-female.json --chunks smart-anatomy-master-v1/source/female --out smart-anatomy-master-v1/generated/female
+          xvfb-run -a python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind male --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/generated/male
+          xvfb-run -a python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind female --atlas smart-anatomy-master-v1/source/female/atlas-female.json --chunks smart-anatomy-master-v1/source/female --out smart-anatomy-master-v1/generated/female
 
       - name: Upload reports and candidate SVGs
         if: always()
