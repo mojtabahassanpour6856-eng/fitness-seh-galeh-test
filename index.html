@@ -15976,3 +15976,108 @@ window.sehNutritionBuilderBridge={
   };
 })();
 </script>
+
+
+<!-- COACH LOGIN SINGLE OWNER V22: TEST MIRROR ONLY -->
+<script id="seh-coach-login-unified-v22">
+(function(){
+  'use strict';
+  if(window.__sehCoachLoginUnifiedV22)return;
+  window.__sehCoachLoginUnifiedV22=true;
+  window.__sehCoachLoginClickBridge=window.__sehCoachLoginClickBridge||{installedAt:new Date().toISOString(),calls:0,lastError:null};
+  var active=null;
+  var diagnostics=window.__sehCoachLoginDiagnostics={attempts:0,lastAttemptAt:null,lastSuccessAt:null,lastError:null,stage:'ready'};
+  function show(message){
+    var root=document.getElementById('authScreen'),error=document.getElementById('authError');
+    if(root){root.dataset.sehView='coach';root.style.setProperty('display','block','important');root.style.setProperty('visibility','visible','important');}
+    document.body.classList.add('locked');
+    if(error){error.textContent=String(message||'ورود انجام نشد.');error.style.setProperty('display','block','important');error.style.setProperty('visibility','visible','important');error.style.setProperty('opacity','1','important');error.style.setProperty('white-space','pre-wrap','important');}
+    diagnostics.stage='error';diagnostics.lastError=String(message||'ورود انجام نشد.');
+  }
+  function reveal(profile,user,email){
+    var root=document.getElementById('authScreen'),page=document.querySelector('.page');
+    document.body.classList.remove('locked');
+    if(page){page.style.setProperty('display','block','important');page.style.setProperty('visibility','visible','important');page.style.setProperty('opacity','1','important');}
+    var bar=document.getElementById('authUserBar');
+    if(bar){bar.style.setProperty('display','block','important');bar.style.setProperty('visibility','visible','important');}
+    var label=document.getElementById('authUserText');
+    if(label)label.textContent=(profile.full_name||user.email||email)+' | مربی';
+    document.querySelectorAll('.nav button').forEach(function(b){b.style.setProperty('display','block','important');b.classList.remove('active');});
+    var coach=document.getElementById('coach');
+    if(!coach)throw new Error('احراز هویت موفق بود، اما بخش پنل مربی با شناسه coach در صفحه پیدا نشد.');
+    document.querySelectorAll('.section').forEach(function(section){section.classList.remove('active');});
+    coach.hidden=false;coach.style.removeProperty('display');coach.style.removeProperty('visibility');coach.classList.add('active');
+    var nav=Array.from(document.querySelectorAll('.nav button')).find(function(b){return /showSection\s*\(\s*['"]coach['"]/.test(String(b.getAttribute('onclick')||''));});
+    if(nav)nav.classList.add('active');
+    if(root){root.style.setProperty('display','none','important');root.style.setProperty('visibility','hidden','important');}
+    try{window.authProfile=profile;}catch(_){}
+    try{authProfile=profile;}catch(_){}
+    try{window.currentClient=null;}catch(_){}
+    try{currentClient=null;}catch(_){}
+    diagnostics.stage='dashboard-visible';diagnostics.lastSuccessAt=new Date().toISOString();
+    window.dispatchEvent(new CustomEvent('seh:coach-login-complete',{detail:{userId:user.id,role:profile.role}}));
+  }
+  function run(){
+    if(active)return active;
+    var promise=(async function(){
+      diagnostics.attempts++;diagnostics.lastAttemptAt=new Date().toISOString();diagnostics.stage='validating-form';
+      var emailEl=document.getElementById('loginEmail'),passEl=document.getElementById('loginPassword');
+      var email=String(emailEl&&emailEl.value||'').trim(),password=String(passEl&&passEl.value||'');
+      if(!email||!password)throw new Error('ایمیل و رمز عبور را وارد کنید.');
+      diagnostics.stage='connecting-auth';
+      var client=window.AUTH_SUPABASE;
+      if(!client||!client.auth){
+        if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('کتابخانه Supabase بارگذاری نشده است.');
+        if(typeof SUPABASE_URL==='undefined'||typeof SUPABASE_KEY==='undefined')throw new Error('تنظیمات اتصال پایگاه داده بارگذاری نشده است.');
+        client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);window.AUTH_SUPABASE=client;
+      }
+      diagnostics.stage='password-sign-in';
+      var signed=await client.auth.signInWithPassword({email:email,password:password});
+      if(signed.error)throw new Error('خطای احراز هویت: '+(signed.error.message||String(signed.error)));
+      var user=signed.data&&signed.data.user;
+      if(!user)throw new Error('سامانه ورود موفق را تأیید کرد اما اطلاعات حساب دریافت نشد.');
+      diagnostics.stage='profile-read';
+      var result=await client.from('profiles').select('*').eq('id',user.id).limit(1);
+      if(result.error)throw new Error('ورود موفق بود اما خواندن پروفایل ناموفق شد: '+(result.error.message||String(result.error)));
+      var profile=result.data&&result.data[0];
+      if(!profile)throw new Error('حساب وارد شد اما پروفایل متناظر پیدا نشد.');
+      if(profile.role!=='coach')throw new Error('این حساب نقش مربی ندارد؛ از مسیر ورود شاگرد استفاده کنید.');
+      diagnostics.stage='rendering-dashboard';reveal(profile,user,email);
+      if(typeof window.loadClients==='function')Promise.resolve().then(function(){return window.loadClients();}).catch(function(e){console.error('[coach-login-v22] loadClients:',e);});
+      if(typeof window.loadExercises==='function')Promise.resolve().then(function(){return window.loadExercises();}).catch(function(e){console.warn('[coach-login-v22] loadExercises:',e);});
+      if(typeof window.loadLibraryExercises==='function')Promise.resolve().then(function(){return window.loadLibraryExercises();}).catch(function(e){console.warn('[coach-login-v22] loadLibraryExercises:',e);});
+      diagnostics.stage='complete';return true;
+    })();
+    active=promise;
+    return promise.catch(function(error){
+      var message=String(error&&error.message||error||'خطای نامشخص');
+      console.error('[coach-login-v22] login failed at stage '+diagnostics.stage,error);show('ورود انجام نشد: '+message);throw error;
+    }).finally(function(){if(active===promise)active=null;});
+  }
+  window.loginApp=run;
+  function submitFromEvent(event){
+    var raw=event.target,target=raw&&raw.nodeType===1?raw:raw&&raw.parentElement;
+    var button=target&&target.closest?target.closest('#coachLoginBox button, #coachLoginBox input[type="submit"]'):null;
+    if(!button)return;
+    event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    if(active)return;
+    var old=button.textContent;button.disabled=true;button.textContent='⏳ در حال ورود…';
+    var error=document.getElementById('authError');
+    if(error){error.textContent='در حال بررسی اطلاعات مربی…';error.style.setProperty('display','block','important');error.style.setProperty('visibility','visible','important');}
+    window.__sehCoachLoginClickBridge.calls=(window.__sehCoachLoginClickBridge.calls||0)+1;
+    run().catch(function(){}).finally(function(){button.disabled=false;button.textContent=old||'🔐 ورود مربی';});
+  }
+  document.addEventListener('click',submitFromEvent,true);
+  document.addEventListener('keydown',function(event){
+    if(event.key!=='Enter')return;
+    var target=event.target;
+    if(!target||!target.closest||!target.closest('#coachLoginBox input'))return;
+    event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    var button=document.querySelector('#coachLoginBox button');
+    if(button)submitFromEvent({target:button,preventDefault:function(){},stopPropagation:function(){},stopImmediatePropagation:function(){}});
+  },true);
+  window.addEventListener('error',function(event){if(diagnostics.stage!=='complete'&&event&&event.message)diagnostics.lastRuntimeError=String(event.message);});
+  console.info('[coach-login-v22] single-owner login handler installed');
+})();
+</script>
+
