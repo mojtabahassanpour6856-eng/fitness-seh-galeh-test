@@ -158,3 +158,15 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Female chest/torso/shoulder/arm coverage remains absent in HRA female v1.10. No male geometry copied.
 - This is a data-only review queue; no SVG, preview HTML, production code, live student data or Supabase was modified.
 - Next: use actual source binaries and the four candidate SVGs to inspect the six pectoralis-major meshes first (surface placement, front/back visibility, silhouette containment, component count, overlap and bilateral geometric correspondence). Then proceed to deltoid heads. Keep all candidates blocked from coloring/exercise linking until review evidence supports approval.
+
+
+## Chest geometry preflight — run-22 SVG evidence — 2026-12-01
+- Downloaded and inspected artifact 15491833139 (run #22; SHA-256 16cb55a3377691957da35a4f1bfa5a96a16ab00d744e0e3356f75cf60c647c1e). The artifact ZIP includes the four SVGs and reports, but not the original binary chunks.
+- Measured the six pectoralis-major source IDs in the actual male SVGs: all six appear in male-front; none appears in male-back.
+- Right/left reflected bounding boxes about x=512 match within 0–1 SVG unit for all three subdivisions (clavicular, sternocostal, abdominal). This is only a bounding-box symmetry signal, not contour-level or anatomical validation.
+- Abdominal pectoralis paths contain three disconnected subpaths per side; clavicular and sternocostal each contain one. This requires review before treating each as one selectable region.
+- The clavicular/sternocostal bounds overlap in vertical range and approach/overlap around the midline; bounding boxes cannot establish actual contour intersection or a clean anatomical boundary.
+- The run artifact lacks a body-silhouette reference, so silhouette containment, exact overlap, source topology and body-surface fit remain unverified. No candidate is approved for coloring or exercise linking.
+- Detailed report: `smart-anatomy-master-v1/CHEST-GEOMETRY-PREFLIGHT-RUN22-20261201.md`, commit e86b5b8efb594a24bf51ab51725f144fad3407b7.
+- Protected preview `smart-anatomy-master-v1/index.html` was not edited; last verified blob SHA remains 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
+- Next: retrieve exact source manifest/binaries for the six IDs; measure contour-level bilateral correspondence, mesh components, overlap and fit against a body-surface reference. Keep all six blocked pending anatomical review.
