@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f0df">
+<title>مرحله ۱۳ | تطبیق بانک حرکات V11</title>
+<style>
+:root{--paper:#f7f0df;--card:#fffdf7;--gold:#98752d;--line:#ddc995;--ink:#302819;--muted:#756b58;--green:#247a49;--red:#b64038;--orange:#b87519}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}
+header{background:linear-gradient(110deg,#fffdf7,#efe2c1);border-bottom:1px solid var(--line);padding:14px 18px}
+main{max-width:1180px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0;color:#76591e}h2{font-size:15px;margin:0 0 8px;color:#76591e}
+.sub{font-size:12px;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{font-size:11px;background:#fff8e8;border:1px solid var(--line);padding:4px 9px;border-radius:20px;color:#76591e}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;box-shadow:0 4px 14px #6045150d}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.metric{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.metric b{display:block;font-size:22px;color:#76591e}.metric span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px;font-size:12px}
+th,td{padding:9px 8px;border-bottom:1px solid #eee4d0;text-align:right;vertical-align:top}
+th{background:#f5ecd8;color:#6b5422;white-space:nowrap}
+.status{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10px;white-space:nowrap}
+.exact{background:#e5f4e9;color:#216b3c}.none{background:#fff0df;color:#8a5717}.pending{background:#eee9f6;color:#62517d}.ambiguous{background:#fde9e8;color:#9a302c}
+.candidate{display:block;color:#786b55;font-size:10px;margin-top:3px}
+.upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=file]{max-width:100%;font:inherit;font-size:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff8e8;border-radius:10px;padding:8px 12px;color:#76591e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.notice{background:#fff8e8;border:1px solid #e6d5ad;border-right:4px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:12px;margin:10px 0}
+.warning{background:#fff0ed;border-color:#e4b7b0;border-right-color:#b64038}
+.result{font-size:12px;margin-top:10px;padding:10px;border-radius:10px;background:#f4f0e5;border:1px solid var(--line);white-space:pre-wrap}
+.pending-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pending-item{background:#f6f2fa;border:1px dashed #c7b9d8;border-radius:9px;padding:8px;font-size:11px;color:#62517d}
+@media(max-width:680px){main{padding:10px}h1{font-size:19px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pending-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><main class="top"><div><h1>مرحله ۱۳ — تطبیق بانک حرکات با آناتومی V11</h1><div class="sub">بازبینی فقط‌خواندنی · تطبیق نام کامل · بدون تغییر بانک یا برنامه شاگردان</div></div><span class="badge">فقط مخزن و دیتابیس آزمایشی</span></main></header>
+<main>
+<section class="card">
+<h2>نقطه توقف تأییدشده</h2>
+<div class="metrics">
+<div class="metric"><b>۱۷</b><span>حرکت مرجع مرحله ۱۳</span></div>
+<div class="metric"><b>۷</b><span>حرکت بازیابی‌شده از مرحله ۱۱</span></div>
+<div class="metric"><b>۱۰</b><span>نام مرجع هنوز بازیابی نشده</span></div>
+<div class="metric"><b>۴</b><span>حرکت با نگاشت چهارسطحی کامل</span></div>
+</div>
+<div class="notice">قانون تطبیق: فقط نام کاملِ یکسان پس از نرمال‌سازی فاصله و حروف عربی/فارسی پذیرفته می‌شود. نام مشابه، تفاوت در کلمات، نوع وسیله یا عضله هدف به‌تنهایی مجوز تطبیق نیست.</div>
+</section>
+<section class="card">
+<div class="top"><h2>وضعیت واقعی بانک آزمایشی</h2><span class="badge">خواندن مستقیم از Supabase تست</span></div>
+<div class="metrics">
+<div class="metric"><b>۳۲۳</b><span>رکورد جدول عمومی exercises</span></div>
+<div class="metric"><b>۰</b><span>رکورد بانک اختصاصی trainer_exercises</span></div>
+<div class="metric"><b>۲</b><span>تطبیق دقیق از ۷ نام بازیابی‌شده</span></div>
+<div class="metric"><b>۵</b><span>بدون تطبیق دقیق</span></div>
+</div>
+<div class="notice warning">در گزارش خروجی قبلی برنامه ۲۷۹ حرکت یکتا اعلام شده بود، اما شمارش مستقیم فعلی جدول ۳۲۳ ردیف است. این اختلافِ فیلتر/تجمیع هنوز نهایی نشده؛ به همین دلیل فایل JSON خروجی برنامه برای تطبیق نهایی لازم است.</div>
+</section>
+<section class="card">
+<h2>هفت حرکت بازیابی‌شده و نتیجه بررسی نام</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>حرکت مرجع</th><th>نتیجه در بانک عمومی تست</th><th>نام‌های نزدیک (فقط جهت بازبینی؛ تطبیق خودکار نیست)</th></tr></thead>
+<tbody id="rows">
+<tr><td>پرس سینه هالتر</td><td><span class="status exact">تطبیق دقیق · ID 27</span></td><td>—</td></tr>
+<tr><td>لت سیم‌کش</td><td><span class="status exact">تطبیق دقیق · ID 107</span></td><td>—</td></tr>
+<tr><td>نشر جانب</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 61 نشر جانب دمبل · ID 348 نشر جانب دمبل چکشی · ID 190 نشر جانب دمبل منزل · ID 65 نشر جانب سیمکش</span></td></tr>
+<tr><td>اسکوات</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 111 اسکوات جام · ID 182 اسکوات وزن بدن منزل · ID 202 اسکوات به صندلی · ID 455 اسکوات زرچر با هالتر و موارد دیگر</span></td></tr>
+<tr><td>پرس بالاسینه دمبل</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 24 پرس بالا سینه دمبل؛ فاصله‌گذاری نام متفاوت است، پس خودکار وصل نمی‌شود.</span></td></tr>
+<tr><td>پرس زیرسینه هالتر</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 334 پرس زیر سینه هالتر؛ تفاوت فاصله‌گذاری حفظ می‌شود و نیازمند تأیید دستی است.</span></td></tr>
+<tr><td>کرانچ شکم</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 176 شکم کرانچ · ID 205 کرانچ شکم منزل</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card">
+<h2>۱۰ حرکت مرجع باقی‌مانده</h2>
+<div class="sub">نام دقیق این ده حرکت در فایل‌ها و گزارش‌های قابل بازیابی پیدا نشد. عمداً نام جایگزین یا حدسی وارد نشده است.</div>
+<div class="pending-grid" id="pending"></div>
+</section>
+<section class="card">
+<h2>بارگذاری JSON بانک حرکات برای تطبیق نهایی</h2>
+<div class="sub">فایل خروجی JSON را از نسخه آزمایشی برنامه انتخاب کن. پردازش در همین مرورگر انجام می‌شود؛ فایل به سرور ارسال نمی‌شود و هیچ رکوردی تغییر نمی‌کند.</div>
+<div class="upload" style="margin-top:10px">
+<input type="file" id="jsonFile" accept=".json,application/json">
+<button id="clearFile" type="button">پاک‌کردن نتیجه فایل</button>
+</div>
+<div class="result" id="importResult" role="status" aria-live="polite">هنوز فایلی بارگذاری نشده است. وضعیت اولیه بالا بر اساس خواندن مستقیم دیتابیس آزمایشی است.</div>
+</section>
+<section class="notice">
+<strong>مرز این مرحله:</strong> این صفحه گزارش تطبیق و ابزار بررسی JSON است؛ به برنامه شاگردان وصل نیست، چیزی ذخیره نمی‌کند و برای ده حرکت ناشناخته هیچ تطبیقی نمی‌سازد. پس از تأیید این گزارش، مرحله ۱۴ جداگانه و ابتدا در حالت آزمایشیِ بدون ذخیره واقعی ساخته می‌شود.
+</section>
+</main>
+<script>
+const refs=["پرس سینه هالتر","لت سیم‌کش","نشر جانب","اسکوات","پرس بالاسینه دمبل","پرس زیرسینه هالتر","کرانچ شکم"];
+const pending=document.getElementById("pending");
+for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="pending-item";d.textContent="حرکت مرجع "+i+" از ۱۰ · نام دقیق هنوز بازیابی نشده";pending.appendChild(d)}
+function norm(v){return String(v??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\s]+/g," ").trim().toLowerCase()}
+function nameOf(x){return x&&typeof x==="object"?(x.name??x.exercise_name??x.title??x["نام"]??""):""}
+function collectRows(data){
+ if(Array.isArray(data))return data.filter(x=>x&&typeof x==="object"&&nameOf(x));
+ const preferred=["exercises","items","records","data","public_exercises","trainer_exercises","exercise_bank","bank"];
+ for(const k of preferred){if(data&&data[k]){const found=collectRows(data[k]);if(found.length)return found}}
+ if(data&&typeof data==="object"){for(const v of Object.values(data)){if(Array.isArray(v)){const found=collectRows(v);if(found.length)return found}}}
+ return [];
+}
+function showMatch(rows,sourceLabel){
+ const index=new Map();
+ rows.forEach(x=>{const key=norm(nameOf(x));if(!key)return;if(!index.has(key))index.set(key,[]);index.get(key).push(x)});
+ const body=document.getElementById("rows");
+ body.innerHTML="";
+ let exact=0,ambiguous=0,missing=0;
+ refs.forEach(ref=>{
+  const matches=index.get(norm(ref))||[];
+  const tr=document.createElement("tr"),name=document.createElement("td"),result=document.createElement("td"),candidate=document.createElement("td");
+  name.textContent=ref;
+  if(matches.length===1){exact++;const id=matches[0].id??matches[0].exercise_id??"شناسه ثبت نشده";result.innerHTML='<span class="status exact">تطبیق دقیق و یکتا</span>';result.append(document.createTextNode(" · ID "+id));candidate.textContent=""; }
+  else if(matches.length>1){ambiguous++;result.innerHTML='<span class="status ambiguous">نام دقیق تکراری · انتخاب دستی</span>';candidate.textContent=matches.map(x=>"ID "+(x.id??x.exercise_id??"?")).join("، ")}
+  else{missing++;result.innerHTML='<span class="status none">بدون تطبیق دقیق</span>';candidate.textContent="در این فایل، نام کامل یکسان پیدا نشد."}
+  tr.append(name,result,candidate);body.appendChild(tr);
+ });
+ document.getElementById("importResult").textContent="فایل: "+sourceLabel+"\nتعداد رکوردهای قابل خواندن: "+rows.length+"\nتطبیق دقیق یکتا: "+exact+"\nنام‌های تکراری و نیازمند انتخاب دستی: "+ambiguous+"\nبدون تطبیق دقیق: "+missing+"\n۱۰ نام مرجع بازیابی‌نشده همچنان خارج از تطبیق هستند. هیچ تغییری در بانک یا برنامه‌ها انجام نشده است.";
+}
+document.getElementById("jsonFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());const rows=collectRows(data);if(!rows.length)throw new Error("آرایه حرکات با فیلد name پیدا نشد.");
+ showMatch(rows,file.name);
+ }catch(err){document.getElementById("importResult").textContent="خواندن فایل ناموفق بود: "+err.message+"\nفایل تغییری نکرده و هیچ داده‌ای ارسال نشده است."}
+});
+document.getElementById("clearFile").addEventListener("click",()=>{
+ document.getElementById("jsonFile").value="";
+ document.getElementById("importResult").textContent="نتیجه فایل پاک شد. وضعیت اولیه دیتابیس آزمایشی دوباره نمایش داده می‌شود.";
+ location.reload();
+});
+</script>
+</body></html>
