@@ -15900,7 +15900,7 @@ window.sehNutritionBuilderBridge={
    // Only non-sensitive anatomy mapping fields are selected.
    const rows=await sbGet('/trainer_exercises?select=id,name,target_muscle,category,equipment&order=name.asc');
    if(!Array.isArray(rows))throw new Error('پاسخ بانک حرکات معتبر نیست؛ هیچ فایلی ساخته نشد.');
-   const exercises=rows.filter(row=>row&&row.id!=null&&String(row.name||'').trim()).map(row=>({
+   const exercises=rows.filter(row=>row&&row.id!=null&&String(row.name||'').trim()&&!String(row.equipment||'').trim().startsWith('منزل:')).map(row=>({
     id:row.id,name:String(row.name).trim(),
     target_muscle:row.target_muscle==null?'':String(row.target_muscle),
     category:row.category==null?'':String(row.category),
@@ -15908,7 +15908,7 @@ window.sehNutritionBuilderBridge={
    }));
    if(!exercises.length)throw new Error('هیچ حرکتی در بانک قابل دریافت نبود؛ خروجی خالی ساخته نشد.');
    const payload={format:'fitness-seh-galeh-coach-exercise-anatomy-audit',version:1,
-    exported_at:new Date().toISOString(),source:'authenticated trainer_exercises read-only; RLS scoped',
+    exported_at:new Date().toISOString(),source:'authenticated trainer_exercises read-only; RLS scoped; gym bank only (home-tagged rows excluded)',
     count:exercises.length,fields:['id','name','target_muscle','category','equipment'],exercises};
    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
    const url=URL.createObjectURL(blob),link=document.createElement('a');
