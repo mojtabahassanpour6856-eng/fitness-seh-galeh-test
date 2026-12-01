@@ -72,7 +72,23 @@ document.addEventListener('DOMContentLoaded',moveRecovery,{once:true});setTimeou
     if(window.__sehCoachLoginBridgeBusy)return;
     window.__sehCoachLoginBridgeBusy=true;
     state.calls++;state.lastCallAt=new Date().toISOString();state.lastState='started';
-    const box=document.getElementById('coachLoginBox');
+    const box=button&&button.closest?button.closest('#coachLoginBox'):document.getElementById('coachLoginBox');
+    const activeEmail=box&&box.querySelector('input[type="email"],input[autocomplete="username"]');
+    const activePassword=box&&box.querySelector('input[type="password"],input[autocomplete="current-password"]');
+    const emailValue=String(activeEmail&&activeEmail.value||'').trim();
+    const passwordValue=String(activePassword&&activePassword.value||'');
+    if(!emailValue || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailValue) || !passwordValue){
+      state.lastState='invalid-fields';
+      throw new Error('فیلدهای ورود مربی از کادر فعال خوانده نشدند. ایمیل: '+(emailValue||'خالی')+'؛ رمز: '+(passwordValue?'وارد شده':'خالی')+'.');
+    }
+    // loginApp historically reads document.getElementById(), while the page has
+    // duplicate legacy login forms. Mirror the active visible values into the
+    // canonical first IDs that loginApp reads.
+    const canonicalEmail=document.getElementById('loginEmail');
+    const canonicalPassword=document.getElementById('loginPassword');
+    if(canonicalEmail)canonicalEmail.value=emailValue;
+    if(canonicalPassword)canonicalPassword.value=passwordValue;
+    state.lastFields={emailFound:!!activeEmail,passwordFound:!!activePassword,emailValid:true,passwordPresent:true,boxId:box&&box.id};
     const submit=button|| (box&&box.querySelector('button'));
     const oldText=submit&&(submit.innerText||submit.textContent);
     if(submit){submit.disabled=true;submit.textContent='⏳ در حال ورود…';}
