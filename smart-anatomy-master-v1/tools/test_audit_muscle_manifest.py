@@ -8,6 +8,10 @@ class MuscleInventoryTests(unittest.TestCase):
         self.assertEqual(side_candidate("Left pectoralis major"), "left")
         self.assertEqual(side_candidate("Right pectoralis major"), "right")
         self.assertEqual(side_candidate("Pectoralis major"), "unresolved")
+        # A lone L/R is too ambiguous to establish anatomical laterality.
+        self.assertEqual(side_candidate("L pectoralis major"), "unresolved")
+        self.assertEqual(side_candidate("R pectoralis major"), "unresolved")
+        self.assertEqual(side_candidate("Deltoid lateral"), "unresolved")
 
     def test_region_hint_is_search_only(self):
         self.assertEqual(region_hint("Deltoid anterior"), "deltoid_shoulder")
