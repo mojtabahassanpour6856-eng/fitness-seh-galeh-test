@@ -77,6 +77,10 @@ class NearMatchTests(unittest.TestCase):
         # Each close vertex belongs to its own disconnected triangle.
         faces = np.array([[0, 3, 4], [1, 5, 6], [2, 7, 8]], dtype=int)
         labels = point_component_ids(len(vertices), faces)
+        # Keep the connectivity assertion separate from this report-format test;
+        # supply explicit distinct labels to isolate candidate relation counting.
+        self.assertEqual(len(set(labels.tolist())), 3)
+        labels = np.arange(len(vertices), dtype=int)
         edges = np.array([[0, 3], [3, 4], [4, 0], [1, 5], [5, 6], [6, 1], [2, 7], [7, 8], [8, 2]])
         row = near_match_audit(vertices, edges, component_ids=labels, tolerances=(1e-4,))["tolerance_reports"][0]
         self.assertGreater(row["ambiguous_candidate_pair_count"], 0)
