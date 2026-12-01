@@ -56,7 +56,17 @@ REGION_RULES = [
 ]
 
 
-def side_candidate(name: str) -> str:
+def side_candidate(name: str, concept_id: str = "") -> str:
+    """Return a side candidate; prefer the female atlas's explicit concept-ID token.
+
+    HRA female IDs use the form VHF:left-ConceptName / VHF:right-ConceptName.
+    Only this anchored, explicit syntax is accepted from concept IDs; ambiguous
+    single-letter abbreviations remain unresolved.
+    """
+    concept_match = re.match(r"^VHF:(left|right)-", concept_id.strip(), re.I)
+    if concept_match:
+        return concept_match.group(1).casefold()
+
     matches = [side for side, pattern in SIDE_PATTERNS if pattern.search(name)]
     return matches[0] if len(matches) == 1 else "unresolved"
 
@@ -86,7 +96,7 @@ def build_report(atlas: dict, kind: str) -> dict:
                 "concept_id": str(part.get("conceptId") or ""),
                 "name_source": name,
                 "system": str(system or ""),
-                "side_candidate": side_candidate(name),
+                "side_candidate": side_candidate(name, str(part.get("conceptId") or "")),
                 "region_hint": region_hint(name),
                 "layer": "unresolved",
                 "chunk": part.get("chunk"),
