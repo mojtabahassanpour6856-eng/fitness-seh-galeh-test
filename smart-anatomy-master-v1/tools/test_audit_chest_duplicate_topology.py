@@ -10,11 +10,15 @@ class DuplicateTopologyTests(unittest.TestCase):
         self.assertEqual(r["exact_duplicate_coordinate_group_count"],1)
         self.assertEqual(r["groups_with_all_vertices_in_same_connected_component"],1)
         self.assertEqual(r["groups_spanning_multiple_connected_components"],0)
+        self.assertEqual(r["duplicate_groups_detail"][0]["classification"],"same_connected_component")
+        self.assertEqual(len(r["duplicate_groups_detail"][0]["vertex_ids"]),2)
     def test_coincident_vertices_in_disconnected_shells(self):
         points=np.array([[0,0,0],[1,0,0],[0,1,0],[0,0,0],[-1,0,0],[0,-1,0]],float)
         faces=np.array([[0,1,2],[3,4,5]])
         r=classify(points,faces)
         self.assertEqual(r["groups_spanning_multiple_connected_components"],1)
+        self.assertEqual(r["duplicate_groups_detail"][0]["classification"],"multiple_connected_components")
+        self.assertEqual(len(r["duplicate_groups_detail"][0]["component_representatives"]),2)
     def test_duplicate_geometric_triangles(self):
         points=np.array([[0,0,0],[1,0,0],[0,1,0],[0,0,0],[1,0,0],[0,1,0]],float)
         r=classify(points,np.array([[0,1,2],[3,4,5]]))
