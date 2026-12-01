@@ -64,3 +64,12 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 2. Review SVG geometry visually and build an explicit fitness muscle crosswalk based on source concept IDs; exclude or separately classify non-training anatomy.
 3. Research and verify a separately licensed female upper-body atlas before claiming complete female coverage.
 4. Keep preview index.html untouched until the user approves an integration step.
+
+
+## Female upper-body source research — 2026-12-01
+- The University of Denver Visible Human Female/Male geometry repository (Andreassen et al.) is a research-grade CC BY 4.0 source, but the published geometry specifically covers pelvis-to-ankle lower extremities; the authors invite contributions for torso/upper limbs rather than providing them here. It cannot close the female upper-body gap. Source: https://digitalcommons.du.edu/visiblehuman/ and DOI https://doi.org/10.56902/COB.vh.2022.1.
+- HuBMAP female atlas v1.5/v1.10 projects reviewed describe partial female muscle coverage; the female reference body must not be assumed to include complete upper-body skeletal muscles.
+- A torso/neck/arms model listed by the NLM Dataset Catalog (Zenodo DOI 10.5281/zenodo.20206525) is CC BY-NC-SA 4.0. Because future coach/commercial use is a plausible project goal, this non-commercial licence is not an approved source.
+- A Sketchfab female muscle model and the CheRa female muscle drawing model are CC BY 4.0 leads, but their public descriptions do not establish professional anatomical validation. Treat them as illustrative candidates only, not an accepted scientific atlas, until mesh metadata, topology, anatomical review, and source attribution are verified.
+- Current decision: no new female upper-body geometry imported. Keep the gap explicit; never fabricate it from male meshes.
+- Latest Actions run #13: ID 46649700114, commit 4536b3d9, was in progress at last poll. Offline unit tests (including new SVG audit tests) completed successfully; male source download was in progress. Inspect final job and artifact before reporting a complete run.
