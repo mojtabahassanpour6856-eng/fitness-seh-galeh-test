@@ -73,5 +73,26 @@ class MuscleInventoryTests(unittest.TestCase):
                             for row in report["entries"]))
 
 
+    def test_female_semitendinosus_display_match_with_concept_id_spelling_variant_stays_candidate(self):
+        # Actual HRA artifact: the right concept ID spells the structure
+        # "Semitendonosus" while the display name matches "Semitendinosus".
+        # A display-name pair is only a candidate, never an approved pair.
+        atlas = {"version": "HRA-test", "parts": [
+            {"id": "VHF0012", "conceptId": "VHF:left-Semitendinosus",
+             "name": "Semitendinosus (left)", "system": "donor-muscle"},
+            {"id": "VHF0050", "conceptId": "VHF:right-Semitendonosus",
+             "name": "Semitendinosus (right)", "system": "donor-muscle"},
+        ]}
+        report = build_report(atlas, "female")
+        self.assertEqual(report["side_candidate_counts"], {"left": 1, "right": 1})
+        self.assertEqual(report["candidate_pair_count"], 1)
+        self.assertEqual(report["candidate_pairs"][0]["left_mesh_ids"], ["VHF0012"])
+        self.assertEqual(report["candidate_pairs"][0]["right_mesh_ids"], ["VHF0050"])
+        self.assertEqual(report["candidate_pairs"][0]["status"],
+                         "needs_source_id_and_geometry_review")
+        self.assertTrue(all(row["review_status"] == "candidate_only"
+                            for row in report["entries"]))
+
+
 if __name__ == "__main__":
     unittest.main()
