@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نمونه آزمایشی اتصال امن بانک اختصاصی مربی</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--line:#343840;--gold:#e4b83f;--muted:#a9adb7;--green:#57c58a;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:900px;margin:28px auto;padding:16px}.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:22px;color:var(--gold)}h2{font-size:17px;margin-top:0}label{display:block;color:var(--muted);margin:8px 0 4px}
+select,button{font:inherit;border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:#24272e;color:#fff}
+button{background:var(--gold);color:#171717;font-weight:bold;cursor:pointer;margin:8px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.notice{padding:12px;border-radius:10px;background:#282b32}.ok{border-right:4px solid var(--green)}.bad{border-right:4px solid var(--red)}
+small,.muted{color:var(--muted)}.tag{display:inline-block;padding:2px 8px;border-radius:20px;background:#343840;margin:2px}
+ul{padding-right:22px}.hidden{display:none}
+</style></head>
+<body><main>
+<h1>نمونه تعاملی اتصال امن بانک اختصاصی به برنامه تمرینی</h1>
+<p class="muted">نسخه نمایشی مستقل — فقط داده ساختگی مرورگر؛ بدون اتصال به Supabase یا اطلاعات واقعی شاگردان.</p>
+<div class="box"><h2>۱. انتخاب سناریوی آزمایش</h2><div class="row">
+<div><label for="role">نقش کاربر فعلی</label><select id="role"><option value="owner">مربی مالک بانک (coach-A)</option><option value="other">مربی دیگر (coach-B)</option><option value="trainee">شاگرد (trainee-X)</option></select></div>
+<div><label for="exercise">حرکت درخواستی</label><select id="exercise"><option value="private">پرس سینه دستگاه — حرکت اختصاصی coach-A</option><option value="public">پرس سینه هالتر — حرکت بانک عمومی</option></select></div>
+</div><button id="check">بررسی دسترسی و اتصال</button><div id="result" class="notice" aria-live="polite">برای اجرای سناریو، دکمه را بزنید.</div></div>
+<div class="box"><h2>۲. پیش‌نمایش برنامه شاگرد</h2><div id="plan" class="notice">هنوز حرکتی به برنامه اضافه نشده است.</div><button id="assign" disabled>افزودن حرکت مجاز به برنامه آزمایشی</button></div>
+<div class="box"><h2>۳. قواعد امنیتی که این نمونه نمایش می‌دهد</h2><ul>
+<li>حرکت اختصاصی با شناسه مستقل <span class="tag">private_exercise_id</span> به آیتم برنامه متصل می‌شود؛ در بانک عمومی کپی نمی‌شود.</li>
+<li>مربی فقط وقتی مالک حرکت است اجازه انتخاب و افزودن آن را دارد.</li>
+<li>مربی غیرمالک حتی با دانستن شناسه حرکت، نباید بتواند رکورد خصوصی را بخواند یا به برنامه متصل کند.</li>
+<li>شاگرد فقط عنوان و جزئیات لازمِ حرکتِ موجود در برنامه خودش را می‌بیند؛ نه فهرست بانک خصوصی مربی.</li>
+<li>حرکات عمومی با <span class="tag">public_exercise_id</span> و مسیر سازگاری قبلی باقی می‌مانند.</li>
+</ul><p class="muted">هشدار: این صفحه صرفاً شبیه‌سازی منطق رابط کاربری است و جایگزین آزمون RLS، توابع سمت سرور و مجوزهای دیتابیس نیست.</p></div>
+</main><script>
+const role=document.getElementById('role'),exercise=document.getElementById('exercise'),result=document.getElementById('result'),assign=document.getElementById('assign'),plan=document.getElementById('plan');
+let permitted=false,chosen=null;
+function evaluate(){const priv=exercise.value==='private';const owner=role.value==='owner';const trainee=role.value==='trainee';
+permitted=!priv||owner||trainee; // trainee can only view the exercise already attached to their own plan; never browse the private bank
+if(priv&&trainee){permitted=false;result.className='notice bad';result.textContent='رد دسترسی به بانک خصوصی: شاگرد اجازه جست‌وجو یا انتخاب مستقیم از بانک مربی را ندارد. نمایش فقط از مسیر آیتمی مجاز است که قبلاً به برنامه خودش متصل شده باشد.';}
+else if(priv&&!owner){permitted=false;result.className='notice bad';result.textContent='دسترسی رد شد: coach-B مالک حرکت private-ex-A نیست؛ خواندن یا اتصال حرکت مجاز نیست.';}
+else if(priv&&owner){permitted=true;result.className='notice ok';result.textContent='دسترسی مجاز: coach-A مالک private-ex-A است. اتصال باید با شناسه خصوصی انجام شود و رکوردی در بانک عمومی ساخته نشود.';}
+else{permitted=true;result.className='notice ok';result.textContent='دسترسی مجاز: حرکت بانک عمومی قابل استفاده است و مسیر شناسه عمومیِ سازگار حفظ می‌شود.';}
+assign.disabled=!permitted;chosen=priv?'private-ex-A':'public-ex-01';}
+document.getElementById('check').onclick=evaluate;
+assign.onclick=()=>{if(!permitted)return;const priv=exercise.value==='private';plan.className='notice ok';plan.innerHTML='<b>'+ (priv?'پرس سینه دستگاه':'پرس سینه هالتر')+'</b><br><span class="tag">'+(priv?'private_exercise_id':'public_exercise_id')+'</span> '+chosen+'<br>۳ ست × ۱۰ تکرار<br><small>برنامه آزمایشی شاگرد: trainee-X — بدون ذخیره‌سازی روی سرور</small>';};
+role.onchange=()=>{plan.textContent='سناریو تغییر کرد؛ برای بررسی مجدد دسترسی اقدام کنید.';assign.disabled=true;};exercise.onchange=()=>{plan.textContent='حرکت تغییر کرد؛ برای بررسی مجدد دسترسی اقدام کنید.';assign.disabled=true;};
+</script></body></html>
