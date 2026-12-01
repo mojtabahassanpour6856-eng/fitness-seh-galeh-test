@@ -29,4 +29,62 @@ window.sehAuthNavigate=function(v){root.dataset.sehView=v;if(v==='recovery'&&!do
 root.dataset.sehView='home';root.dataset.sehReady='true';const firstPaintGuard=document.getElementById('seh-auth-first-paint-guard');if(firstPaintGuard)firstPaintGuard.remove();root.style.visibility='visible';window.__sehAuthRedesignConnected=true;
 new MutationObserver(moveRecovery).observe(trainee,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',moveRecovery,{once:true});setTimeout(moveRecovery,900);
+
+/* TEST MIRROR ONLY: make the coach login button invoke the verified login flow directly.
+   This capture bridge prevents older inline handlers from swallowing the result. */
+(function installCoachLoginClickBridge(){
+  if(window.__sehCoachLoginClickBridge) return;
+  const box=document.getElementById('coachLoginBox');
+  if(!box) {
+    console.error('[coach-login-bridge] coachLoginBox missing; bridge not installed');
+    return;
+  }
+  window.__sehCoachLoginClickBridge={installedAt:new Date().toISOString(),calls:0,lastError:null};
+  function showBridgeError(message){
+    const e=document.getElementById('authError');
+    if(e){
+      e.textContent='خطای ورود مربی: '+String(message||'خطای نامشخص');
+      e.style.setProperty('display','block','important');
+      e.style.setProperty('visibility','visible','important');
+      e.style.setProperty('opacity','1','important');
+      e.style.setProperty('white-space','pre-wrap','important');
+    }
+  }
+  function invoke(event){
+    const raw=event.target;
+    const target=raw&&raw.nodeType===1?raw:raw&&raw.parentElement;
+    const button=target&&target.closest?target.closest('button,input[type="submit"]'):null;
+    if(!button) return;
+    const label=String(button.innerText||button.value||button.getAttribute('aria-label')||'').trim();
+    const isSubmit=button.matches('button[type="submit"],input[type="submit"]');
+    if(!isSubmit&&!/ورود/.test(label)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
+    if(window.__sehCoachLoginBridgeBusy) return;
+    window.__sehCoachLoginBridgeBusy=true;
+    window.__sehCoachLoginClickBridge.calls++;
+    window.__sehCoachLoginClickBridge.lastCallAt=new Date().toISOString();
+    const run=window.loginApp;
+    if(typeof run!=='function'){
+      const message='تابع ورود مربی در صفحه بارگذاری نشده است (loginApp).';
+      window.__sehCoachLoginClickBridge.lastError=message;
+      showBridgeError(message);
+      window.__sehCoachLoginBridgeBusy=false;
+      return;
+    }
+    Promise.resolve().then(()=>run()).catch(error=>{
+      const message=String(error&&error.message||error||'خطای نامشخص');
+      window.__sehCoachLoginClickBridge.lastError=message;
+      console.error('[coach-login-bridge] loginApp rejected:',error);
+      showBridgeError(message);
+    }).finally(()=>{
+      window.__sehCoachLoginBridgeBusy=false;
+    });
+  }
+  box.addEventListener('click',invoke,true);
+  box.addEventListener('submit',invoke,true);
+  console.info('[coach-login-bridge] installed on coachLoginBox');
+})();
+
 })();
