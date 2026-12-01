@@ -36,6 +36,8 @@ def classify(points: np.ndarray, faces: np.ndarray) -> dict:
         groups[tuple(float(v) for v in p)].append(i)
     dup=[ids for ids in groups.values() if len(ids)>1]
     same=across=coface=0
+    component_ids={root:min(i for i,r in enumerate(roots) if r==root) for root in set(roots)}
+    duplicate_details=[]
     face_sets=[set(map(int,f)) for f in faces]
     duplicate_face_keys=defaultdict(int)
     degenerate=0
@@ -45,8 +47,10 @@ def classify(points: np.ndarray, faces: np.ndarray) -> dict:
         duplicate_face_keys[key]+=1
     duplicate_face_groups=sum(1 for n in duplicate_face_keys.values() if n>1)
     for ids in dup:
-        if len({roots[i] for i in ids})==1: same+=1
-        else: across+=1
+        comps=sorted({component_ids[roots[i]] for i in ids})
+        if len(comps)==1: same+=1; classification="same_connected_component"
+        else: across+=1; classification="multiple_connected_components"
+        duplicate_details.append({"coordinate":list(groups_key) if False else [float(v) for v in points[ids[0]]],"vertex_ids":sorted(ids),"component_representatives":comps,"classification":classification})
         s=set(ids)
         if any(len(s.intersection(face))>1 for face in face_sets): coface+=1
     return {
@@ -58,6 +62,7 @@ def classify(points: np.ndarray, faces: np.ndarray) -> dict:
       "duplicate_geometric_triangle_group_count":duplicate_face_groups,
       "index_degenerate_triangle_count":degenerate,
       "largest_duplicate_group_size":max((len(x) for x in dup),default=0),
+      "duplicate_groups_detail":duplicate_details,
       "interpretation":"Same-component duplicates may be seam/split-vertex topology; cross-component duplicates may be coincident independent shells. Neither is automatically an error.",
       "preservation":"source point and triangle arrays unchanged"
     }
