@@ -114,3 +114,15 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - All candidates remain candidate_only; none approved for coloring or exercise linking. Female upper-body coverage remains missing. Do not edit the gallery page.
 - Protected page smart-anatomy-master-v1/index.html must remain blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa; verify again after every registry commit.
 - Next: add regression tests for the two unmatched female biceps-femoris naming variants, then construct the source-ID/concept-ID review queue and inspect real geometry. No name-only approvals.
+
+
+## Run 21 artifact and visual review — 2026-12-01
+- Run #21 (ID 46654057032; commit 40f7ecebb717a0f1ff517f17e2522426fda68ab4) verified completed SUCCESS; all 14 substantive job steps succeeded.
+- Artifact ID 15491786826 was downloaded and inspected; SHA-256 digest: 859b31bcbcda0d6a7c8d73b141a834bd165c3b63dc0ba7d129c46cffa435949a.
+- Binary validation: male 402/402 meshes, 677,942 vertices, 656,120 triangles, zero fatal errors, 17 duplicate-index warnings; female 76/76 meshes, 145,847 vertices, 291,390 triangles, zero fatal errors, 1 duplicate-index warning.
+- Regenerated inventory: male 402 entries (190 left / 183 right / 29 unresolved); female 76 entries (38 left / 38 right). Female has 36 normalized name-pair candidates; the four biceps-femoris concepts VHF0003/VHF0041 and VHF0004/VHF0042 remain unmatched by design pending source-concept and geometric review.
+- Four SVG structural audit results: male front/back 265/209 paths; female front/back 72/55; all four have 1024x1536 viewBox, unique source IDs, zero missing/duplicate IDs, zero out-of-viewBox points, and no unsupported path commands. Tiny subpaths: 7/4/1/0. Structural pass is not anatomical approval.
+- Actual SVGs were rendered and visually inspected. Male projections show a full-body surface partition but remain uncurated atlas regions, including non-target anatomy. Female projections visibly contain only separated lower-limb/pelvic fragments floating in the full-height viewBox; there is no torso, chest, shoulder, arm, or complete female silhouette. The upper-body source gap is confirmed visually.
+- Detailed report committed: smart-anatomy-master-v1/REGISTRY-ACTIONS-RUN21-VISUAL-AUDIT-20261201.md, commit 4cbb03889075f436ae2de9191a284c027fec8ded.
+- The active preview index.html was not changed; its expected blob SHA remains 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
+- Next: build an explicit source-ID/concept-ID fitness target/non-target crosswalk and geometric-review queue from actual manifest records; exclude non-target structures explicitly; then investigate a separately licensed female upper-body source. No muscle or pair is approved for coloring or exercise linking yet.
