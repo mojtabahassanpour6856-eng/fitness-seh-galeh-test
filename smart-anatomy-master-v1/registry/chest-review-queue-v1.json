@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "status": "review_queue_only_not_approved_for_coloring_or_exercise_linking",
+  "provenance": {
+    "workflow_run": 22,
+    "run_id": 46655058958,
+    "artifact_id": 15491833139,
+    "artifact_sha256": "16cb55a3377691957da35a4f1bfa5a96a16ab00d744e0e3356f75cf60c647c1e",
+    "source_commit": "22efe13b3b8295ef5317b0741bb0823be3cd2007",
+    "inventory": "reports/inventory/male-muscle-inventory.csv"
+  },
+  "policy": [
+    "Raw atlas IDs and labels are preserved.",
+    "Region names and geometric bounds are discovery evidence only, not anatomical approval.",
+    "No bilateral pair is approved from naming or bounds alone.",
+    "No entry is released to the coach-facing picker or color engine.",
+    "Female chest coverage is absent from the current HRA female source; no male geometry is copied."
+  ],
+  "entries": [
+    {"mesh_id":"FJ1447","concept_id":"FMA34690","source_name":"Clavicular part of right pectoralis major","side_candidate":"right","fitness_concept":"pectoralis_major_clavicular","triage":"fitness_target_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1447M","concept_id":"FMA34691","source_name":"Clavicular part of left pectoralis major","side_candidate":"left","fitness_concept":"pectoralis_major_clavicular","triage":"fitness_target_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1464","concept_id":"FMA79979","source_name":"Sternocostal part of right pectoralis major","side_candidate":"right","fitness_concept":"pectoralis_major_sternocostal","triage":"fitness_target_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1464M","concept_id":"FMA79980","source_name":"Sternocostal part of left pectoralis major","side_candidate":"left","fitness_concept":"pectoralis_major_sternocostal","triage":"fitness_target_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1446","concept_id":"FMA45874","source_name":"Abdominal part of right pectoralis major","side_candidate":"right","fitness_concept":"pectoralis_major_abdominal","triage":"fitness_target_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1446M","concept_id":"FMA45875","source_name":"Abdominal part of left pectoralis major","side_candidate":"left","fitness_concept":"pectoralis_major_abdominal","triage":"fitness_target_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1456","concept_id":"FMA13375","source_name":"Right pectoralis minor","side_candidate":"right","fitness_concept":"pectoralis_minor","triage":"supporting_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1456M","concept_id":"FMA13376","source_name":"Left pectoralis minor","side_candidate":"left","fitness_concept":"pectoralis_minor","triage":"supporting_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1459","concept_id":"FMA13398","source_name":"Right serratus anterior","side_candidate":"right","fitness_concept":"serratus_anterior","triage":"supporting_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1459M","concept_id":"FMA13399","source_name":"Left serratus anterior","side_candidate":"left","fitness_concept":"serratus_anterior","triage":"supporting_candidate","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1460","concept_id":"FMA13412","source_name":"Right subclavius","side_candidate":"right","fitness_concept":"subclavius","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1460M","concept_id":"FMA13411","source_name":"Left subclavius","side_candidate":"left","fitness_concept":"subclavius","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1451","concept_id":"FMA9756","source_name":"External intercostal muscle (right-side mesh record)","side_candidate":"unresolved","fitness_concept":"external_intercostal","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"duplicate_concept_id_requires_review"},
+    {"mesh_id":"FJ1451M","concept_id":"FMA9756","source_name":"External intercostal muscle (left-side mesh record)","side_candidate":"unresolved","fitness_concept":"external_intercostal","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"duplicate_concept_id_requires_review"},
+    {"mesh_id":"FJ1454","concept_id":"FMA9758","source_name":"Innermost intercostal muscle (right-side mesh record)","side_candidate":"unresolved","fitness_concept":"innermost_intercostal","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"duplicate_concept_id_requires_review"},
+    {"mesh_id":"FJ1454M","concept_id":"FMA9758","source_name":"Innermost intercostal muscle (left-side mesh record)","side_candidate":"unresolved","fitness_concept":"innermost_intercostal","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"duplicate_concept_id_requires_review"},
+    {"mesh_id":"FJ1455","concept_id":"FMA9757","source_name":"Internal intercostal muscle (right-side mesh record)","side_candidate":"unresolved","fitness_concept":"internal_intercostal","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"duplicate_concept_id_requires_review"},
+    {"mesh_id":"FJ1455M","concept_id":"FMA9757","source_name":"Internal intercostal muscle (left-side mesh record)","side_candidate":"unresolved","fitness_concept":"internal_intercostal","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"duplicate_concept_id_requires_review"},
+    {"mesh_id":"FJ1541","concept_id":"FMA13405","source_name":"Right serratus posterior inferior","side_candidate":"right","fitness_concept":"serratus_posterior_inferior","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1541M","concept_id":"FMA13406","source_name":"Left serratus posterior inferior","side_candidate":"left","fitness_concept":"serratus_posterior_inferior","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1542","concept_id":"FMA13403","source_name":"Right serratus posterior superior","side_candidate":"right","fitness_concept":"serratus_posterior_superior","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"},
+    {"mesh_id":"FJ1542M","concept_id":"FMA13404","source_name":"Left serratus posterior superior","side_candidate":"left","fitness_concept":"serratus_posterior_superior","triage":"unresolved_review","approval_status":"candidate_only","pair_status":"unverified_geometry_and_source_semantics"}
+  ],
+  "female_coverage": {
+    "status": "missing",
+    "source": "Human Reference Atlas female v1.10",
+    "note": "No chest, torso, shoulder or arm muscle records exist in the current 76-entry female source inventory."
+  },
+  "next_gate": [
+    "Inspect each listed mesh in the actual four-view SVG and source binary.",
+    "Verify surface location, anterior/posterior visibility, overlap, connected components and bilateral correspondence.",
+    "Resolve duplicate FMA concept IDs on intercostal records before any side assignment.",
+    "Only independent anatomical and geometric review may move a record out of candidate_only."
+  ],
+  "counts": {"total_records":22,"fitness_target_candidates":6,"supporting_candidates":4,"unresolved_review":12,"approved":0}
+}
