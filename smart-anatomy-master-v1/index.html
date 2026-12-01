@@ -394,8 +394,20 @@ function runGeometryAudit(){
  const chestComplete=Object.values(chestByView).every(zones=>zones.every(x=>x.count===2));
  const chestGeometryDistinct=Object.fromEntries(["male-front","female-front"].map(view=>[view,["LEFT","RIGHT"].every(side=>{const paths=chestZones.map(group=>V11_DATA[view].muscles.find(m=>m.group===group&&m.id.endsWith("_"+side))?.clipId);return paths.every(Boolean)&&new Set(paths).size===3})]));
  const chestClipIds=["male","female"].flatMap(sex=>["left","right"].flatMap(side=>["clavicular","sternocostal_mid","sternocostal_lower"].map(zone=>"chest-"+sex+"-"+side+"-"+zone)));
+ const chestSeamPairs=[
+  ["male","L509 368 C470 372 418 386 361.9 398","M361.9 398 C418 386 470 372 509 368"],
+  ["male","L509 421 C465 426 411 434 361.9 439","M361.9 439 C411 434 465 426 509 421"],
+  ["male","L661.2 398 C605 386 557 372 513.8 368","M513.8 368 C557 372 605 386 661.2 398"],
+  ["male","L661.2 439 C612 434 558 426 513.8 421","M513.8 421 C558 426 612 434 661.2 439"],
+  ["female","L508.5 355 C474 360 428 377 383.7 388","M383.7 388 C428 377 474 360 508.5 355"],
+  ["female","L508.5 410 C466 416 421 425 383.7 429","M383.7 429 C421 425 466 416 508.5 410"],
+  ["female","L636.4 388 C592 377 546 360 511.9 355","M511.9 355 C546 360 592 377 636.4 388"],
+  ["female","L636.4 429 C599 425 554 416 511.9 410","M511.9 410 C554 416 599 425 636.4 429"]
+ ];
+ const chestSeamAudit=chestSeamPairs.map(([sex,lowerEdge,upperEdge])=>{const defs=chestClipDefs(sex);return {sex,continuous:defs.includes(lowerEdge)&&defs.includes(upperEdge)}});
+ const chestSeamsValid=chestSeamAudit.length===8&&chestSeamAudit.every(x=>x.continuous);
  const chestClipDefsValid=["male","female"].every(sex=>chestClipIds.filter(id=>id.startsWith("chest-"+sex+"-")).every(id=>chestClipDefs(sex).includes('<clipPath id="'+id+'"')));
- const chestGeometryVerified=Object.values(chestGeometryDistinct).every(Boolean)&&chestClipDefsValid;
+ const chestGeometryVerified=Object.values(chestGeometryDistinct).every(Boolean)&&chestClipDefsValid&&chestSeamsValid;
  const coarseGeometry={
   trapezius:Object.fromEntries(["male-back","female-back"].map(view=>[view,V11_DATA[view].muscles.filter(m=>m.group==="TRAPEZIUS").length])),
   forearms:Object.fromEntries(views.map(([view,data])=>[view,data.muscles.filter(m=>m.group==="FOREARMS").length]))
@@ -408,8 +420,8 @@ function runGeometryAudit(){
  const duplicateGeometryText=duplicateGeometry.map(x=>x.view+" / مسیرهای "+x.indices.map(i=>fa(i)).join(" و ")).join("؛ ")||"هیچ مسیر کاملاً یکسانی پیدا نشد";
  const missingText=missing.map(x=>x.view+" / "+x.group+" / مسیر "+fa(x.index)).join("؛ ")||"ندارد";
  const bilateralText=bilateralIssues.map(x=>x.view+" / "+x.group+" (چپ "+fa(x.left)+"، راست "+fa(x.right)+"، نامشخص "+fa(x.unknown)+")").join("؛ ")||"تمام گروه‌های دارای شناسه، مسیر چپ و راست دارند";
- if(details)details.textContent="شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: مسیر پایه هر سه بخش مشترک است، اما هر بخش با clipPath مستقل بریده می‌شود؛ شش برش برای هر جنس تعریف شده و شناسه‌های برش در هر سمت مستقل‌اند. اعتبار تعریف برش‌ها: "+(chestClipDefsValid?"تأیید":"نیازمند اصلاح")+". استقلال برش‌ها: مرد "+(chestGeometryDistinct["male-front"]?"تأیید":"رد شد")+"، زن "+(chestGeometryDistinct["female-front"]?"تأیید":"رد شد")+". "+coarseSummary+" تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست. تطبیق دقیق داده مسیرها (رشته d) برای کشف هندسه کاملاً تکراری: "+duplicateGeometryText+". مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
- return {views:views.length,pathCount,missing,repeated,duplicateGeometry,bilateralIssues,groupStats,chestByView,chestComplete,chestGeometryDistinct,chestClipDefsValid,chestGeometryVerified,coarseGeometry};
+ if(details)details.textContent="شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: مسیر پایه هر سه بخش مشترک است، اما هر بخش با clipPath مستقل بریده می‌شود؛ شش برش برای هر جنس تعریف شده و شناسه‌های برش در هر سمت مستقل‌اند. اعتبار تعریف برش‌ها: "+(chestClipDefsValid?"تأیید":"نیازمند اصلاح")+". پیوستگی مرزهای مشترک: "+(chestSeamsValid?"هر ۸ مرز پیوسته‌اند":"نیازمند بازبینی")+". استقلال برش‌ها: مرد "+(chestGeometryDistinct["male-front"]?"تأیید":"رد شد")+"، زن "+(chestGeometryDistinct["female-front"]?"تأیید":"رد شد")+". "+coarseSummary+" تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست. تطبیق دقیق داده مسیرها (رشته d) برای کشف هندسه کاملاً تکراری: "+duplicateGeometryText+". مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
+ return {views:views.length,pathCount,missing,repeated,duplicateGeometry,bilateralIssues,groupStats,chestByView,chestComplete,chestGeometryDistinct,chestClipDefsValid,chestSeamAudit,chestSeamsValid,chestGeometryVerified,coarseGeometry};
 }
 function runCatalogAudit(){
  const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));
