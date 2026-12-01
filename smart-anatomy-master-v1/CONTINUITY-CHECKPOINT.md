@@ -126,3 +126,11 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Detailed report committed: smart-anatomy-master-v1/REGISTRY-ACTIONS-RUN21-VISUAL-AUDIT-20261201.md, commit 4cbb03889075f436ae2de9191a284c027fec8ded.
 - The active preview index.html was not changed; its expected blob SHA remains 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
 - Next: build an explicit source-ID/concept-ID fitness target/non-target crosswalk and geometric-review queue from actual manifest records; exclude non-target structures explicitly; then investigate a separately licensed female upper-body source. No muscle or pair is approved for coloring or exercise linking yet.
+
+
+## Run 22 — HRA concept-ID spelling regression — 2026-12-01
+- Reviewing the actual run-21 female CSV exposed a second source-label inconsistency: VHF0050 has concept ID `VHF:right-Semitendonosus`, while its display name is `Semitendinosus (right)`; the left concept is `VHF:left-Semitendinosus`. The current name-normalized algorithm proposes this as a pair, but it remains only a candidate pending confirmation against the source atlas documentation and mesh geometry.
+- Added a targeted regression to `tools/test_audit_muscle_manifest.py` asserting that this exact left/right pair remains `candidate_only` with status `needs_source_id_and_geometry_review`. Commit: 22efe13b3b8295ef5317b0741bb0823be3cd2007.
+- GitHub Actions run #22 (ID 46655058958) was observed in progress for this commit; do not report the new test as passed until the run completes and the offline unit-test step is successful.
+- Run #22 URL: https://github.com/mojtabahassanpour6856-eng/fitness-seh-galeh-test/actions/runs/46655058958
+- The protected preview index.html remains unchanged at blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
