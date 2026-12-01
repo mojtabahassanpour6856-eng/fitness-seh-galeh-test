@@ -21,6 +21,7 @@ SOURCES = {
         "system": "muscular",
         "extra_concepts": {"FMA32519", "FMA22532"},
         "manifest_name": "atlas.json",
+        "base_url": "https://raw.githubusercontent.com/mostischmidbauer/human-atlas/main/public/models/",
     },
     "female": {
         "manifest": "https://raw.githubusercontent.com/slorksmo/Human-Atlas/main/public/models/atlas-female.json",
@@ -28,6 +29,7 @@ SOURCES = {
         "system": "donor-muscle",
         "extra_concepts": set(),
         "manifest_name": "atlas-female.json",
+        "base_url": "https://raw.githubusercontent.com/slorksmo/Human-Atlas/main/public/models/",
     },
 }
 ALLOWED_HOST = "raw.githubusercontent.com"
@@ -114,17 +116,19 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     manifest_path = args.manifest or (args.out / cfg["manifest_name"])
     if args.manifest is None:
-        atomic_download(cfg["manifest"], manifest_path, len(fetch(cfg["manifest"])))
+        manifest_bytes = fetch(cfg["manifest"])
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_bytes(manifest_bytes)
     atlas = json.loads(manifest_path.read_text(encoding="utf-8"))
     meshes = selected_parts(atlas, args.kind)
     chunks = required_chunks(atlas, args.kind)
 
     downloaded = []
     for chunk in chunks:
-        url = f"https://raw.githubusercontent.com/{'mostischmidbauer/human-atlas' if args.kind == 'male' else 'slorksmo/Human-Atlas'}/main/public/models/{chunk['filename']}"
+        url = cfg["base_url"] + chunk["filename"]
         target = args.out / chunk["filename"]
         if target.exists() and target.stat().st_size == chunk["bytes"]:
-            status = "reused"
+            status = "reused-size-only"
         else:
             atomic_download(url, target, chunk["bytes"])
             status = "downloaded"
@@ -138,7 +142,7 @@ def main() -> None:
         "requiredBytes": sum(c["bytes"] for c in chunks),
         "chunks": downloaded,
         "complete": all((args.out / c["filename"]).stat().st_size == c["bytes"] for c in chunks),
-        "note": "Byte completeness only. Run validate_muscle_atlas.py before projection.",
+        "note": "Byte completeness only; reused-size-only files are not cryptographically verified. Run validate_muscle_atlas.py before projection.",
     }
     report_path = args.out / "download-report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
