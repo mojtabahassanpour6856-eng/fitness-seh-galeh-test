@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "status": "candidate_inventory_summary_not_approved_registry",
+  "provenance": {
+    "workflow_run": 46649700114,
+    "artifact_id": 15489991957,
+    "source_commit": "4536b3d98638ae3909a060caef1e0d7191501d32"
+  },
+  "candidate_counts": {
+    "total": 106,
+    "male": 72,
+    "female": 34
+  },
+  "group_counts": {
+    "male": {
+      "hamstrings": 8,
+      "adductors": 8,
+      "quadriceps": 8,
+      "chest": 8,
+      "calf": 6,
+      "gluteal": 6,
+      "deltoid": 6,
+      "triceps": 6,
+      "trapezius": 6,
+      "biceps": 4,
+      "rhomboids": 4,
+      "abdominal": 2
+    },
+    "female": {
+      "hamstrings": 8,
+      "quadriceps": 8,
+      "adductors": 6,
+      "calf": 6,
+      "gluteal": 6
+    }
+  },
+  "female_laterality": {
+    "source": "concept_id",
+    "accepted_patterns": [
+      "^VHF:left-",
+      "^VHF:right-"
+    ],
+    "candidate_count": 34,
+    "geometry_pairs_approved": 0
+  },
+  "limitations": [
+    "These are source-artifact inventory candidates selected by conservative display-name patterns, not expert-approved muscle identities.",
+    "All 106 candidates remain candidate_only; none is approved for coloring or exercise-bank linking.",
+    "Male chest, deltoid and trapezius entries represent atlas substructures; fitness grouping does not imply upper/middle/lower or anterior/lateral/posterior geometric boundaries are verified.",
+    "Female source contains only lower-body donor-muscle coverage; no female upper-body candidate is available from this source.",
+    "The run-13 female inventory predates the new concept-ID side parser; female side counts here were independently re-parsed from the exact VHF:left-/VHF:right- concept IDs in the artifact."
+  ],
+  "next_gate": "Run the new parser regression tests in Actions, regenerate inventory, then compare every candidate's source ID, concept ID, geometry and counterpart before approval."
+}
