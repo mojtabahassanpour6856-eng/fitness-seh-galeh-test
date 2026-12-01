@@ -71,7 +71,7 @@ def surface_samples(mesh: vtk.vtkPolyData) -> np.ndarray:
     return points.copy()
 
 
-def reverse_skin_distance(skin: vtk.vtkPolyData, chest_meshes: list[vtk.vtkPolyData]) -> dict:
+def reverse_skin_distance(skin: vtk.vtkPolyData, chest_meshes: list[vtk.vtkPolyData], padding: float = 0.05) -> dict:
     append = vtk.vtkAppendPolyData()
     for mesh in chest_meshes:
         append.AddInputData(mesh)
@@ -81,18 +81,36 @@ def reverse_skin_distance(skin: vtk.vtkPolyData, chest_meshes: list[vtk.vtkPolyD
     target.BuildCells()
     if target.GetNumberOfPolys() == 0:
         raise ValueError("Combined chest surface has no polygons")
-    samples = surface_samples(skin)
+    if padding < 0:
+        raise ValueError("padding must be non-negative")
+    chest_points = np.vstack([
+        vtk_to_numpy(mesh.GetPoints().GetData()).astype(np.float64, copy=False)
+        for mesh in chest_meshes
+    ])
+    bounds_min = chest_points.min(axis=0) - padding
+    bounds_max = chest_points.max(axis=0) + padding
+    all_samples = surface_samples(skin)
+    local_mask = np.all((all_samples >= bounds_min) & (all_samples <= bounds_max), axis=1)
+    samples = all_samples[local_mask]
+    if not len(samples):
+        raise ValueError("No skin samples fall inside the padded chest bounding box")
     distances = nearest_surface_distances(samples, target)
     result = summarize(distances)
     result.update({
-        "sample_method": "all skin vertices plus one centroid per skin polygon",
+        "sample_method": "skin vertices plus skin-triangle centroids clipped to the chest-union AABB with padding",
         "target": "union of six pectoralis-major surfaces",
-        "warning": "Unsigned proximity only; not a signed inside/outside test, anatomical coverage score, or intersection proof.",
+        "local_aabb_min": bounds_min.tolist(),
+        "local_aabb_max": bounds_max.tolist(),
+        "aabb_padding": float(padding),
+        "all_skin_samples": int(len(all_samples)),
+        "selected_local_skin_samples": int(len(samples)),
+        "excluded_nonlocal_skin_samples": int(len(all_samples) - len(samples)),
+        "warning": "Unsigned local proximity only; AABB cropping is a diagnostic region, not an anatomical chest segmentation or signed inside/outside/intersection test.",
     })
     return result
 
 
-def audit(atlas: dict, chunks_dir: Path, tolerance: float = 1e-6) -> dict:
+def audit(atlas: dict, chunks_dir: Path, tolerance: float = 1e-6, padding: float = 0.05) -> dict:
     by_id = {str(p.get("id")): p for p in atlas.get("parts", [])}
     missing = [mid for mid in (SKIN_ID, *CHEST_IDS) if mid not in by_id]
     if missing:
@@ -117,7 +135,7 @@ def audit(atlas: dict, chunks_dir: Path, tolerance: float = 1e-6) -> dict:
         if mid != SKIN_ID:
             duplicate_reports[mid] = duplicate_coordinate_audit(raw_points, tolerance)
 
-    reverse = reverse_skin_distance(loaded[SKIN_ID], [loaded[mid] for mid in CHEST_IDS])
+    reverse = reverse_skin_distance(loaded[SKIN_ID], [loaded[mid] for mid in CHEST_IDS], padding)
     return {
         "schema_version": "1.0.0",
         "scope": "non-destructive coordinate-duplicate candidates and reverse skin-to-six-chest proximity",
@@ -136,8 +154,9 @@ def main() -> None:
     parser.add_argument("--chunks", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--tolerance", type=float, default=1e-6)
+    parser.add_argument("--padding", type=float, default=0.05, help="AABB padding in unscaled atlas coordinate units")
     args = parser.parse_args()
-    result = audit(json.loads(args.atlas.read_text(encoding="utf-8")), args.chunks, args.tolerance)
+    result = audit(json.loads(args.atlas.read_text(encoding="utf-8")), args.chunks, args.tolerance, args.padding)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     args.out.write_text(rendered, encoding="utf-8")
