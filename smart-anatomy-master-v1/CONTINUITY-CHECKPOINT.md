@@ -84,3 +84,12 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Detailed report committed: `smart-anatomy-master-v1/REGISTRY-ARTIFACT-AUDIT-20261201.md`, commit 12c9f732d7546ab374edf54466daa8ba23a7c21d.
 - The protected preview page was re-fetched after the audit and remains SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
 - Next: build explicit source-ID/concept-ID crosswalk and regression tests from these real problematic records; parse female laterality from the concept ID format; keep all pairs pending geometric validation. Do not edit the gallery or present candidate paths as approved anatomy.
+
+
+## Registry follow-up — HRA female laterality parser — 2026-12-01
+- Implemented an isolated correction in `tools/audit_muscle_manifest.py`: `side_candidate` now accepts an explicit concept ID and recognizes only the anchored HRA female forms `VHF:left-...` and `VHF:right-...`. Ambiguous IDs and single-letter L/R remain unresolved; name-based male detection remains candidate-only.
+- Added regression assertions in `tools/test_audit_muscle_manifest.py` for female left/right IDs, missing side token, and a non-HRA prefix.
+- Commits: `4c564212db51a1561f45c1462cb2046a5bab92d4` (parser), then `75f5f02830862240d1875da6ffe0f4a60ad92c08` (tests).
+- The available commit-workflow lookup returned no runs for the test commit (that endpoint is PR-trigger-filtered); therefore the new tests are committed but NOT yet reported as executed in GitHub Actions. Verify a branch push-triggered workflow/run through the Actions UI or a supported run-list endpoint before claiming PASS.
+- The protected page was re-fetched at this checkpoint: blob SHA `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`. It must remain `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+- Next: verify the triggered workflow and inspect the new female inventory output for left/right candidate counts. Then use real source IDs/concept IDs to build a reviewed fitness-target crosswalk; do not approve geometry or pairs from names alone.
