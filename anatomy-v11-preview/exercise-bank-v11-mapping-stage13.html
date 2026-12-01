@@ -1,138 +1,51 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f0df">
-<title>مرحله ۱۳ | تطبیق بانک حرکات V11</title>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مرحله ۱۳ | بانک زنده V11</title>
 <style>
-:root{--paper:#f7f0df;--card:#fffdf7;--gold:#98752d;--line:#ddc995;--ink:#302819;--muted:#756b58;--green:#247a49;--red:#b64038;--orange:#b87519}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}
-header{background:linear-gradient(110deg,#fffdf7,#efe2c1);border-bottom:1px solid var(--line);padding:14px 18px}
-main{max-width:1180px;margin:auto;padding:16px}
-h1{font-size:22px;margin:0;color:#76591e}h2{font-size:15px;margin:0 0 8px;color:#76591e}
-.sub{font-size:12px;color:var(--muted)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.badge{font-size:11px;background:#fff8e8;border:1px solid var(--line);padding:4px 9px;border-radius:20px;color:#76591e}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;box-shadow:0 4px 14px #6045150d}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.metric{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.metric b{display:block;font-size:22px;color:#76591e}.metric span{font-size:11px;color:var(--muted)}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px;font-size:12px}
-th,td{padding:9px 8px;border-bottom:1px solid #eee4d0;text-align:right;vertical-align:top}
-th{background:#f5ecd8;color:#6b5422;white-space:nowrap}
-.status{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10px;white-space:nowrap}
-.exact{background:#e5f4e9;color:#216b3c}.none{background:#fff0df;color:#8a5717}.pending{background:#eee9f6;color:#62517d}.ambiguous{background:#fde9e8;color:#9a302c}
-.candidate{display:block;color:#786b55;font-size:10px;margin-top:3px}
-.upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input[type=file]{max-width:100%;font:inherit;font-size:12px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff8e8;border-radius:10px;padding:8px 12px;color:#76591e}
-button:disabled{opacity:.5;cursor:not-allowed}
-.notice{background:#fff8e8;border:1px solid #e6d5ad;border-right:4px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:12px;margin:10px 0}
-.warning{background:#fff0ed;border-color:#e4b7b0;border-right-color:#b64038}
-.result{font-size:12px;margin-top:10px;padding:10px;border-radius:10px;background:#f4f0e5;border:1px solid var(--line);white-space:pre-wrap}
-.pending-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.pending-item{background:#f6f2fa;border:1px dashed #c7b9d8;border-radius:9px;padding:8px;font-size:11px;color:#62517d}
-@media(max-width:680px){main{padding:10px}h1{font-size:19px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pending-grid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header><main class="top"><div><h1>مرحله ۱۳ — تطبیق بانک حرکات با آناتومی V11</h1><div class="sub">بازبینی فقط‌خواندنی · تطبیق نام کامل · بدون تغییر بانک یا برنامه شاگردان</div></div><span class="badge">فقط مخزن و دیتابیس آزمایشی</span></main></header>
-<main>
-<section class="card">
-<h2>نقطه توقف تأییدشده</h2>
-<div class="metrics">
-<div class="metric"><b>۱۷</b><span>حرکت مرجع مرحله ۱۳</span></div>
-<div class="metric"><b>۷</b><span>حرکت بازیابی‌شده از مرحله ۱۱</span></div>
-<div class="metric"><b>۱۰</b><span>نام مرجع هنوز بازیابی نشده</span></div>
-<div class="metric"><b>۴</b><span>حرکت با نگاشت چهارسطحی کامل</span></div>
-</div>
-<div class="notice">قانون تطبیق: فقط نام کاملِ یکسان پس از نرمال‌سازی فاصله و حروف عربی/فارسی پذیرفته می‌شود. نام مشابه، تفاوت در کلمات، نوع وسیله یا عضله هدف به‌تنهایی مجوز تطبیق نیست.</div>
-</section>
-<section class="card">
-<div class="top"><h2>وضعیت واقعی بانک آزمایشی</h2><span class="badge">خواندن مستقیم از Supabase تست</span></div>
-<div class="metrics">
-<div class="metric"><b>۳۲۳</b><span>رکورد جدول عمومی exercises</span></div>
-<div class="metric"><b>۰</b><span>رکورد بانک اختصاصی trainer_exercises</span></div>
-<div class="metric"><b>۲</b><span>تطبیق دقیق از ۷ نام بازیابی‌شده</span></div>
-<div class="metric"><b>۵</b><span>بدون تطبیق دقیق</span></div>
-</div>
-<div class="notice warning">در گزارش خروجی قبلی برنامه ۲۷۹ حرکت یکتا اعلام شده بود، اما شمارش مستقیم فعلی جدول ۳۲۳ ردیف است. این اختلافِ فیلتر/تجمیع هنوز نهایی نشده؛ به همین دلیل فایل JSON خروجی برنامه برای تطبیق نهایی لازم است.</div>
-</section>
-<section class="card">
-<h2>هفت حرکت بازیابی‌شده و نتیجه بررسی نام</h2>
-<div class="table-wrap">
-<table>
-<thead><tr><th>حرکت مرجع</th><th>نتیجه در بانک عمومی تست</th><th>نام‌های نزدیک (فقط جهت بازبینی؛ تطبیق خودکار نیست)</th></tr></thead>
-<tbody id="rows">
-<tr><td>پرس سینه هالتر</td><td><span class="status exact">تطبیق دقیق · ID 27</span></td><td>—</td></tr>
-<tr><td>لت سیم‌کش</td><td><span class="status exact">تطبیق دقیق · ID 107</span></td><td>—</td></tr>
-<tr><td>نشر جانب</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 61 نشر جانب دمبل · ID 348 نشر جانب دمبل چکشی · ID 190 نشر جانب دمبل منزل · ID 65 نشر جانب سیمکش</span></td></tr>
-<tr><td>اسکوات</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 111 اسکوات جام · ID 182 اسکوات وزن بدن منزل · ID 202 اسکوات به صندلی · ID 455 اسکوات زرچر با هالتر و موارد دیگر</span></td></tr>
-<tr><td>پرس بالاسینه دمبل</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 24 پرس بالا سینه دمبل؛ فاصله‌گذاری نام متفاوت است، پس خودکار وصل نمی‌شود.</span></td></tr>
-<tr><td>پرس زیرسینه هالتر</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 334 پرس زیر سینه هالتر؛ تفاوت فاصله‌گذاری حفظ می‌شود و نیازمند تأیید دستی است.</span></td></tr>
-<tr><td>کرانچ شکم</td><td><span class="status none">بدون تطبیق دقیق</span></td><td><span class="candidate">ID 176 شکم کرانچ · ID 205 کرانچ شکم منزل</span></td></tr>
-</tbody>
-</table>
-</div>
-</section>
-<section class="card">
-<h2>۱۰ حرکت مرجع باقی‌مانده</h2>
-<div class="sub">نام دقیق این ده حرکت در فایل‌ها و گزارش‌های قابل بازیابی پیدا نشد. عمداً نام جایگزین یا حدسی وارد نشده است.</div>
-<div class="pending-grid" id="pending"></div>
-</section>
-<section class="card">
-<h2>بارگذاری JSON بانک حرکات برای تطبیق نهایی</h2>
-<div class="sub">فایل خروجی JSON را از نسخه آزمایشی برنامه انتخاب کن. پردازش در همین مرورگر انجام می‌شود؛ فایل به سرور ارسال نمی‌شود و هیچ رکوردی تغییر نمی‌کند.</div>
-<div class="upload" style="margin-top:10px">
-<input type="file" id="jsonFile" accept=".json,application/json">
-<button id="clearFile" type="button">پاک‌کردن نتیجه فایل</button>
-</div>
-<div class="result" id="importResult" role="status" aria-live="polite">هنوز فایلی بارگذاری نشده است. وضعیت اولیه بالا بر اساس خواندن مستقیم دیتابیس آزمایشی است.</div>
-</section>
-<section class="notice">
-<strong>مرز این مرحله:</strong> این صفحه گزارش تطبیق و ابزار بررسی JSON است؛ به برنامه شاگردان وصل نیست، چیزی ذخیره نمی‌کند و برای ده حرکت ناشناخته هیچ تطبیقی نمی‌سازد. پس از تأیید این گزارش، مرحله ۱۴ جداگانه و ابتدا در حالت آزمایشیِ بدون ذخیره واقعی ساخته می‌شود.
-</section>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#f5f0e5;font-family:Tahoma,Arial;line-height:1.8}header{padding:16px;background:#282114;border-bottom:1px solid #98752d}main{max-width:1200px;margin:auto;padding:12px}h1,h2{color:#e6c46c}h1{font-size:20px;margin:0}h2{font-size:15px}.card{background:#1e1e1e;border:1px solid #514326;border-radius:12px;padding:12px;margin:12px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row label{flex:1;min-width:180px}input,select{width:100%;padding:10px;background:#111;color:white;border:1px solid #80652d;border-radius:8px}button{padding:10px 14px;background:#3a2e16;color:#f4d98e;border:1px solid #b18b3b;border-radius:8px}button:disabled{opacity:.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#29251d;padding:10px;text-align:center;border-radius:8px}.stat b{display:block;color:#e6c46c;font-size:22px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:10px}.list{max-height:400px;overflow:auto}.item{padding:8px;border-bottom:1px solid #444;cursor:pointer;font-size:12px}.item.active,.item:hover{background:#3a3019}.views{display:grid;grid-template-columns:1fr 1fr;gap:8px}.view{background:white;border-radius:8px;overflow:hidden}.view b{display:block;background:#29251d;color:#e6c46c;text-align:center;font-size:11px}.frame{width:100%;height:390px;border:0}.note{font-size:12px;background:#332a17;padding:10px;border-right:4px solid #b18b3b;border-radius:8px}.status{font-size:12px;white-space:pre-wrap;color:#d9c88f}@media(max-width:700px){.layout{grid-template-columns:1fr}.views{grid-template-columns:1fr}.frame{height:420px}.stats{grid-template-columns:1fr 1fr}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><header><main><h1>مرحله ۱۳ — اتصال زنده بانک حرکات به آناتومی V11</h1><div>فقط دیتابیس آزمایشی · فقط خواندن · بدون تغییر اطلاعات</div></main></header><main>
+<section class="card"><h2>ورود به بانک آزمایشی</h2><div class="note">برای رعایت RLS، بانک فقط پس از ورود مربی خوانده می‌شود. رمز فقط به Supabase تست ارسال می‌شود و ذخیره نمی‌شود.</div>
+<div id="login" class="row"><label>ایمیل مربی تست<input id="email" type="email" autocomplete="username"></label><label>رمز عبور<input id="password" type="password" autocomplete="current-password"></label><button id="signin">ورود و دریافت بانک</button></div>
+<div id="session" class="row" hidden><span id="who"></span><button id="reload">به‌روزرسانی بانک</button><button id="signout">خروج</button></div><div id="status" class="status">برای شروع با حساب مربی نسخه آزمایشی وارد شو.</div></section>
+<section class="card"><h2>وضعیت واقعی بانک</h2><div class="stats"><div class="stat"><b id="publicCount">—</b>حرکات عمومی exercises</div><div class="stat"><b id="coachCount">—</b>حرکات اختصاصی مربی</div><div class="stat"><b id="unmapped">—</b>حرکات بدون نگاشت قطعی</div></div><p class="note">فقط دو نگاشت نام‌به‌نام در این مرحله قطعی است: «پرس سینه هالتر» و «لت سیم‌کش». بقیه حرکات تا بررسی علمی سفید می‌مانند؛ دسته‌بندی کلی عضله به‌تنهایی برای رنگ‌بندی کافی نیست.</p></section>
+<section class="card"><h2>بانک واقعی و انتخاب حرکت</h2><div class="layout"><div><div class="row"><label>جست‌وجو<input id="search" type="search" placeholder="نام حرکت…"></label><label>منبع<select id="source"><option value="all">همه</option><option value="public">عمومی</option><option value="coach">اختصاصی مربی</option></select></label></div><div id="list" class="list">پس از ورود، حرکات اینجا نمایش داده می‌شوند.</div></div>
+<div><div id="selected" class="note">هنوز حرکتی انتخاب نشده است.</div><label>نگاشت موقت برای آزمایش دستی<select id="manual"><option value="">بدون نگاشت</option><option value="bench">پرس سینه هالتر</option><option value="lat">لت سیم‌کش</option><option value="lateral">نشر جانب</option><option value="squat">اسکوات</option></select></label><button id="apply" disabled>اعمال روی چهار نما</button><div id="mapstatus" class="status">نگاشت دستی فقط محلی است و ذخیره نمی‌شود.</div></div></div></section>
+<section class="card"><h2>چهار نمای هم‌زمان آناتومی V11</h2><div class="views">
+<div class="view"><b>مرد · جلو</b><iframe class="frame" data-sex="male" data-view="front" src="./index.html?stage13=mf"></iframe></div>
+<div class="view"><b>مرد · پشت</b><iframe class="frame" data-sex="male" data-view="back" src="./index.html?stage13=mb"></iframe></div>
+<div class="view"><b>زن · جلو</b><iframe class="frame" data-sex="female" data-view="front" src="./index.html?stage13=ff"></iframe></div>
+<div class="view"><b>زن · پشت</b><iframe class="frame" data-sex="female" data-view="back" src="./index.html?stage13=fb"></iframe></div>
+</div><div id="viewstatus" class="status">چهار نما در حال بارگذاری…</div></section>
+<p class="note">امنیت: فقط SELECT روی exercises و trainer_exercises. هیچ INSERT، UPDATE، DELETE، تغییر جدول یا دست‌کاری برنامه شاگردان انجام نمی‌شود. بانک اختصاصی فقط رکوردهای مجاز همان مربی را از طریق RLS برمی‌گرداند.</p>
 </main>
 <script>
-const refs=["پرس سینه هالتر","لت سیم‌کش","نشر جانب","اسکوات","پرس بالاسینه دمبل","پرس زیرسینه هالتر","کرانچ شکم"];
-const pending=document.getElementById("pending");
-for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="pending-item";d.textContent="حرکت مرجع "+i+" از ۱۰ · نام دقیق هنوز بازیابی نشده";pending.appendChild(d)}
-function norm(v){return String(v??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\s]+/g," ").trim().toLowerCase()}
-function nameOf(x){return x&&typeof x==="object"?(x.name??x.exercise_name??x.title??x["نام"]??""):""}
-function collectRows(data){
- if(Array.isArray(data))return data.filter(x=>x&&typeof x==="object"&&nameOf(x));
- const preferred=["exercises","items","records","data","public_exercises","trainer_exercises","exercise_bank","bank"];
- for(const k of preferred){if(data&&data[k]){const found=collectRows(data[k]);if(found.length)return found}}
- if(data&&typeof data==="object"){for(const v of Object.values(data)){if(Array.isArray(v)){const found=collectRows(v);if(found.length)return found}}}
- return [];
-}
-function showMatch(rows,sourceLabel){
- const index=new Map();
- rows.forEach(x=>{const key=norm(nameOf(x));if(!key)return;if(!index.has(key))index.set(key,[]);index.get(key).push(x)});
- const body=document.getElementById("rows");
- body.innerHTML="";
- let exact=0,ambiguous=0,missing=0;
- refs.forEach(ref=>{
-  const matches=index.get(norm(ref))||[];
-  const tr=document.createElement("tr"),name=document.createElement("td"),result=document.createElement("td"),candidate=document.createElement("td");
-  name.textContent=ref;
-  if(matches.length===1){exact++;const id=matches[0].id??matches[0].exercise_id??"شناسه ثبت نشده";result.innerHTML='<span class="status exact">تطبیق دقیق و یکتا</span>';result.append(document.createTextNode(" · ID "+id));candidate.textContent=""; }
-  else if(matches.length>1){ambiguous++;result.innerHTML='<span class="status ambiguous">نام دقیق تکراری · انتخاب دستی</span>';candidate.textContent=matches.map(x=>"ID "+(x.id??x.exercise_id??"?")).join("، ")}
-  else{missing++;result.innerHTML='<span class="status none">بدون تطبیق دقیق</span>';candidate.textContent="در این فایل، نام کامل یکسان پیدا نشد."}
-  tr.append(name,result,candidate);body.appendChild(tr);
- });
- document.getElementById("importResult").textContent="فایل: "+sourceLabel+"\nتعداد رکوردهای قابل خواندن: "+rows.length+"\nتطبیق دقیق یکتا: "+exact+"\nنام‌های تکراری و نیازمند انتخاب دستی: "+ambiguous+"\nبدون تطبیق دقیق: "+missing+"\n۱۰ نام مرجع بازیابی‌نشده همچنان خارج از تطبیق هستند. هیچ تغییری در بانک یا برنامه‌ها انجام نشده است.";
-}
-document.getElementById("jsonFile").addEventListener("change",async e=>{
- const file=e.target.files?.[0];if(!file)return;
- try{const data=JSON.parse(await file.text());const rows=collectRows(data);if(!rows.length)throw new Error("آرایه حرکات با فیلد name پیدا نشد.");
- showMatch(rows,file.name);
- }catch(err){document.getElementById("importResult").textContent="خواندن فایل ناموفق بود: "+err.message+"\nفایل تغییری نکرده و هیچ داده‌ای ارسال نشده است."}
-});
-document.getElementById("clearFile").addEventListener("click",()=>{
- document.getElementById("jsonFile").value="";
- document.getElementById("importResult").textContent="نتیجه فایل پاک شد. وضعیت اولیه دیتابیس آزمایشی دوباره نمایش داده می‌شود.";
- location.reload();
-});
-</script>
-</body></html>
+(function(){
+const URL="https://udptdznbvewkublvzmtm.supabase.co",KEY="sb_publishable_00blmWtMSM1BrKuD9d6Khw_1LraYc3d";
+const db=window.supabase&&window.supabase.createClient(URL,KEY);
+const el=id=>document.getElementById(id);
+const exact={"پرس سینه هالتر":"bench","لت سیم‌کش":"lat"};
+const maps={
+bench:{p:["CHEST_STERNOCOSTAL_MID"],s:["CHEST_STERNOCOSTAL_LOWER","TRICEPS"],t:["CHEST_CLAVICULAR","SHOULDERS_FRONT"],d:"سینه میانی اصلی؛ زیرسینه و سه‌سر کمکی مهم؛ بالاسینه و دلتوئید قدامی کمکی خفیف."},
+lat:{p:["LATS"],s:["BICEPS"],t:["FOREARMS","TRAPEZIUS"],d:"پشتی بزرگ اصلی؛ دوسربازویی کمکی مهم؛ ساعد و ذوزنقه‌ای کمکی خفیف."},
+lateral:{p:["SHOULDERS_SIDE"],s:[],t:["TRAPEZIUS"],d:"دلتوئید میانی اصلی؛ ذوزنقه‌ای کمکی خفیف."},
+squat:{p:["QUADS","GLUTES"],s:["ADDUCTORS"],t:["BACK_LOWER","CORE"],d:"چهارسر و سرینی اصلی؛ نزدیک‌کننده‌ها کمکی مهم؛ راست‌کننده‌های کمر و راست شکمی کمکی خفیف."}
+};
+let pub=[],own=[],chosen=null,active=null;
+const frames=[...document.querySelectorAll("iframe.frame")];
+const styleText='html,body{background:#fff!important;margin:0!important}header,.toolbar,.layers,.quick-groups,.exercise-panel,aside.selection-card{display:none!important}main.wrap{padding:0!important;margin:0!important;max-width:none!important}.layout{display:block!important}.figure-card{min-height:0!important;padding:4px!important;border:0!important;box-shadow:none!important;background:#fff!important}.figure-head{display:none!important}.figure{width:100%!important;max-height:none!important;margin:0!important}#bodySvg{width:100%!important;height:auto!important;max-height:390px!important}#bodySvg .muscle{fill:#fff!important;stroke:#888!important;stroke-width:1.5!important;filter:none!important}#bodySvg .muscle.role-primary{fill:#e53935!important;stroke:#a51f1c!important;stroke-width:2!important}#bodySvg .muscle.role-secondary{fill:#f39a2f!important;stroke:#b66b16!important;stroke-width:1.9!important}#bodySvg .muscle.role-tertiary{fill:#f4d03f!important;stroke:#b18c13!important;stroke-width:1.8!important}#bodySvg .muscle.role-neutral{fill:#fff!important;stroke:#aaa!important}';
+function paint(f){const d=f.contentDocument;if(!d)return;const s=d.getElementById("sex"),v=d.getElementById("view");if(!s||!v)return;if(s.value!==f.dataset.sex){s.value=f.dataset.sex;s.dispatchEvent(new Event("change"))}if(v.value!==f.dataset.view){v.value=f.dataset.view;v.dispatchEvent(new Event("change"))}let st=d.getElementById("stage13-style");if(!st){st=d.createElement("style");st.id="stage13-style";d.head.appendChild(st)}st.textContent=styleText;const m=active?maps[active]:null;d.querySelectorAll("#bodySvg .muscle").forEach(p=>{p.classList.remove("role-primary","role-secondary","role-tertiary","role-neutral");const g=p.dataset.group||"";p.classList.add(m?(m.p.includes(g)?"role-primary":m.s.includes(g)?"role-secondary":m.t.includes(g)?"role-tertiary":"role-neutral"):"role-neutral")})}
+function repaint(){frames.forEach(paint)}
+function all(){return pub.map(x=>({...x,src:"public"})).concat(own.map(x=>({...x,src:"coach"})))}
+function render(){const q=el("search").value.trim().toLowerCase(),f=el("source").value;const rows=all().filter(x=>(f==="all"||x.src===f)&&(!q||(x.name||"").toLowerCase().includes(q)));el("list").innerHTML="";if(!rows.length){el("list").textContent="موردی پیدا نشد.";return}rows.slice(0,500).forEach(x=>{const d=document.createElement("div");d.className="item";d.textContent=(x.name||"بدون نام")+" · #"+x.id+" · "+(x.src==="public"?"عمومی":"اختصاصی");if(chosen&&chosen.id===x.id&&chosen.src===x.src)d.classList.add("active");d.onclick=()=>choose(x);el("list").appendChild(d)})}
+function choose(x){chosen=x;active=x.src==="public"?(exact[x.name]||null):null;el("selected").textContent=x.name+" · شناسه "+x.id+" · "+(x.src==="public"?"بانک عمومی":"بانک اختصاصی")+(active?" · نگاشت دقیق":" · بدون نگاشت قطعی");el("manual").value="";el("apply").disabled=false;el("mapstatus").textContent=active?maps[active].d:"برای این حرکت نگاشت قطعی نداریم. می‌توانی صرفاً برای نمایش، یک نگاشت موقت انتخاب کنی؛ این کار ذخیره نمی‌شود.";render();repaint()}
+async function load(){el("status").textContent="در حال خواندن بانک‌ها…";const a=await db.from("exercises").select("id,name,category,muscle_group,equipment").order("name").limit(1000);if(a.error){el("status").textContent="خطای خواندن بانک عمومی: "+a.error.message;return}pub=a.data||[];const b=await db.from("trainer_exercises").select("id,name,category,target_muscle,equipment,level,goal,coach_note,is_favorite").order("name").limit(1000);if(b.error){own=[];el("status").textContent="بانک عمومی خوانده شد؛ بانک اختصاصی به‌دلیل نقش یا RLS خوانده نشد: "+b.error.message}else{own=b.data||[];el("status").textContent="اتصال زنده موفق؛ اطلاعات فقط خوانده شده‌اند."}el("publicCount").textContent=pub.length;el("coachCount").textContent=b.error?"محدود":own.length;el("unmapped").textContent=all().filter(x=>!(x.src==="public"&&exact[x.name])).length;render()}
+el("signin").onclick=async()=>{if(!db){el("status").textContent="کتابخانه Supabase بارگذاری نشد؛ اتصال اینترنت را بررسی کن.";return}el("signin").disabled=true;const r=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});el("signin").disabled=false;if(r.error){el("status").textContent="ورود ناموفق: "+r.error.message;return}el("login").hidden=true;el("session").hidden=false;el("who").textContent="حساب واردشده: "+r.data.user.email;await load()};
+el("reload").onclick=load;
+el("signout").onclick=async()=>{await db.auth.signOut();pub=[];own=[];chosen=null;active=null;el("login").hidden=false;el("session").hidden=true;el("publicCount").textContent=el("coachCount").textContent=el("unmapped").textContent="—";el("list").textContent="پس از ورود، حرکات اینجا نمایش داده می‌شوند.";repaint();el("status").textContent="خارج شدی."};
+el("search").oninput=render;el("source").onchange=render;
+el("apply").onclick=()=>{active=el("manual").value||null;repaint();el("mapstatus").textContent=active?("نگاشت موقت: "+maps[active].d+" · فقط در همین صفحه و بدون ذخیره."):"نگاشت موقت پاک شد."};
+frames.forEach(f=>f.addEventListener("load",()=>{paint(f);if(frames.every(x=>x.contentDocument&&x.contentDocument.querySelector("#bodySvg .muscle")))el("viewstatus").textContent="چهار نمای V11 بارگذاری شدند."}));
+setInterval(repaint,1200);
+if(db)db.auth.getSession().then(r=>{if(r.data.session){el("login").hidden=true;el("session").hidden=false;el("who").textContent="حساب واردشده: "+r.data.session.user.email;load()}});
+})();
+</script></body></html>
