@@ -57,8 +57,7 @@ def classify(points: np.ndarray, faces: np.ndarray) -> dict:
       "groups_with_two_or_more_duplicate_ids_in_one_triangle":coface,
       "duplicate_geometric_triangle_group_count":duplicate_face_groups,
       "index_degenerate_triangle_count":degenerate,
-      "largest_duplicate_group_size":max((len(x) for x in dup),default":0),
-      "largest_groups":[{"point_ids":x,"coordinate":list(groups_key)} for groups_key,x in []],
+      "largest_duplicate_group_size":max((len(x) for x in dup),default=0),
       "interpretation":"Same-component duplicates may be seam/split-vertex topology; cross-component duplicates may be coincident independent shells. Neither is automatically an error.",
       "preservation":"source point and triangle arrays unchanged"
     }
