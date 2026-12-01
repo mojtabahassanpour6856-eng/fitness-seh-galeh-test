@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded',moveRecovery,{once:true});setTimeou
     const activePassword=box&&box.querySelector('input[type="password"],input[autocomplete="current-password"]');
     const emailValue=String(activeEmail&&activeEmail.value||'').trim();
     const passwordValue=String(activePassword&&activePassword.value||'');
-    if(!emailValue || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailValue) || !passwordValue){
+    if(!emailValue || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(emailValue) || !passwordValue){
       state.lastState='invalid-fields';
       throw new Error('فیلدهای ورود مربی از کادر فعال خوانده نشدند. ایمیل: '+(emailValue||'خالی')+'؛ رمز: '+(passwordValue?'وارد شده':'خالی')+'.');
     }
