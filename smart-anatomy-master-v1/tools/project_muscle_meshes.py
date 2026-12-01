@@ -53,13 +53,18 @@ def contour_path(contours, epsilon: float = 1.15) -> str:
     return " ".join(commands)
 
 
-def project_view(parts: list[dict], chunks: dict[int, bytes], side: str,
-                 output: Path, source_label: str) -> dict:
+def project_view(parts: list[dict], chunks: dict[int, bytes], frame_parts: list[dict],
+                 side: str, output: Path, source_label: str) -> dict:
     if not parts:
         raise RuntimeError(f"No muscle meshes selected for {source_label}.")
+    if not frame_parts:
+        raise RuntimeError(f"No full-body framing geometry found for {source_label}.")
 
-    bounds_min = np.min([p["bounds"][0] for p in parts], axis=0)
-    bounds_max = np.max([p["bounds"][1] for p in parts], axis=0)
+    # Frame from the complete integumentary/body-surface bounds, not the selected
+    # muscles. This is essential for female donor-muscle data, which covers only
+    # the lower limbs and pelvis but must stay aligned to a full-body silhouette.
+    bounds_min = np.min([p["bounds"][0] for p in frame_parts], axis=0)
+    bounds_max = np.max([p["bounds"][1] for p in frame_parts], axis=0)
     center = (bounds_min + bounds_max) / 2.0
     span = bounds_max - bounds_min
     # parallel_scale is half the visible vertical world-space extent.
@@ -136,6 +141,11 @@ def main() -> None:
     args = parser.parse_args()
 
     atlas = json.loads(args.atlas.read_text(encoding="utf-8"))
+    frame_parts = [p for p in atlas["parts"] if p.get("system") == "integumentary"]
+    if not frame_parts:
+        frame_parts = [p for p in atlas["parts"]
+                       if p.get("system") in ("skeletal", "muscular", "donor-muscle")]
+
     if args.kind == "male":
         parts = [p for p in atlas["parts"]
                  if p.get("system") == "muscular"
@@ -161,7 +171,7 @@ def main() -> None:
 
     results = []
     for side in ("front", "back"):
-        results.append(project_view(parts, chunks, side,
+        results.append(project_view(parts, chunks, frame_parts, side,
                                     args.out / f"{args.kind}-{side}.svg",
                                     source_label))
     print(json.dumps(results, ensure_ascii=False, indent=2))
