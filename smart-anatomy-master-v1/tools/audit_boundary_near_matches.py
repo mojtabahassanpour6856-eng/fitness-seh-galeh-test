@@ -48,16 +48,30 @@ def near_match_audit(vertices, boundary_edges, component_ids=None, tolerances=TO
             nearest.append((winners,best))
         # Confirm only reciprocal, unique nearest-neighbour pairs. Everything else stays ambiguous.
         confirmed=[]; ambiguous=[]; seen=set()
+        ambiguous_relation_counts={"same-component":0,"cross-component":0,"unknown":0}
+        ambiguous_candidate_pair_count=0
+        def record_ambiguous(vertex_a, candidate_indices, distance):
+            nonlocal ambiguous_candidate_pair_count
+            candidate_vertices=[int(ids[j]) for j in candidate_indices]
+            relations=[]
+            for vertex_b in candidate_vertices:
+                relation=("unknown" if comp is None else
+                          ("same-component" if comp[int(vertex_a)]==comp[vertex_b] else "cross-component"))
+                ambiguous_relation_counts[relation]+=1
+                ambiguous_candidate_pair_count+=1
+                relations.append({"vertex_b":vertex_b,"component_relation":relation})
+            ambiguous.append({"vertex_a":int(vertex_a),"candidate_vertices":candidate_vertices,
+                              "distance":float(distance),"candidate_relations":relations})
         for i,item in enumerate(nearest):
             if item is None: continue
             winners,d=item
             if len(winners)!=1:
-                ambiguous.append({"vertex_a":int(ids[i]),"candidate_vertices":[int(ids[j]) for j in winners],"distance":d}); continue
+                record_ambiguous(ids[i], winners, d); continue
             j=winners[0]
             if nearest[j] is None: continue
             back,back_d=nearest[j]
             if len(back)!=1 or back[0]!=i:
-                if i<j: ambiguous.append({"vertex_a":int(ids[i]),"candidate_vertices":[int(ids[j])],"distance":d})
+                if i<j: record_ambiguous(ids[i], [j], d)
                 continue
             pair=tuple(sorted((int(ids[i]),int(ids[j]))))
             if pair in seen: continue
@@ -89,14 +103,14 @@ def near_match_audit(vertices, boundary_edges, component_ids=None, tolerances=TO
           "same_component_pairs":sum(x["component_relation"]=="same-component" for x in confirmed),
           "cross_component_pairs":sum(x["component_relation"]=="cross-component" for x in confirmed),
           "unknown_component_pairs":sum(x["component_relation"]=="unknown" for x in confirmed),
-          "ambiguous_vertex_candidates":len(ambiguous),"confirmed_edge_pair_candidates":len(edge_matches),
+          "ambiguous_vertex_candidates":len(ambiguous),"ambiguous_candidate_pair_count":ambiguous_candidate_pair_count,"ambiguous_same_component_candidates":ambiguous_relation_counts["same-component"],"ambiguous_cross_component_candidates":ambiguous_relation_counts["cross-component"],"ambiguous_unknown_component_candidates":ambiguous_relation_counts["unknown"],"confirmed_edge_pair_candidates":len(edge_matches),
           "ambiguous_edge_candidates":len(edge_ambiguous),
           "vertex_examples":confirmed[:example_limit],"ambiguous_examples":ambiguous[:example_limit],
           "edge_examples":[{"edges":x["edges"],"orientation":x["orientation"]} for x in edge_matches[:example_limit]],
           "edge_ambiguous_examples":edge_ambiguous[:example_limit]
         })
     return {"boundary_vertex_count":len(ids),"tolerance_reports":reports,
-            "interpretation":"Read-only proximity candidates only. Reciprocal unique nearest-neighbour matching is required for confirmation; ambiguous matches are excluded. Edge endpoints are checked in either orientation. Component relation is computed from original polygon shared-point connectivity, with unreferenced points retained as singleton components. Cross-component proximity is not proof of an anatomical seam; no coordinates, indices, faces, or components are changed."}
+            "interpretation":"Read-only proximity candidates only. Reciprocal unique nearest-neighbour matching is required for confirmation; ambiguous matches are excluded. Edge endpoints are checked in either orientation. Component relation is computed from original polygon shared-point connectivity, with unreferenced points retained as singleton components. Ambiguous candidates also carry same/cross/unknown component relations and are counted separately; cross-component proximity is not proof of an anatomical seam. No coordinates, indices, faces, or components are changed."}
 
 def boundary_edges_from_faces(faces):
     counts=defaultdict(int)
@@ -147,7 +161,7 @@ def run(atlas,chunks_dir):
         vertices,faces=mesh_arrays(mesh); edges=boundary_edges_from_faces(faces)
         component_ids=point_component_ids(len(vertices),faces)
         reports[mid]={"source_name":part.get("name",mid),"connected_component_count":int(len(np.unique(component_ids))),"near_matches":near_match_audit(vertices,edges,component_ids=component_ids)}
-    return {"schema_version":"1.1.0","tolerances":list(TOLERANCES),"meshes":reports,
+    return {"schema_version":"1.2.0","tolerances":list(TOLERANCES),"meshes":reports,
             "preservation":"Diagnostic only; no source geometry is modified."}
 
 def main():

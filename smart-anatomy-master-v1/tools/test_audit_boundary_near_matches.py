@@ -66,6 +66,20 @@ class NearMatchTests(unittest.TestCase):
         self.assertEqual(row["same_component_pairs"], 0)
         self.assertEqual(row["unknown_component_pairs"], 0)
 
+    def test_ambiguous_candidates_report_component_relations(self):
+        from audit_boundary_near_matches import point_component_ids
+        vertices = np.array([
+            [0, 0, 0], [0.00001, 0, 0], [-0.00001, 0, 0], [1, 0, 0],
+            [0, 0, 0.00002], [0.00001, 0, 0.00002], [-0.00001, 0, 0.00002], [1, 0, 0.00002],
+        ], dtype=float)
+        faces = np.array([[0, 3, 1], [1, 3, 2], [4, 7, 5], [5, 7, 6]], dtype=int)
+        labels = point_component_ids(len(vertices), faces)
+        edges = np.array([[0, 3], [1, 3], [2, 3], [4, 7], [5, 7], [6, 7]])
+        row = near_match_audit(vertices, edges, component_ids=labels, tolerances=(1e-4,))["tolerance_reports"][0]
+        self.assertGreater(row["ambiguous_candidate_pair_count"], 0)
+        self.assertGreater(row["ambiguous_cross_component_candidates"], 0)
+        self.assertTrue(all("candidate_relations" in item for item in row["ambiguous_examples"]))
+
     def test_component_ids_retain_unreferenced_vertices_as_singletons(self):
         from audit_boundary_near_matches import point_component_ids
         labels = point_component_ids(5, np.array([[0, 1, 2]], dtype=int))
