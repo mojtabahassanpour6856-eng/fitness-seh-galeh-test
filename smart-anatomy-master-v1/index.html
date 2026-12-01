@@ -297,7 +297,52 @@ visible.forEach(e=>{const is=chosenExercises.has(e.id),primary=e.primary.filter(
 function renderQueue(){paintAnatomy();const el=document.getElementById('queueList');el.innerHTML='';document.getElementById('queueCount').textContent=fa(chosenExercises.size)+' حرکت';if(!chosenExercises.size){el.innerHTML='<span class="queue-empty">هنوز حرکتی به فهرست موقت اضافه نشده است.</span>';document.getElementById('exerciseEditor').innerHTML='';document.getElementById('planTable').innerHTML='';return}chosenExercises.forEach(e=>{const item=document.createElement('span');item.className='queue-item';const name=document.createElement('span');name.textContent=e.name;const detail=document.createElement('small');const cfg=exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''};detail.textContent=cfg.sets+' ست · '+cfg.reps+' تکرار';const edit=document.createElement('button');edit.className='configure';edit.textContent='تنظیم';edit.onclick=()=>{editingId=e.id;renderEditor()};const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','حذف '+e.name);x.onclick=()=>{chosenExercises.delete(e.id);exerciseSettings.delete(e.id);persistDraft();if(editingId===e.id)editingId=null;renderBank();renderQueue()};item.append(name,detail,edit,x);el.append(item)});renderPlanTable();if(editingId)renderEditor()}
 function renderEditor(){const host=document.getElementById('exerciseEditor');const e=chosenExercises.get(editingId);if(!e){host.innerHTML='';return}const v=exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''};host.innerHTML='<div class="builder"><h4>تنظیم حرکت: '+e.name+'</h4><p>مقادیر را برای همین حرکت تعیین کن. این تنظیمات فقط در پیش‌نویس همین صفحه نگه داشته می‌شوند.</p><div class="builder-grid"><div class="field"><label>تعداد ست</label><input id="cfgSets" type="number" min="1" max="20" value="'+v.sets+'"></div><div class="field"><label>تکرار / زمان</label><input id="cfgReps" type="text" maxlength="20" value="'+v.reps+'"></div><div class="field"><label>استراحت (ثانیه)</label><input id="cfgRest" type="number" min="0" max="900" value="'+v.rest+'"></div><div class="field"><label>سیستم تمرینی</label><select id="cfgSystem"><option value="straight">ست مستقیم</option><option value="drop">دراپ‌ست</option><option value="superset">سوپرست</option><option value="restpause">رست‌پاز</option><option value="pyramid">هرمی</option><option value="failure">تا ناتوانی</option><option value="tempo">تمپو کنترل‌شده</option></select></div><div class="field"><label>تمپو (اختیاری)</label><input id="cfgTempo" type="text" maxlength="20" value="'+v.tempo+'"></div></div><div class="field" style="margin-top:8px"><label>یادداشت مربی (اختیاری)</label><textarea id="cfgNotes" maxlength="300" placeholder="مثلاً دامنه حرکت، نکته تکنیکی یا محدودیت اجرا..."></textarea></div><div class="builder-actions"><button class="cancel-config" id="cancelCfg">بستن</button><button class="save-config" id="saveCfg">ذخیره تنظیمات حرکت</button></div></div>';document.getElementById('cfgSystem').value=v.system;document.getElementById('cfgNotes').value=v.notes;document.getElementById('cancelCfg').onclick=()=>{editingId=null;host.innerHTML=''};document.getElementById('saveCfg').onclick=()=>{const sets=Number(document.getElementById('cfgSets').value),rest=Number(document.getElementById('cfgRest').value),reps=document.getElementById('cfgReps').value.trim();if(!Number.isInteger(sets)||sets<1||sets>20||!reps||!Number.isInteger(rest)||rest<0||rest>900){alert('تعداد ست، تکرار و زمان استراحت را بررسی کن.');return}exerciseSettings.set(e.id,{sets,reps,rest,system:document.getElementById('cfgSystem').value,tempo:document.getElementById('cfgTempo').value.trim(),notes:document.getElementById('cfgNotes').value.trim()});persistDraft();editingId=null;renderQueue()}}
 function renderPlanTable(){const host=document.getElementById('planTable');if(!chosenExercises.size){host.innerHTML='';return}let rows='';let i=0;chosenExercises.forEach(e=>{i++;const v=exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''};const systems={straight:'ست مستقیم',drop:'دراپ‌ست',superset:'سوپرست',restpause:'رست‌پاز',pyramid:'هرمی',failure:'تا ناتوانی',tempo:'تمپو کنترل‌شده'};rows+='<tr><td>'+fa(i)+'</td><td>'+e.name+'<br><small>'+e.equip+'</small></td><td>'+fa(v.sets)+'</td><td>'+v.reps+'</td><td>'+fa(v.rest)+' ثانیه</td><td>'+systems[v.system]+'</td><td>'+ (v.tempo||'—')+'</td><td>'+(v.notes||'—')+'</td></tr>'});host.innerHTML='<div class="plan-table-wrap"><table class="plan-table"><thead><tr><th>#</th><th>حرکت</th><th>ست</th><th>تکرار</th><th>استراحت</th><th>سیستم</th><th>تمپو</th><th>یادداشت</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
-function exportDraft(){if(!chosenExercises.size){alert('ابتدا حداقل یک حرکت انتخاب کن.');return}const systems={straight:'ست مستقیم',drop:'دراپ‌ست',superset:'سوپرست',restpause:'رست‌پاز',pyramid:'هرمی',failure:'تا ناتوانی',tempo:'تمپو کنترل‌شده'};const items=[...chosenExercises.values()].map((e,index)=>{const settings=exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''};const isShared=e.source==='بانک عمومی'&&Number.isFinite(Number(e.sourceId));return{order:index+1,id:e.id,source:e.source||'کاتالوگ نمونه',sourceId:e.sourceId??null,name:e.name,equipment:e.equip,primaryMuscles:e.primary,secondaryMuscles:e.secondary,mappingLevel:e.mappingLevel||'sample',databaseCompatibility:{targetExerciseTable:'exercises',exerciseId:isShared?Number(e.sourceId):null,readyForCurrentExerciseForeignKey:isShared,reason:isShared?'شناسه به رکورد بانک عمومی exercises اشاره می‌کند.':'حرکت اختصاصی مربی/نمونه در FK فعلی trainee_workout_exercises قابل ارجاع مستقیم نیست.'},settings:{...settings,systemLabel:systems[settings.system]||'نامشخص',databaseFields:{sets:settings.sets,reps:settings.reps,rest_seconds:settings.rest,notes:settings.notes},tempoRequiresSchemaSupport:true}}});const sharedCount=items.filter(x=>x.databaseCompatibility.readyForCurrentExerciseForeignKey).length;const data={title:'پیش‌نویس برنامه تمرینی',createdAt:new Date().toISOString(),status:'draft-not-synced',persistenceAudit:{savePerformed:false,targetPlanTable:'trainee_workout_plans',targetExerciseTable:'trainee_workout_exercises',traineeUuidRequired:true,sharedExerciseCount:sharedCount,nonSharedExerciseCount:items.length-sharedCount,allExercisesCompatible:sharedCount===items.length,limitations:['این فایل فقط خروجی پیش‌نویس است و هیچ داده‌ای در Supabase ذخیره نمی‌کند.','جدول trainee_workout_exercises فقط به exercises.id کلید خارجی دارد؛ حرکات trainer_exercises تا زمان طراحی پشتیبانی مناسب، قابل ذخیره مستقیم نیستند.','ست، تکرار، استراحت و یادداشت در جدول وجود دارند؛ برای تمپو ستون مستقلی در ساختار فعلی دیده نشد.','ذخیره نهایی نیازمند انتخاب شناسه UUID شاگرد و بررسی دسترسی مربی در همان نشست احرازشده است.']},selectedMuscles:[...selectedMuscles.values()],exercises:items};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='workout-draft-audited.json';a.click();URL.revokeObjectURL(url)}
+function exportDraft(){
+ if(!chosenExercises.size){alert('ابتدا حداقل یک حرکت انتخاب کن.');return}
+ const systems={straight:'ست مستقیم',drop:'دراپ‌ست',superset:'سوپرست',restpause:'رست‌پاز',pyramid:'هرمی',failure:'تا ناتوانی',tempo:'تمپو کنترل‌شده'};
+ const items=[...chosenExercises.values()].map((e,index)=>{
+  const settings=exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''};
+  const isShared=e.source==='بانک عمومی'&&e.sourceId!==null&&e.sourceId!==undefined&&Number.isFinite(Number(e.sourceId));
+  const isTrainer=e.source==='بانک اختصاصی مربی';
+  const compatible=isShared;
+  return{
+   order:index+1,id:e.id,source:e.source||'کاتالوگ نمونه',sourceId:e.sourceId??null,name:e.name,equipment:e.equip,
+   primaryMuscles:e.primary,secondaryMuscles:e.secondary,mappingLevel:e.mappingLevel||'sample',
+   databaseCompatibility:{
+    targetTable:'trainee_workout_exercises',
+    foreignKey:compatible?{column:'exercise_id',references:'exercises.id',value:Number(e.sourceId)}:null,
+    readyForCurrentExerciseForeignKey:compatible,
+    persistenceStatus:compatible?'شناسه بانک عمومی با کلید خارجی فعلی سازگار است؛ هنوز ذخیره نشده.':'با ساختار فعلی قابل ذخیره مستقیم نیست.',
+    reason:compatible?'شناسه واقعی رکورد بانک عمومی exercises ثبت شده است.':isTrainer?'حرکت اختصاصی مربی در trainer_exercises است و جدول برنامه تمرینی به آن کلید خارجی ندارد.':'این حرکت شناسه معتبر بانک عمومی ندارد یا از کاتالوگ نمونه آمده است.',
+    requiresSchemaChange:!compatible
+   },
+   settings:{...settings,systemLabel:systems[settings.system]||'نامشخص',databaseFields:{sets:settings.sets,reps:settings.reps,rest_seconds:settings.rest,notes:settings.notes},tempoRequiresSchemaSupport:true}
+  };
+ });
+ const sharedCount=items.filter(x=>x.databaseCompatibility.readyForCurrentExerciseForeignKey).length;
+ const trainerCount=items.filter(x=>x.source==='بانک اختصاصی مربی').length;
+ const data={
+  title:'پیش‌نویس برنامه تمرینی',createdAt:new Date().toISOString(),status:'draft-not-synced',
+  persistenceAudit:{
+   savePerformed:false,targetPlanTable:'trainee_workout_plans',targetExerciseTable:'trainee_workout_exercises',
+   traineeUuidRequired:true,sharedExerciseCount:sharedCount,trainerExerciseCount:trainerCount,
+   nonCompatibleCount:items.length-sharedCount,allExercisesCompatible:sharedCount===items.length,
+   compatibleForeignKey:{table:'trainee_workout_exercises',column:'exercise_id',references:'exercises.id'},
+   supportedFields:['sets','reps','rest_seconds','notes','sort_order','training_system','group_key','training_day','is_completed'],
+   unsupportedSetting:'tempo: ستون مستقلی برای تمپو در ساختار فعلی شناسایی نشد.',
+   limitations:[
+    'این فایل فقط خروجی پیش‌نویس است و هیچ داده‌ای در Supabase ذخیره نمی‌کند.',
+    'کلید خارجی exercise_id فقط به exercises.id متصل است؛ حرکات trainer_exercises نیازمند طراحی و تأیید تغییر ساختار هستند.',
+    'تمپو ستون مستقلی ندارد و فقط در خروجی پیش‌نویس نگهداری می‌شود.',
+    'ذخیره نهایی نیازمند UUID شاگرد و بررسی دسترسی مربی در همان نشست احرازشده است.'
+   ]
+  },
+  selectedMuscles:[...selectedMuscles.values()],exercises:items
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='workout-draft-audited.json';a.click();URL.revokeObjectURL(url);
+}
 
 function runCatalogAudit(){
  const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));
