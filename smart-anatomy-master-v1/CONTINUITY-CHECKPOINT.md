@@ -260,3 +260,26 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - No mesh components were removed, merged, colored or approved. All six pectoralis meshes remain candidate_only and blocked from exercise linking. The generated PNG/SVG files are isolated QA artifacts, not gallery assets.
 - Re-fetched protected page `smart-anatomy-master-v1/index.html`: blob SHA remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
 - Next gate: implement an independent 3D nearest-surface distance audit from all six pectoralis vertices to the actual FJ2810 skin surface, with unsigned distance percentiles and an explicit no-signed-protrusion claim unless normal orientation is independently verified. Then review front mask overlays and component-level geometry. Keep the four-view preview untouched.
+
+
+## 3D chest-to-skin nearest-surface audit — Actions run 43 — 2026-12-01
+- Added `tools/audit_chest_skin_distance.py`: for every vertex in each of the six pectoralis meshes, it uses a VTK cell locator to find the exact closest point on the real FJ2810 skin triangle surface (not nearest skin vertex).
+- Added `tools/test_audit_chest_skin_distance.py` with synthetic triangle tests for face, edge and off-surface closest-point distances plus percentile summaries.
+- Updated `.github/workflows/smart-anatomy-preflight.yml` to run the new tests and emit `reports/chest-skin-distance-3d.json`.
+- Commits: audit tool `b2530502920ca27de50c6e101bf5546e2e306bf2`; tests `567172c87873680dd9f1eedc32c5d77a208028cf`; workflow `0c4aeb3762d04bdc377f081fd900646bf7786887`.
+- Run #43 (ID `46664170054`, commit `0c4aeb3762d04bdc377f081fd900646bf7786887`) completed SUCCESS; all 20 job steps succeeded, including the new tests and 3D audit.
+- Artifact ID `15495932489`, digest `sha256:4c3cc2ab326a91f62e47cdae8a84d01e8bcdb2309eb16dacfdf9cfe4b3b08fab`; inspected actual JSON report.
+- FJ2810 skin query surface: 44,744 triangles. Distances are unsigned and in unscaled BodyParts3D atlas coordinate units.
+- Six mesh summaries (minimum / median / P95 / maximum):
+  - FJ1447 clavicular right: 0.005955 / 0.016148 / 0.034983 / 0.039470 (917 vertices).
+  - FJ1447M clavicular left: 0.005807 / 0.016019 / 0.034125 / 0.038632 (922).
+  - FJ1464 sternocostal right: 0.000090 / 0.017012 / 0.037112 / 0.042053 (3,278).
+  - FJ1464M sternocostal left: 0.000055 / 0.017060 / 0.036057 / 0.041426 (3,271).
+  - FJ1446 abdominal right: 0.002138 / 0.011837 / 0.040680 / 0.044840 (563).
+  - FJ1446M abdominal left: 0.002037 / 0.011228 / 0.039875 / 0.044342 (564).
+- Right/left P95 ratios are close: clavicular 1.0251, sternocostal 1.0293, abdominal 1.0202. This is a gross proximity symmetry signal only.
+- No signed protrusion/penetration conclusion; normals/winding are not certified. This audit does not establish muscle embedding, reverse skin-to-muscle coverage, triangle intersections, attachment correctness or fragment validity.
+- All six meshes remain candidate_only. No components removed/merged, no coloring, exercise linking or preview integration.
+- Detailed report: `smart-anatomy-master-v1/CHEST-SKIN-DISTANCE-3D-RUN43-20261201.md`, commit `2e21ff57b86542d12a9b17b0ca015b2aece4f2b5`.
+- Next gate: bidirectional/local surface-distance sampling, independently verify skin winding/normals, 3D triangle contact/intersection, per-component metrics for every fragment, and diagnostic QA heatmaps. Preserve all fragments.
+- Re-fetch protected `smart-anatomy-master-v1/index.html` after this checkpoint update; required blob SHA remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
