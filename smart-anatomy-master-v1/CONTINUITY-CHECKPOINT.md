@@ -293,3 +293,10 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Verification run #47 (ID 46665377601; commit e31dcc657d0ff8dc6bfd07b2a768a765e527d429) was observed in progress at checkpoint update; dependency installation was still running and unit tests/audit step had not yet executed. Do not claim pass until this run completes and logs/artifact are inspected.
 - Protected preview `smart-anatomy-master-v1/index.html` must remain SHA `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; re-verify before any later integration.
 - Next: inspect run #47 outcome. If tests pass, inspect component report artifact and per-component distributions for all six meshes. Then proceed to normals/intersection QA only as separate diagnostic gates.
+
+
+## Component-audit test correction update — 2026-12-01
+- Run #47 (ID 46665377601) completed FAILURE. The first point/cell RegionId implementation failed because the installed VTK filter did not expose both expected arrays on the synthetic polydata. This was a test-stage failure; no real source acquisition or component report was produced.
+- Replaced the VTK extraction/label approach with a source-topology union-find implementation in commit `f251aa32ff40f3fa4c04334cafca159a6741a9d0`. It builds components from polygon shared-point connectivity, retains unreferenced points as singleton components, computes per-component distances using original source coordinates, and asserts exact point and polygon accounting.
+- Run #48 (ID 46665555951; same commit) is now in progress. At last poll, system-library installation was running; unit tests and the component audit had not yet run. Do not claim the correction is validated until run #48 completes and logs/artifacts are inspected.
+- Protected preview SHA was rechecked after these commits and remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
