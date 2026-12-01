@@ -47,7 +47,7 @@ jobs:
       - name: Run offline unit tests
         working-directory: smart-anatomy-master-v1/tools
         run: |
-          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py test_audit_chest_mesh_geometry.py test_audit_body_surface.py test_audit_chest_surface_fit.py test_audit_chest_skin_distance.py test_audit_chest_component_distance.py test_audit_chest_reverse_surface.py test_audit_chest_duplicate_topology.py test_audit_chest_surface_orientation.py test_audit_boundary_topology.py test_audit_boundary_coordinate_seams.py
+          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py test_audit_chest_mesh_geometry.py test_audit_body_surface.py test_audit_chest_surface_fit.py test_audit_chest_skin_distance.py test_audit_chest_component_distance.py test_audit_chest_reverse_surface.py test_audit_chest_duplicate_topology.py test_audit_chest_surface_orientation.py test_audit_boundary_topology.py test_audit_boundary_coordinate_seams.py test_audit_boundary_near_matches.py
 
       - name: Download selected male meshes
         run: |
@@ -71,7 +71,7 @@ jobs:
         run: |
           python smart-anatomy-master-v1/tools/audit_boundary_coordinate_seams.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-boundary-coordinate-seams.json
 
-      - name: Download selected female meshes
+      - name: Audit near-coordinate boundary matches at three atlas-unit tolerances\n        run: |\n          python smart-anatomy-master-v1/tools/audit_boundary_near_matches.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-boundary-near-matches.json\n\n      - name: Download selected female meshes
         run: |
           python smart-anatomy-master-v1/tools/fetch_atlas_chunks.py --kind female --out smart-anatomy-master-v1/source/female
 
