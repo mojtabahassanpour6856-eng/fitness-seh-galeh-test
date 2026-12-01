@@ -394,7 +394,7 @@ function runGeometryAudit(){
  const chestComplete=Object.values(chestByView).every(zones=>zones.every(x=>x.count===2));
  const chestGeometryDistinct=Object.fromEntries(["male-front","female-front"].map(view=>[view,["LEFT","RIGHT"].every(side=>{const paths=chestZones.map(group=>V11_DATA[view].muscles.find(m=>m.group===group&&m.id.endsWith("_"+side))?.clipId);return paths.every(Boolean)&&new Set(paths).size===3})]));
  const chestClipIds=["male","female"].flatMap(sex=>["left","right"].flatMap(side=>["clavicular","sternocostal_mid","sternocostal_lower"].map(zone=>"chest-"+sex+"-"+side+"-"+zone)));
- const chestClipDefsValid=chestClipIds.every(id=>s.includes('<clipPath id="'+id+'"'));
+ const chestClipDefsValid=["male","female"].every(sex=>chestClipIds.filter(id=>id.startsWith("chest-"+sex+"-")).every(id=>chestClipDefs(sex).includes('<clipPath id="'+id+'"')));
  const chestGeometryVerified=Object.values(chestGeometryDistinct).every(Boolean)&&chestClipDefsValid;
  const coarseGeometry={
   trapezius:Object.fromEntries(["male-back","female-back"].map(view=>[view,V11_DATA[view].muscles.filter(m=>m.group==="TRAPEZIUS").length])),
