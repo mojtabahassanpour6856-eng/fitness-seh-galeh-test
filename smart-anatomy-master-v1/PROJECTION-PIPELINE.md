@@ -1,0 +1,77 @@
+# مسیر تولید SVG از مش‌های اطلس — نسخه آزمایشی
+
+این ابزار فقط یک مرحله آفلاین آماده‌سازی دارایی است. در برنامه هیچ نمایشگر سه‌بعدی اضافه نمی‌کند؛ خروجی آن مسیرهای SVG دوبعدی قابل کلیک است.
+
+## منابع و پوشش واقعی
+
+### مرد
+- manifest: `mostischmidbauer/human-atlas/public/models/atlas.json`
+- منبع هندسه: BodyParts3D 4.0، مدل مرجع مرد بالغ
+- ۲٬۲۳۴ مش در کل اطلس؛ ۴۰۲ مش در گروه عضلانی manifest
+- ۱۵ بسته باینری `body-0.bin` تا `body-14.bin`
+- مجوز هندسه: CC BY 4.0؛ انتساب اجباری DBCLS
+
+### زن
+- manifest: `slorksmo/Human-Atlas/public/models/atlas-female.json`
+- منبع هندسه: Visible Human Female donor-muscle، با ثبت/برازش به چارچوب HRA
+- ۷۶ مش عضله پایین‌تنه (۳۸ گروه دوطرفه)
+- ۱۵ بسته باینری `female-0.bin` تا `female-14.bin`
+- مجوز داده‌های مرجع: CC BY 4.0؛ انتساب منبع و توضیح تغییر/برازش لازم است
+- پوشش این منبع برای پایین‌تنه است؛ بالاتنه زن از این داده ساخته نمی‌شود.
+
+## دریافت داده‌های منبع
+
+فایل‌های زیر باید از پوشه `public/models` دو مخزن منبع دریافت شوند و در پوشه‌های جداگانه قرار گیرند:
+
+- مرد: manifest با نام `atlas.json` و تمام `body-*.bin`ها
+- زن: manifest با نام `atlas-female.json` و تمام `female-*.bin`ها
+
+لینک‌های منبع:
+- https://github.com/mostischmidbauer/human-atlas/tree/main/public/models
+- https://github.com/slorksmo/Human-Atlas/tree/main/public/models
+- انتساب مرد: https://github.com/mostischmidbauer/human-atlas/blob/main/public/ATTRIBUTION.md
+- انتساب زن: https://github.com/slorksmo/Human-Atlas/blob/main/public/ATTRIBUTION.md
+
+## نصب وابستگی‌ها
+
+در محیط Python دارای VTK off-screen rendering:
+
+```bash
+python -m pip install -r requirements-projection.txt
+```
+
+در Linux سرور بدون نمایشگر، باید VTK با EGL/OSMesa یا Xvfb در دسترس باشد. اگر off-screen renderer در محیط اجرا بالا نیاید، اسکریپت باید متوقف شود؛ نباید خروجی جعلی یا مسیرهای جایگزین تولید کند.
+
+## اجرای projection
+
+```bash
+python tools/project_muscle_meshes.py --kind male --atlas source/male/atlas.json --chunks source/male --out generated/male
+python tools/project_muscle_meshes.py --kind female --atlas source/female/atlas-female.json --chunks source/female --out generated/female
+```
+
+چهار فایل خروجی مورد انتظار:
+- `generated/male/male-front.svg`
+- `generated/male/male-back.svg`
+- `generated/female/female-front.svg`
+- `generated/female/female-back.svg`
+
+## منطق و محدودیت projection
+
+- دوربین orthographic و محور بالا Y است؛ نمای جلو از +Z و نمای پشت از -Z گرفته می‌شود.
+- کادر دوربین از bounds مش‌های `integumentary` (سطح بدن) محاسبه می‌شود، نه از bounds عضلات. این نکته برای داده زن ضروری است، چون مش‌های زن فعلاً فقط پایین‌تنه را پوشش می‌دهند.
+- عمق‌سنجی renderer سطوح پنهان را حذف می‌کند؛ بنابراین خروجی فقط سطح عضله قابل‌دید از آن زاویه را نشان می‌دهد.
+- عضلات عمقی که پشت عضلات سطحی پنهان‌اند، نباید به‌عنوان مسیر مستقل قابل مشاهده جا زده شوند. برای آن‌ها باید بعداً حالت لایه/عمقی جدا طراحی شود.
+- مرزهای حاصل از raster contour هستند و باید پیش از ادغام با شکل بدن فعلی، از نظر دقت، هم‌پوشانی، سمت چپ/راست و خوانایی موبایل بازبینی شوند.
+- خروجی خام هنوز روی چهار نمای فعال برنامه اعمال نشده است.
+
+## معیار پذیرش قبل از انتقال به صفحه فعال
+
+1. چهار SVG تولید شوند و ابعاد/نسبت بدن با viewBox فعلی `0 0 1024 1536` قابل تنظیم باشد.
+2. هیچ مسیر از محدوده silhouette خارج نشود.
+3. انتخاب یک عضله چپ/راست هر دو سمت متناظر را فعال کند.
+4. عضلاتی که به دلیل عمق یا زاویه دیده نمی‌شوند، به‌عنوان هندسه سطحی معرفی نشوند.
+5. هر مسیر source-id، concept-id و نام منبع داشته باشد.
+6. انتساب CC BY 4.0 همراه دارایی‌های مشتق‌شده حفظ شود.
+7. ابتدا گالری مستقل آزمایشی بررسی شود؛ بعد از تأیید، تازه درباره انتقال به صفحه اصلی آناتومی تصمیم می‌گیریم.
+
+**وضعیت فعلی:** اسکریپت نوشته و syntax آن در Python AST بررسی شده است؛ هنوز binary chunkها را در محیط اجرا دریافت و projection واقعی تولید نکرده‌ایم. بنابراین هیچ ادعایی درباره کیفیت SVG خروجی وجود ندارد.
