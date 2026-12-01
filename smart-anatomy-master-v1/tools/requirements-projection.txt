@@ -1,4 +1,3 @@
 numpy>=1.26
-pyvista>=0.44
 vtk>=9.3
 opencv-python-headless>=4.10
