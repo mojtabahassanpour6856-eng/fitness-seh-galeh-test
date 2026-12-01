@@ -1,0 +1,28 @@
+name: Smart Anatomy Tool Tests
+
+on:
+  push:
+    branches:
+      - preview/smart-anatomy-master-v1-three-role-20261201
+    paths:
+      - "smart-anatomy-master-v1/tools/**"
+      - ".github/workflows/test-anatomy-tools.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  anatomy-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile offline tools
+        run: |
+          python -m py_compile smart-anatomy-master-v1/tools/fetch_atlas_chunks.py
+          python -m py_compile smart-anatomy-master-v1/tools/project_muscle_meshes.py
+      - name: Run atlas selection tests
+        working-directory: smart-anatomy-master-v1/tools
+        run: python -m unittest -v test_fetch_atlas_chunks.py
