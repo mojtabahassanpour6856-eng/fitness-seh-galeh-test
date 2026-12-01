@@ -69,12 +69,15 @@ class NearMatchTests(unittest.TestCase):
     def test_ambiguous_candidates_report_component_relations(self):
         from audit_boundary_near_matches import point_component_ids
         vertices = np.array([
-            [0, 0, 0], [0.00001, 0, 0], [-0.00001, 0, 0], [1, 0, 0],
-            [0, 0, 0.00002], [0.00001, 0, 0.00002], [-0.00001, 0, 0.00002], [1, 0, 0.00002],
+            [0, 0, 0], [0.00001, 0, 0], [-0.00001, 0, 0],
+            [1, 0, 0], [0, 1, 0], [1, 1, 0],
+            [0, 0, 0.00002], [0.00001, 0, 0.00002], [-0.00001, 0, 0.00002],
         ], dtype=float)
-        faces = np.array([[0, 3, 1], [1, 3, 2], [4, 7, 5], [5, 7, 6]], dtype=int)
+        # Three disconnected triangles: the close boundary vertices belong to
+        # different components, so their equal-distance matches must be ambiguous.
+        faces = np.array([[0, 3, 4], [1, 4, 5], [2, 5, 3], [6, 3, 4], [7, 4, 5], [8, 5, 3]], dtype=int)
         labels = point_component_ids(len(vertices), faces)
-        edges = np.array([[0, 3], [1, 3], [2, 3], [4, 7], [5, 7], [6, 7]])
+        edges = np.array([[0, 3], [1, 4], [2, 5], [6, 3], [7, 4], [8, 5]])
         row = near_match_audit(vertices, edges, component_ids=labels, tolerances=(1e-4,))["tolerance_reports"][0]
         self.assertGreater(row["ambiguous_candidate_pair_count"], 0)
         self.assertGreater(row["ambiguous_cross_component_candidates"], 0)
