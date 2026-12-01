@@ -408,6 +408,9 @@ body.locked{overflow:hidden!important}
   document.addEventListener('click',function(event){
     var button=event.target&&event.target.closest?event.target.closest('button'):null;
     if(!button)return;
+    // Never let the trainee phone/password router consume a coach login click.
+    // The responsive auth shell can place legacy panels inside shared wrappers.
+    if(button.closest('#coachLoginBox') || button.closest('[data-auth-role="coach"]'))return;
     var box=button.closest('#traineeLoginBox');
     var block=button.closest('.trainee-auth-block');
     // Some active login cards are rendered outside the legacy #traineeLoginBox.
