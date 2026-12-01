@@ -112,3 +112,43 @@ The catalogue's back-scene metadata lists these exact six mesh names together un
 No SVG path, coordinates, source-side metadata or selection behavior was changed in this step. The active four-view preview remains visually unchanged. The next valid integration gate is still binary inspection of the female fitted GLB (or an equivalent verifiable female-fitted mesh manifest) and spatial validation of all six parts. Do not use the Soma scene's geometry or coordinate bounds as female-fit geometry.
 
 Independent catalogue reference: https://github.com/CypherAli/Soma_App/blob/main/assets/offline/scenes/vung-lung.soma
+
+
+## Female trapezius provisional UI implementation — 2026-12-02
+
+The active preview now exposes three separately selectable female-back groups, each with right/left paths:
+
+- Upper: 2 paths, reference identities FJ1521 / FJ1521M.
+- Middle: 2 paths, reference identities FJ1554 / FJ1554M.
+- Lower: 2 paths, reference identities FJ1520 / FJ1520M.
+
+### Important provenance correction
+
+These are **not extracted female GLB meshes**. The current four legacy female-back SVG paths were retained. The first pair is used for the upper region; the larger second pair is split into middle and lower selectable bands using SVG clipping. The referencePartId values document the intended anatomical identity only. The data-source-id values explicitly identify the legacy SVG paths and derived regions, so the preview does not falsely claim that the female fitted BodyParts3D geometry has been downloaded or integrated.
+
+This is a provisional interaction/visual segmentation, not final anatomical geometry. The clip boundaries are based on the existing SVG coordinate frame and still require visual review against a trustworthy female-fitted reference before being treated as anatomically exact.
+
+### Functional mapping check
+
+Static inspection of the active HTML confirms exact group-name agreement between the female trapezius labels and the exercise catalog:
+
+- Upper trapezius → dumbbell shrug (primary).
+- Middle trapezius → face pull (primary) and cable row (primary).
+- Lower trapezius → face pull (secondary) and incline Y-raise (primary).
+
+The movement bank filters exercises against selected muscle names. Both left and right paths share the same logical muscle name and view key, so selecting either side applies the same role to the paired side. This confirms the code path, not a live touch-device/browser acceptance test.
+
+### Static validation snapshot
+
+- Female-back group counts: upper 2, middle 2, lower 2.
+- Reference part IDs present: all six intended FJ identifiers.
+- Legacy unsplit TRAPEZIUS group entries: 0.
+- Shared left/right selection key: present.
+- Exercise-bank selected-muscle filter: present.
+- No production repository or student records were touched.
+
+### Remaining gates
+
+1. Visually inspect the female-back clipping at mobile and desktop sizes; adjust band boundaries if they cut across the neck, scapular or latissimus borders.
+2. Test tapping upper, middle and lower on both sides and confirm the paired side and correct exercise shortlist.
+3. Replace provisional clips with projected female-fitted GLB geometry only after the actual atlas asset is obtained and checksum/node/spatial checks pass.
