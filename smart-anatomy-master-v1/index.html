@@ -80,13 +80,11 @@ function renderAnatomyFigure(sex,side){
  d.outline.forEach(p=>{out+='<path class="outline" d="'+p.d+'"></path>';});
  out+=chestClipDefs(sex);
  if(sex==="female"&&side==="back"){
-  const trapRows=d.muscles.filter(m=>m.clipId);
-  trapRows.forEach(m=>{
-   const base=d.muscles.find(x=>x.id==="TRAPEZIUS_MIDDLE_"+m.side);
+  ["RIGHT","LEFT"].forEach(trapSide=>{
+   const base=d.muscles.find(x=>x.id==="TRAPEZIUS_MIDDLE_"+trapSide);
    if(!base)return;
-   const band=m.group==="TRAPEZIUS_MIDDLE"?{y:320,h:100}:{y:420,h:110};
-   const baseId="trap-base-female-"+m.side.toLowerCase();
-   out+='<defs><clipPath id="'+baseId+'" clipPathUnits="userSpaceOnUse"><path d="'+base.d+'"></path></clipPath><clipPath id="'+m.clipId+'" clipPathUnits="userSpaceOnUse"><rect x="0" y="'+band.y+'" width="1024" height="'+band.h+'" clip-path="url(#'+baseId+')"></rect></clipPath></defs>';
+   const baseId="trap-base-female-"+trapSide.toLowerCase();
+   out+='<defs><clipPath id="'+baseId+'" clipPathUnits="userSpaceOnUse"><path d="'+base.d+'"></path></clipPath><clipPath id="trap-female-'+trapSide.toLowerCase()+'-middle" clipPathUnits="userSpaceOnUse"><rect x="0" y="320" width="1024" height="100" clip-path="url(#'+baseId+')"></rect></clipPath><clipPath id="trap-female-'+trapSide.toLowerCase()+'-lower" clipPathUnits="userSpaceOnUse"><rect x="0" y="420" width="1024" height="110" clip-path="url(#'+baseId+')"></rect></clipPath></defs>';
   });
  }
  d.muscles.forEach(m=>{
