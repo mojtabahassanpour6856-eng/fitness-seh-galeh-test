@@ -23,39 +23,75 @@ CHEST_IDS = ("FJ1447", "FJ1447M", "FJ1464", "FJ1464M", "FJ1446", "FJ1446M")
 
 
 def connected_component_reports(mesh: vtk.vtkPolyData, skin: vtk.vtkPolyData) -> list[dict]:
-    """Return one distance summary per topologically connected polygon component."""
-    if mesh.GetNumberOfPoints() == 0 or mesh.GetNumberOfPolys() == 0:
+    """Return one distance summary per point-connected polygon component.
+
+    Components are built from source polygon connectivity with union-find,
+    avoiding VTK extraction filters that may duplicate points in outputs.
+    Unreferenced source points are retained as singleton components.
+    """
+    point_count = mesh.GetNumberOfPoints()
+    polygon_count = mesh.GetNumberOfPolys()
+    if point_count == 0 or polygon_count == 0:
         raise ValueError("Input muscle mesh must contain points and polygon cells")
-    connectivity = vtk.vtkPolyDataConnectivityFilter()
-    connectivity.SetInputData(mesh)
-    connectivity.SetExtractionModeToAllRegions()
-    connectivity.ColorRegionsOn()
-    connectivity.Update()
-    colored = connectivity.GetOutput()
-    point_region_array = colored.GetPointData().GetArray("RegionId")
-    cell_region_array = colored.GetCellData().GetArray("RegionId")
-    if point_region_array is None or cell_region_array is None:
-        raise RuntimeError("VTK connectivity filter did not produce point and cell RegionId arrays")
-    point_regions = vtk_to_numpy(point_region_array).astype(int)
-    cell_regions = vtk_to_numpy(cell_region_array).astype(int)
-    all_points = vtk_to_numpy(colored.GetPoints().GetData()).astype(np.float64, copy=False)
+
+    parent = list(range(point_count))
+    rank = [0] * point_count
+
+    def find(item: int) -> int:
+        while parent[item] != item:
+            parent[item] = parent[parent[item]]
+            item = parent[item]
+        return item
+
+    def union(a: int, b: int) -> None:
+        root_a, root_b = find(a), find(b)
+        if root_a == root_b:
+            return
+        if rank[root_a] < rank[root_b]:
+            root_a, root_b = root_b, root_a
+        parent[root_b] = root_a
+        if rank[root_a] == rank[root_b]:
+            rank[root_a] += 1
+
+    cell_point_ids = vtk.vtkIdList()
+    polygon_roots = []
+    for cell_index in range(polygon_count):
+        mesh.GetCellPoints(cell_index, cell_point_ids)
+        ids = [cell_point_ids.GetId(i) for i in range(cell_point_ids.GetNumberOfIds())]
+        if len(ids) < 3:
+            raise ValueError(f"Polygon cell {cell_index} has fewer than three vertices")
+        first = ids[0]
+        for point_id in ids[1:]:
+            union(first, point_id)
+        polygon_roots.append(first)
+
+    point_groups: dict[int, list[int]] = {}
+    for point_id in range(point_count):
+        point_groups.setdefault(find(point_id), []).append(point_id)
+    polygon_counts: dict[int, int] = {}
+    for first_point in polygon_roots:
+        root = find(first_point)
+        polygon_counts[root] = polygon_counts.get(root, 0) + 1
+
+    all_points = vtk_to_numpy(mesh.GetPoints().GetData()).astype(np.float64, copy=False)
+    ordered_roots = sorted(point_groups, key=lambda root: (-len(point_groups[root]), min(point_groups[root])))
     reports = []
-    for region_id in range(connectivity.GetNumberOfExtractedRegions()):
-        point_mask = point_regions == region_id
-        component_points = all_points[point_mask]
-        if len(component_points) == 0:
-            continue
+    for component_index, root in enumerate(ordered_roots):
+        ids = point_groups[root]
+        component_points = all_points[ids]
         distances = nearest_surface_distances(component_points, skin)
         reports.append({
-            "component_index": region_id,
-            "vertex_count": int(len(component_points)),
-            "polygon_count": int(np.count_nonzero(cell_regions == region_id)),
+            "component_index": component_index,
+            "source_point_ids_min": int(min(ids)),
+            "source_point_ids_max": int(max(ids)),
+            "vertex_count": int(len(ids)),
+            "polygon_count": int(polygon_counts.get(root, 0)),
             "distance_to_skin": summarize(distances),
         })
-    reports.sort(key=lambda item: (-item["vertex_count"], item["component_index"]))
-    if sum(item["vertex_count"] for item in reports) != mesh.GetNumberOfPoints():
+
+    if sum(item["vertex_count"] for item in reports) != point_count:
         raise RuntimeError("Connected-component point accounting mismatch")
-    if sum(item["polygon_count"] for item in reports) != mesh.GetNumberOfPolys():
+    if sum(item["polygon_count"] for item in reports) != polygon_count:
         raise RuntimeError("Connected-component polygon accounting mismatch")
     return reports
 
