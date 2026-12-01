@@ -33,7 +33,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 </section>
 <section class="panel bank">
 <div class="bank-head"><div><h3>۲ · بانک حرکات مرتبط</h3><p>حرکات متناسب با عضلات انتخاب‌شده؛ برچسب سبز = عضله اصلی، بنفش = عضله کمکی</p></div><span class="bank-count" id="bankCount">۰ حرکت</span></div>
-<div class="bank-tools"><input id="exerciseSearch" type="search" placeholder="جست‌وجوی نام حرکت یا وسیله..." autocomplete="off"><button class="filter active" id="allFilter">همه مرتبط‌ها</button><button class="filter" id="primaryFilter">عضله اصلی</button><select class="filter-select" id="patternFilter" aria-label="فیلتر الگوی حرکتی"><option value="">همه الگوها</option></select><select class="filter-select" id="equipmentFilter" aria-label="فیلتر تجهیزات"><option value="">همه تجهیزات</option></select><select class="filter-select" id="levelFilter" aria-label="فیلتر سطح"><option value="">همه سطوح</option><option>پایه</option><option>متوسط</option><option>پیشرفته</option></select></div>
+<div class="next-step" id="liveBankStatus" style="margin:10px 0"><b>وضعیت بانک واقعی:</b> در انتظار اتصال امن از پنل مربی؛ در صورت بازکردن مستقیم این پیش‌نمایش، فقط کاتالوگ نمونه نمایش داده می‌شود.</div>
+ <div class="bank-tools"><input id="exerciseSearch" type="search" placeholder="جست‌وجوی نام حرکت یا وسیله..." autocomplete="off"><button class="filter active" id="allFilter">همه مرتبط‌ها</button><button class="filter" id="primaryFilter">عضله اصلی</button><select class="filter-select" id="patternFilter" aria-label="فیلتر الگوی حرکتی"><option value="">همه الگوها</option></select><select class="filter-select" id="equipmentFilter" aria-label="فیلتر تجهیزات"><option value="">همه تجهیزات</option></select><select class="filter-select" id="levelFilter" aria-label="فیلتر سطح"><option value="">همه سطوح</option><option>پایه</option><option>متوسط</option><option>پیشرفته</option></select></div>
 <div class="exercise-grid" id="exerciseGrid"><div class="bank-empty">ابتدا از کارت‌های بالا یک یا چند عضله را انتخاب کن تا حرکات مربوط نمایش داده شوند.</div></div>
 </section>
 <section class="panel queue"><div class="queue-head"><h3>۳ · حرکات انتخاب‌شده برای برنامه</h3><span class="bank-count" id="queueCount">۰ حرکت</span></div><div class="queue-list" id="queueList"><span class="queue-empty">هنوز حرکتی به فهرست موقت اضافه نشده است.</span></div><div id="exerciseEditor"></div><div id="planTable"></div><div class="builder-actions"><button class="export-btn" id="exportPlan" type="button">خروجی گرفتن از پیش‌نویس برنامه</button></div></section>
@@ -207,6 +208,7 @@ const unilateralIds=new Set(['cable-lateral','front-raise','woodchop','lunge','t
 const openChainIds=new Set(['leg-extension','legcurl','pecdeck','cable-high','front-raise','lateral','cable-lateral','rear-delt','curl-bb','curl-db','hammer','wrist-curl','reverse-curl','pushdown','skull','adductor','abduction','clamshell','tibialis','calf','soleus']);
 const patternById={};Object.entries(patternGroups).forEach(([pattern,ids])=>ids.forEach(id=>patternById[id]=pattern));
 catalog.forEach(e=>{e.pattern=patternById[e.id]||'الگوی ترکیبی / نیازمند بازبینی';e.laterality=unilateralIds.has(e.id)?'تک‌طرفه یا قابل اجرای تک‌طرفه':'عموماً دوطرفه';e.chain=openChainIds.has(e.id)?'زنجیره باز':'زنجیره بسته یا ترکیبی';e.equipmentType=/دمبل|هالتر|EZ/.test(e.equip)?'وزنه آزاد':/کابل/.test(e.equip)?'کابل':/دستگاه/.test(e.equip)?'دستگاه':/کش/.test(e.equip)?'کش':'وزن بدن / ترکیبی'});
+const curatedCatalog=catalog.slice();
 const storageKey='smart-anatomy-master-v1-draft';
 function persistDraft(){try{localStorage.setItem(storageKey,JSON.stringify({view,selectedMuscles:[...selectedMuscles.entries()],chosenExercises:[...chosenExercises.entries()],exerciseSettings:[...exerciseSettings.entries()]}))}catch(e){console.warn('ذخیره محلی انجام نشد',e)}}
 function restoreDraft(){try{const raw=localStorage.getItem(storageKey);if(!raw)return;const d=JSON.parse(raw);if(d.view==='front'||d.view==='back')view=d.view;(d.selectedMuscles||[]).forEach(([k,v])=>selectedMuscles.set(k,v));(d.chosenExercises||[]).forEach(([k,v])=>{if(catalog.some(x=>x.id===k))chosenExercises.set(k,catalog.find(x=>x.id===k))});(d.exerciseSettings||[]).forEach(([k,v])=>{if(chosenExercises.has(k))exerciseSettings.set(k,v)})}catch(e){console.warn('پیش‌نویس ذخیره‌شده قابل بازیابی نبود',e)}}
@@ -222,6 +224,93 @@ function renderPlanTable(){const host=document.getElementById('planTable');if(!c
 function exportDraft(){if(!chosenExercises.size){alert('ابتدا حداقل یک حرکت انتخاب کن.');return}const systems={straight:'ست مستقیم',drop:'دراپ‌ست',superset:'سوپرست',restpause:'رست‌پاز',pyramid:'هرمی',failure:'تا ناتوانی',tempo:'تمپو کنترل‌شده'};const data={title:'پیش‌نویس برنامه تمرینی',createdAt:new Date().toISOString(),status:'draft-not-synced',selectedMuscles:[...selectedMuscles.values()],exercises:[...chosenExercises.values()].map(e=>({id:e.id,name:e.name,equipment:e.equip,primaryMuscles:e.primary,secondaryMuscles:e.secondary,settings:{...(exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''}),systemLabel:systems[(exerciseSettings.get(e.id)||{system:'straight'}).system]}}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='workout-draft.json';a.click();URL.revokeObjectURL(url)}
 
 function runCatalogAudit(){const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));const ids=new Set(),problems=[];catalog.forEach(e=>{if(ids.has(e.id))problems.push('شناسه تکراری: '+e.id);ids.add(e.id);if(!Array.isArray(e.primary)||!e.primary.length)problems.push('عضله اصلی ثبت نشده: '+e.name);const all=[...(e.primary||[]),...(e.secondary||[])];if(new Set(all).size!==all.length)problems.push('عضله تکراری در نگاشت: '+e.name);all.forEach(m=>{if(!muscleNames.has(m))problems.push('عضله تعریف‌نشده در کارت‌ها: '+m+' ('+e.name+')')});if(!e.equip||!e.level||!e.pattern||!e.executionCue||!e.commonError)problems.push('اطلاعات ناقص حرکت: '+e.name)});const unlinked=[...muscleNames].filter(m=>!catalog.some(e=>[...e.primary,...e.secondary].includes(m)));const summary=document.getElementById('auditSummary'),details=document.getElementById('auditDetails');if(summary)summary.textContent=problems.length?'نیازمند اصلاح · '+fa(problems.length)+' ایراد ساختاری':'ساختار معتبر · '+fa(catalog.length)+' حرکت، '+fa(ids.size)+' شناسه یکتا و بدون خطای ارجاع عضله';if(details)details.textContent=(problems.length?problems.join(' | ')+' · ':'')+'عضلاتی که فعلاً حرکت مستقیمی در این کاتالوگ ندارند: '+(unlinked.join('، ')||'ندارد')+'. این مورد به‌تنهایی خطا نیست و از نسبت‌دادن اجباری حرکت جلوگیری می‌کند.';return {problems,unlinked,count:catalog.length}}
+
+function rebuildLiveFilters(){
+ const pattern=document.getElementById('patternFilter'),equipment=document.getElementById('equipmentFilter');
+ pattern.innerHTML='<option value="">همه الگوها</option>';
+ equipment.innerHTML='<option value="">همه تجهیزات</option>';
+ [...new Set(catalog.map(x=>x.pattern).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa')).forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;pattern.append(o)});
+ [...new Set(catalog.map(x=>x.equipmentType).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa')).forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;equipment.append(o)});
+}
+function normalizeExerciseName(value){
+ return String(value||'').normalize('NFKC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\s]+/g,' ').replace(/[ـًٌٍَُِّْ]/g,'').trim().toLocaleLowerCase('fa');
+}
+function coarseMuscleTargets(raw){
+ const s=String(raw||'').toLocaleLowerCase('fa');
+ const front=groups.front.left.concat(groups.front.right).map(x=>x[0]);
+ const back=groups.back.left.concat(groups.back.right).map(x=>x[0]);
+ if(/جلو\s*بازو|دوسر|biceps/.test(s)) return ['دوسر بازویی (جلو بازو)','براکیالیس'];
+ if(/پشت\s*بازو|سه\s*سر|triceps/.test(s)) return ['سه‌سر بازویی (پشت بازو)'];
+ if(/سینه|chest|pectoral/.test(s)) return ['بالاسینه','میان‌سینه','زیرسینه'];
+ if(/سرشانه|شانه|shoulder|deltoid/.test(s)) return ['سرشانه قدامی','سرشانه جانبی','سرشانه خلفی'];
+ if(/باسن|glute/.test(s)) return ['سرینی بزرگ','سرینی میانی','سرینی کوچک'];
+ if(/همسترینگ|پشت ران|hamstring/.test(s)) return ['همسترینگ'];
+ if(/ساق|calf/.test(s)) return ['دوقلوی ساق','نعلی ساق','درشت‌نی قدامی (جلوساق)'];
+ if(/شکم|پهلو|مورب|abs|core/.test(s)) return ['راست شکمی','مورب خارجی شکم','مورب داخلی شکم','عرضی شکم'];
+ if(/پشت|زیربغل|لات|back|latissimus|trapezius/.test(s)) return ['پشتی بزرگ (زیر بغل)','ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی','متوازی‌الأضلاع','سرشانه خلفی'];
+ if(/پا|ران|leg|quad|quadriceps|adductor/.test(s)) return ['چهارسر ران','نزدیک‌کننده‌های ران','خیاطه','خم‌کننده‌های ران (ایلیوپسواس)','همسترینگ','سرینی بزرگ','دوقلوی ساق'];
+ if(/ساعد|forearm/.test(s)) return ['خم‌کننده‌های ساعد','بازکننده‌های ساعد'];
+ return [];
+}
+async function connectLiveExerciseBank(){
+ const status=document.getElementById('liveBankStatus');
+ const setStatus=(message)=>{status.textContent='وضعیت بانک واقعی: '+message};
+ try{
+  if(!window.opener||window.opener.closed){setStatus('این صفحه مستقل باز شده است؛ برای خواندن بانک واقعی، پیش‌نمایش باید از داخل پنل مربیِ واردشده باز شود. هیچ داده‌ای تغییر نکرده است.');return}
+  if(window.opener.location.origin!==location.origin){setStatus('پنل مربی و پیش‌نمایش باید از یک مبدأ باز شوند؛ فعلاً کاتالوگ نمونه فعال است.');return}
+  if(typeof window.opener.getWorkoutPlannerContext!=='function'){setStatus('پل امن پنل مربی پیدا نشد؛ کاتالوگ نمونه فعال است و هیچ درخواست ذخیره‌ای ارسال نمی‌شود.');return}
+  const context=window.opener.getWorkoutPlannerContext(),client=context&&context.supabase;
+  if(!client||typeof client.from!=='function'){setStatus('اتصال احرازشده پنل در دسترس نیست؛ کاتالوگ نمونه فعال است.');return}
+  const [sharedResult,personalResult]=await Promise.all([
+   client.from('exercises').select('id,name,category,muscle_group,equipment,instructions').order('name',{ascending:true}),
+   client.from('trainer_exercises').select('id,name,target_muscle,category,equipment,level,coach_note').order('name',{ascending:true})
+  ]);
+  if(sharedResult.error) throw new Error('خواندن بانک عمومی ناموفق بود: '+sharedResult.error.message);
+  if(personalResult.error) throw new Error('خواندن بانک اختصاصی مربی ناموفق بود: '+personalResult.error.message);
+  const shared=sharedResult.data||[],personal=personalResult.data||[];
+  if(!shared.length&&!personal.length){setStatus('بانک واقعی خالی یا غیرقابل‌دسترسی است؛ کاتالوگ نمونه حفظ شد.');return}
+  const curatedByName=new Map();
+  curatedCatalog.forEach(item=>{const key=normalizeExerciseName(item.name);if(key&&!curatedByName.has(key))curatedByName.set(key,item)});
+  const mapped=[];
+  const addRows=(rows,source)=>{
+   rows.forEach(row=>{
+    const name=String(row.name||'').trim();if(!name)return;
+    const exact=curatedByName.get(normalizeExerciseName(name));
+    const raw=source==='بانک اختصاصی مربی'?(row.target_muscle||row.category):(row.muscle_group||row.category);
+    const targets=exact?[...exact.primary]:coarseMuscleTargets(raw);
+    const secondary=exact?[...exact.secondary]:[];
+    const item={
+     id:(source==='بانک عمومی'?'public-':'trainer-')+String(row.id),
+     sourceId:row.id,source,
+     name,equip:String(row.equipment|| (exact&&exact.equip)||'وسیله ثبت نشده'),
+     icon:exact?exact.icon:'🏋️',
+     primary:targets,secondary,
+     level:String(row.level||(exact&&exact.level)||'نامشخص'),
+     pattern:exact?exact.pattern:('نگاشت گروهی · '+String(raw||'دسته نامشخص')),
+     equipmentType:/دمبل|هالتر/.test(String(row.equipment||''))?'وزنه آزاد':/کابل/.test(String(row.equipment||''))?'کابل':/دستگاه/.test(String(row.equipment||''))?'دستگاه':/کش/.test(String(row.equipment||''))?'کش':'نامشخص',
+     chain:exact?exact.chain:'نیازمند بازبینی',
+     laterality:exact?exact.laterality:'در بانک ثبت نشده',
+     executionCue:String(row.instructions||row.coach_note||(exact&&exact.executionCue)||'راهنمای اجرا در منبع ثبت نشده است.'),
+     commonError:exact?exact.commonError:'خطای رایج در منبع ثبت نشده است.',
+     mappingNote:exact?'نام حرکت با کاتالوگ ممیزی‌شده تطبیق داده شد؛ نگاشت اصلی/کمکی از همان رکورد آموزشی گرفته شده است.':'نگاشت فقط از گروه عضلانی/دسته ثبت‌شده در بانک واقعی استخراج شده؛ عضله اصلی و کمکیِ دقیق هنوز تأیید علمی نشده است.',
+     rawMuscle:String(raw||'ثبت نشده')
+    };
+    mapped.push(item);
+   });
+  };
+  addRows(shared,'بانک عمومی');addRows(personal,'بانک اختصاصی مربی');
+  if(!mapped.length){setStatus('رکورد قابل‌نمایشی پیدا نشد؛ کاتالوگ نمونه حفظ شد.');return}
+  const selectedNames=[...chosenExercises.values()].map(x=>normalizeExerciseName(x.name));
+  catalog=mapped;
+  chosenExercises.clear();exerciseSettings.clear();editingId=null;
+  selectedNames.forEach(name=>{const matches=catalog.filter(x=>normalizeExerciseName(x.name)===name);if(matches.length===1)chosenExercises.set(matches[0].id,matches[0])});
+  rebuildLiveFilters();persistDraft();renderAll();runCatalogAudit();
+  const exactCount=mapped.filter(x=>!x.pattern.startsWith('نگاشت گروهی')).length;
+  const duplicateNames=mapped.length-new Set(mapped.map(x=>normalizeExerciseName(x.name))).size;
+  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد با نگاشت قبلی تطبیق خورد، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد. هیچ رکوردی نوشته یا ویرایش نشد.');
+ }catch(error){setStatus('اتصال انجام نشد: '+(error&&error.message?error.message:String(error))+'؛ کاتالوگ نمونه باقی ماند. هیچ داده‌ای تغییر نکرد.')}
+}
+
 function renderAll(){renderMuscles();renderBank();renderQueue()}
-document.getElementById('front').onclick=()=>{view='front';persistDraft();renderMuscles()};document.getElementById('back').onclick=()=>{view='back';persistDraft();renderMuscles()};document.getElementById('exerciseSearch').oninput=renderBank;['patternFilter','equipmentFilter','levelFilter'].forEach(id=>document.getElementById(id).onchange=renderBank);document.getElementById('exportPlan').onclick=exportDraft;document.getElementById('allFilter').onclick=()=>{filter='all';document.getElementById('allFilter').classList.add('active');document.getElementById('primaryFilter').classList.remove('active');renderBank()};document.getElementById('primaryFilter').onclick=()=>{filter='primary';document.getElementById('primaryFilter').classList.add('active');document.getElementById('allFilter').classList.remove('active');renderBank()};populateFilters();restoreDraft();renderAll();runCatalogAudit();
+document.getElementById('front').onclick=()=>{view='front';persistDraft();renderMuscles()};document.getElementById('back').onclick=()=>{view='back';persistDraft();renderMuscles()};document.getElementById('exerciseSearch').oninput=renderBank;['patternFilter','equipmentFilter','levelFilter'].forEach(id=>document.getElementById(id).onchange=renderBank);document.getElementById('exportPlan').onclick=exportDraft;document.getElementById('allFilter').onclick=()=>{filter='all';document.getElementById('allFilter').classList.add('active');document.getElementById('primaryFilter').classList.remove('active');renderBank()};document.getElementById('primaryFilter').onclick=()=>{filter='primary';document.getElementById('primaryFilter').classList.add('active');document.getElementById('allFilter').classList.remove('active');renderBank()};populateFilters();restoreDraft();renderAll();runCatalogAudit();connectLiveExerciseBank();
 </script></body></html>
