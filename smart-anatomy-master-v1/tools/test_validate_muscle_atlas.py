@@ -71,6 +71,32 @@ class ValidateAtlasTests(unittest.TestCase):
         self.assertTrue(report["ok"], report["errors"])
         self.assertTrue(any("duplicate triangle" in item for item in report["warnings"]))
 
+
+    def test_explicit_concept_ids_validate_only_requested_meshes(self) -> None:
+        atlas = {
+            "version": "synthetic-test",
+            "chunks": [{"url": "/models/body-0.bin", "bytes": 48}],
+            "parts": [
+                {"id": "TRAP-R", "conceptId": "FMA33586", "system": "muscular", "chunk": 0, "positions": 0, "indices": 36, "vertexCount": 3, "indexCount": 3},
+                {"id": "TRAP-L", "conceptId": "FMA33587", "system": "muscular", "chunk": 0, "positions": 0, "indices": 36, "vertexCount": 3, "indexCount": 3},
+                {"id": "OTHER", "conceptId": "FMA00000", "system": "muscular", "chunk": 0, "positions": 0, "indices": 36, "vertexCount": 3, "indexCount": 3},
+            ],
+        }
+        payload = struct.pack("<9f", *self.vertices) + struct.pack("<3I", *self.indices)
+        atlas["chunks"][0]["bytes"] = len(payload)
+        self.atlas_path.write_text(json.dumps(atlas), encoding="utf-8")
+        (self.chunks / "body-0.bin").write_bytes(payload)
+        report = validate_atlas(self.atlas_path, self.chunks, "male", {"FMA33586", "FMA33587"})
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["selectedMeshes"], 2)
+        self.assertEqual(report["validatedMeshes"], 2)
+
+    def test_unknown_concept_id_is_rejected(self) -> None:
+        self.write_fixture()
+        report = validate_atlas(self.atlas_path, self.chunks, "female", {"FMA99999"})
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("absent from manifest" in item for item in report["errors"]))
+
     def test_wrong_kind_does_not_silently_validate(self) -> None:
         self.write_fixture()
         report = validate_atlas(self.atlas_path, self.chunks, "male")
