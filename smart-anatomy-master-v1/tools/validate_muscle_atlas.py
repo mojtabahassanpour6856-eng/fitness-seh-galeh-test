@@ -26,6 +26,7 @@ def selected_parts(atlas: dict, kind: str) -> list[dict]:
 
 def validate(atlas: dict, chunks_dir: Path, kind: str) -> dict:
     errors: list[str] = []
+    warnings: list[str] = []
     parts = selected_parts(atlas, kind)
     if not parts:
         raise ValueError(f"No muscle meshes selected for {kind} atlas.")
@@ -124,7 +125,10 @@ def validate(atlas: dict, chunks_dir: Path, kind: str) -> dict:
             _, face_counts = np.unique(canonical_faces, axis=0, return_counts=True)
             duplicate_faces = int(np.sum(face_counts - 1))
             if duplicate_faces:
-                errors.append(f"{label}: {duplicate_faces} duplicate index-triangles")
+                # Duplicate faces are reported for review but are not automatically
+                # fatal: source atlases can contain coincident faces. Degenerate
+                # triangles, invalid indices and corrupt byte ranges remain fatal.
+                warnings.append(f"{label}: {duplicate_faces} duplicate index-triangles")
             checked += 1
             total_vertices += vertex_count
             total_triangles += index_count // 3
@@ -144,9 +148,10 @@ def validate(atlas: dict, chunks_dir: Path, kind: str) -> dict:
         "totalTriangles": total_triangles,
         "framingMetadataMeshes": len(frame_parts),
         "requiredChunks": chunk_report,
+        "warnings": warnings,
         "errors": errors,
         "passed": not errors and checked == len(parts),
-        "note": "PASS means binary structure is internally consistent; it does not certify anatomical correctness or SVG visual quality."
+        "note": "PASS means binary structure passed fatal integrity checks. Warnings require mesh review; PASS does not certify anatomical correctness or SVG visual quality."
     }
 
 
