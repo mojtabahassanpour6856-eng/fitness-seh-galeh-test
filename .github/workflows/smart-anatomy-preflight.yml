@@ -47,7 +47,7 @@ jobs:
       - name: Run offline unit tests
         working-directory: smart-anatomy-master-v1/tools
         run: |
-          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py test_audit_chest_mesh_geometry.py test_audit_body_surface.py test_audit_chest_surface_fit.py test_audit_chest_skin_distance.py
+          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py test_audit_chest_mesh_geometry.py test_audit_body_surface.py test_audit_chest_surface_fit.py test_audit_chest_skin_distance.py test_audit_chest_component_distance.py
 
       - name: Download selected male meshes
         run: |
@@ -83,6 +83,10 @@ jobs:
       - name: Measure unsigned 3D distance from all six chest meshes to the actual skin triangles
         run: |
           python smart-anatomy-master-v1/tools/audit_chest_skin_distance.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-skin-distance-3d.json
+
+      - name: Audit connected components of all six chest meshes against skin
+        run: |
+          python smart-anatomy-master-v1/tools/audit_chest_component_distance.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-component-skin-distance-3d.json
 
       - name: Validate female binary geometry
         run: |
