@@ -218,3 +218,13 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - The four-view candidate SVGs remain artifact-only QA assets.
 - Protected `smart-anatomy-master-v1/index.html` SHA re-fetched after run 27: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; expected `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
 - Reference preview remains https://mojtabahassanpour6856-eng.github.io/fitness-seh-galeh-test/smart-anatomy-master-v1/ .
+
+
+## Body-surface acquisition groundwork — 2026-12-01
+- Following run 27, extended `tools/fetch_atlas_chunks.py` with an opt-in `--include-integumentary` mode for the male atlas only. It adds manifest parts whose system is exactly `integumentary`, calculates only the referenced body chunk set, checks exact byte counts, and writes a separate `surface-download-report.json` so the existing muscle download report is not overwritten.
+- Added regression coverage in `tools/test_fetch_atlas_chunks.py` for selective male surface-chunk planning and rejection of the female surface mode.
+- Updated `.github/workflows/smart-anatomy-preflight.yml` to acquire the actual male integumentary chunks after the existing male muscle chunks and include the separate acquisition report in the artifact. No body-surface binary is yet claimed downloaded or validated until the new run's artifact/report is inspected.
+- Commits: `072387174f5834f4e370fc125b2cc9a4236d5ffd` (acquisition option), `f46c279e1330a0f32330c53675bdcfb736768543` (workflow), `6e02d568dfa816114cf238680a8bf93e4c8c47ba` (chunk-plan propagation), `733ce51082610d5c0ea8b8a5b68e9218c7fd6693` (tests), `c6b557c95e5ff3a0e1c85fc9b24486728fcaa13b` (male-only guard).
+- The GitHub connector's commit-run lookup returned no runs for the latest direct push (the endpoint is PR-trigger-filtered); this is NOT evidence that Actions passed or failed. The new tests and actual surface download remain unverified pending a push-triggered Actions run and artifact inspection.
+- The active preview page was re-fetched after these commits: `smart-anatomy-master-v1/index.html` blob SHA remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+- Next gate: verify the push-triggered workflow; inspect the surface acquisition report to learn exact mesh count/chunk volume; validate surface binary offsets/topology; then implement a shared-camera silhouette rasterizer and quantitative chest-mask containment/overlap report. Do not approve any of the six chest meshes or modify the gallery.
