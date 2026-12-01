@@ -504,7 +504,7 @@ const armScientificAudit=new Map([
  ['پشت بازو سیم کش نشسته از پشت سر',[['سه‌سر بازویی (پشت بازو)'],['عضلات تثبیت‌کننده شانه'],'اکستنشن آرنج بالای سر با کابل نشسته','قرارگیری بالای سر سر بلند سه‌سر را در طول بیشتری قرار می‌دهد؛ کابل مسیر مقاومت را در دامنه حفظ می‌کند.']],
  ['پشت بازو دمبل خوابیده تک',[['سه‌سر بازویی (پشت بازو)'],['عضلات تثبیت‌کننده شانه'],'اکستنشن تک‌دست آرنج خوابیده','سه‌سر محرک اصلی است؛ از حرکت‌دادن بازو برای جبران خودداری شود.']],
  ['پشت بازو دمبل تک روی سر',[['سه‌سر بازویی (پشت بازو)'],['عضلات تثبیت‌کننده شانه'],'اکستنشن تک‌دست آرنج بالای سر','سر بلند سه‌سر در وضعیت کشیده‌تری قرار می‌گیرد؛ سه سر عضله همچنان با هم کار می‌کنند.']]
-].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[secondary],pattern,note,level:'audited'}]}));
+].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:(Array.isArray(secondary)?secondary:[secondary]).filter(x=>! /تثبیت‌کننده|ساعد و گیرش/.test(x)).map(x=>x==='سینه بزرگ'?'میان‌سینه':x==='عضلات انگشتان'?'خم‌کننده‌های ساعد':x),pattern,note,level:'audited'}]}));
 
 async function connectLiveExerciseBank(){
  const status=document.getElementById('liveBankStatus');
