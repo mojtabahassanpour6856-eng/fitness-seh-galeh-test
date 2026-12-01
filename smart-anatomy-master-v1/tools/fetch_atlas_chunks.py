@@ -21,7 +21,14 @@ DEFAULT_BASES = {
 ALLOWED_HOSTS = {"raw.githubusercontent.com"}
 
 
-def selected_parts(atlas: dict, kind: str) -> list[dict]:
+def selected_parts(atlas: dict, kind: str,
+                   concept_ids: set[str] | None = None) -> list[dict]:
+    if concept_ids:
+        available = {str(p.get("conceptId", "")) for p in atlas["parts"]}
+        missing = sorted(concept_ids - available)
+        if missing:
+            raise ValueError("Requested conceptId(s) absent from manifest: " + ", ".join(missing))
+        return [p for p in atlas["parts"] if str(p.get("conceptId", "")) in concept_ids]
     if kind == "male":
         return [
             p for p in atlas["parts"]
@@ -31,10 +38,11 @@ def selected_parts(atlas: dict, kind: str) -> list[dict]:
     return [p for p in atlas["parts"] if p.get("system") == "donor-muscle"]
 
 
-def required_chunks(atlas: dict, kind: str) -> list[dict]:
+def required_chunks(atlas: dict, kind: str,
+                    concept_ids: set[str] | None = None) -> list[dict]:
     if not isinstance(atlas.get("parts"), list) or not isinstance(atlas.get("chunks"), list):
         raise ValueError("Manifest must contain parts and chunks arrays.")
-    parts = selected_parts(atlas, kind)
+    parts = selected_parts(atlas, kind, concept_ids)
     if not parts:
         raise ValueError(f"No muscle meshes selected for kind={kind}.")
     indexes = sorted({int(part["chunk"]) for part in parts})
@@ -91,11 +99,12 @@ def download_chunk(base_url: str, filename: str, expected_bytes: int,
 
 
 def fetch_chunks(atlas_path: Path, output_dir: Path, kind: str,
-                 base_url: str | None = None) -> dict:
+                 base_url: str | None = None,
+                 concept_ids: set[str] | None = None) -> dict:
     atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
     base = base_url or DEFAULT_BASES[kind]
     report = {"kind": kind, "manifest": str(atlas_path), "downloaded": [], "errors": []}
-    for item in required_chunks(atlas, kind):
+    for item in required_chunks(atlas, kind, concept_ids):
         try:
             path = download_chunk(base, item["filename"], item["bytes"], output_dir)
             report["downloaded"].append({
@@ -104,7 +113,7 @@ def fetch_chunks(atlas_path: Path, output_dir: Path, kind: str,
         except Exception as exc:
             report["errors"].append(f"{item['filename']}: {exc}")
             break
-    report["ok"] = not report["errors"] and len(report["downloaded"]) == len(required_chunks(atlas, kind))
+    report["ok"] = not report["errors"] and len(report["downloaded"]) == len(required_chunks(atlas, kind, concept_ids))
     return report
 
 
@@ -114,9 +123,10 @@ def main() -> int:
     parser.add_argument("--atlas", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--base-url", help="Optional HTTPS raw.githubusercontent.com models directory.")
+    parser.add_argument("--concept-id", action="append", dest="concept_ids", help="Select only this atlas conceptId; repeat for multiple structures.")
     args = parser.parse_args()
     try:
-        report = fetch_chunks(args.atlas, args.out, args.kind, args.base_url)
+        report = fetch_chunks(args.atlas, args.out, args.kind, args.base_url, set(args.concept_ids or []))
     except Exception as exc:
         report = {"ok": False, "errors": [str(exc)]}
     print(json.dumps(report, ensure_ascii=False, indent=2))
