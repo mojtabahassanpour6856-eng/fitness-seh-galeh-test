@@ -13707,6 +13707,9 @@ window.sehResetTurnstile=function(){};
   document.addEventListener('click',async function(ev){
     var button=ev.target&&ev.target.closest?ev.target.closest('#coachLoginBox button'):null;
     if(!button)return;
+    /* The newer connected-auth capture bridge owns coach login. Do not let this
+       legacy document-capture handler launch a competing login request. */
+    if(window.__sehCoachLoginClickBridge)return;
     ev.preventDefault();
     ev.stopPropagation();
     ev.stopImmediatePropagation();
