@@ -44,3 +44,16 @@ Do not reuse the existing male SVG coordinates as female coordinates. The next e
 - BodyParts3D 4.0 attribution and license information: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
 
 License note: the atlas identifies BodyParts3D 4.0 as CC BY 4.0 and requests attribution. Preserve attribution and note modifications if these fitted meshes are redistributed.
+
+
+## Current application inventory — 2026-12-02
+
+A direct parse of `smart-anatomy-master-v1/index.html` on this branch confirms:
+
+- `male-back`: six independent trapezius regions already exist, with source IDs FJ1520/FJ1520M, FJ1554/FJ1554M and FJ1521/FJ1521M, grouped as lower/middle/upper.
+- `female-back`: still contains four legacy trapezius paths, all with group `TRAPEZIUS` and side `CENTER`; none has a `sourceId`. They are not yet six independently selectable regions.
+- Therefore female selection must not be relabelled as six heads until the female fitted GLB meshes are extracted and mapped. The male implementation remains unchanged.
+
+The atlas page documents the female fitted muscle file as 348 parts / 718,420 triangles and reports 0.0% of its fitted muscle surface outside the female skin. It explicitly describes BodyParts3D geometry as fitted to a female reference body, not a female-specific scan. This distinction must remain in attribution and review.
+
+**Current gate:** the source file's public page lists its relative asset name and checksum prefix but does not expose a directly retrievable asset URL in the parsed page text. No guessed URL or synthetic SVG geometry has been added. Next engineering action is to resolve the actual asset URL from the atlas viewer's script/config, download and verify SHA-256, then extract the six source IDs and project them against the existing female-back SVG coordinate frame.
