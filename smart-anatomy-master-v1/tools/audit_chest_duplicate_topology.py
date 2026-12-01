@@ -50,7 +50,7 @@ def classify(points: np.ndarray, faces: np.ndarray) -> dict:
         comps=sorted({component_ids[roots[i]] for i in ids})
         if len(comps)==1: same+=1; classification="same_connected_component"
         else: across+=1; classification="multiple_connected_components"
-        duplicate_details.append({"coordinate":list(groups_key) if False else [float(v) for v in points[ids[0]]],"vertex_ids":sorted(ids),"component_representatives":comps,"classification":classification})
+        duplicate_details.append({"coordinate":[float(v) for v in points[ids[0]]],"vertex_ids":sorted(ids),"component_representatives":comps,"classification":classification})
         s=set(ids)
         if any(len(s.intersection(face))>1 for face in face_sets): coface+=1
     return {
