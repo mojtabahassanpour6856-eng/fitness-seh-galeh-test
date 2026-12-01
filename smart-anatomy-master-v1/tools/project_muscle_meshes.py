@@ -166,6 +166,7 @@ def main() -> None:
                         help="Directory containing the manifest's binary chunk files")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--kind", choices=("male", "female"), required=True)
+    parser.add_argument("--concept-id", action="append", dest="concept_ids", help="Project only this atlas conceptId; repeat for multiple structures.")
     args = parser.parse_args()
 
     atlas = json.loads(args.atlas.read_text(encoding="utf-8"))
@@ -174,10 +175,16 @@ def main() -> None:
         frame_parts = [p for p in atlas["parts"]
                        if p.get("system") in ("skeletal", "muscular", "donor-muscle")]
 
-    if args.kind == "male":
-        parts = [p for p in atlas["parts"]
-                 if p.get("system") == "muscular"
-                 or p.get("conceptId") in EXTRA_MALE_FMA]
+    if args.concept_ids:
+        requested = set(args.concept_ids)
+        available = {str(p.get("conceptId", "")) for p in atlas["parts"]}
+        missing = sorted(requested - available)
+        if missing:
+            raise ValueError("Requested conceptId(s) absent from manifest: " + ", ".join(missing))
+        parts = [p for p in atlas["parts"] if str(p.get("conceptId", "")) in requested]
+        source_label = "Selected " + args.kind + " atlas structures: " + ", ".join(sorted(requested))
+    elif args.kind == "male":
+        parts = [p for p in atlas["parts"] if p.get("system") == "muscular" or p.get("conceptId") in EXTRA_MALE_FMA]
         source_label = "BodyParts3D 4.0 adult-male reference"
     else:
         parts = [p for p in atlas["parts"] if p.get("system") == "donor-muscle"]
