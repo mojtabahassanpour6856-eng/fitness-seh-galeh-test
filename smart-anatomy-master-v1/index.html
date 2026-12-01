@@ -330,20 +330,26 @@ function normalizeExerciseName(value){
  return String(value||'').normalize('NFKC').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\u200c\s]+/g,' ').replace(/[ـًٌٍَُِّْ]/g,'').trim().toLocaleLowerCase('fa');
 }
 function coarseMuscleTargets(raw){
- const s=String(raw||'').toLocaleLowerCase('fa');
- const front=groups.front.left.concat(groups.front.right).map(x=>x[0]);
- const back=groups.back.left.concat(groups.back.right).map(x=>x[0]);
- if(/جلو\s*بازو|دوسر|biceps/.test(s)) return ['دوسر بازویی (جلو بازو)','براکیالیس'];
- if(/پشت\s*بازو|سه\s*سر|triceps/.test(s)) return ['سه‌سر بازویی (پشت بازو)'];
- if(/سینه|chest|pectoral/.test(s)) return ['بالاسینه','میان‌سینه','زیرسینه'];
- if(/سرشانه|شانه|shoulder|deltoid/.test(s)) return ['سرشانه قدامی','سرشانه جانبی','سرشانه خلفی'];
- if(/باسن|glute/.test(s)) return ['سرینی بزرگ','سرینی میانی','سرینی کوچک'];
- if(/همسترینگ|پشت ران|hamstring/.test(s)) return ['همسترینگ'];
- if(/ساق|calf/.test(s)) return ['دوقلوی ساق','نعلی ساق','درشت‌نی قدامی (جلوساق)'];
- if(/شکم|پهلو|مورب|abs|core/.test(s)) return ['راست شکمی','مورب خارجی شکم','مورب داخلی شکم','عرضی شکم'];
- if(/پشت|زیربغل|لات|back|latissimus|trapezius/.test(s)) return ['پشتی بزرگ (زیر بغل)','ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی','متوازی‌الأضلاع','سرشانه خلفی'];
- if(/پا|ران|leg|quad|quadriceps|adductor/.test(s)) return ['چهارسر ران','نزدیک‌کننده‌های ران','خیاطه','خم‌کننده‌های ران (ایلیوپسواس)','همسترینگ','سرینی بزرگ','دوقلوی ساق'];
- if(/ساعد|forearm/.test(s)) return ['خم‌کننده‌های ساعد','بازکننده‌های ساعد'];
+ const s=String(raw||'').toLocaleLowerCase('fa').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک');
+ // نگاشت گروهی فقط وقتی انجام می‌شود که خود فیلد، ناحیه/عضله مشخصی را نام ببرد.
+ // دسته‌های کلی مثل «پا»، «سینه»، «پشت»، «سرشانه» و «شکم» عمداً مبهم می‌مانند.
+ if(/بالا\s*سینه|سینه\s*بالا|upper\s*chest/.test(s)) return ['بالاسینه'];
+ if(/میان\s*سینه|وسط\s*سینه|سینه\s*میانی|mid\s*chest/.test(s)) return ['میان‌سینه'];
+ if(/زیر\s*سینه|پایین\s*سینه|سینه\s*پایین|lower\s*chest/.test(s)) return ['زیرسینه'];
+ if(/جلو\s*بازو|دوسر\s*بازویی|biceps/.test(s)) return ['دوسر بازویی (جلو بازو)'];
+ if(/پشت\s*بازو|سه\s*سر\s*بازویی|triceps/.test(s)) return ['سه‌سر بازویی (پشت بازو)'];
+ if(/سرشانه\s*قدامی|دلتوئید\s*قدامی|anterior\s*deltoid/.test(s)) return ['سرشانه قدامی'];
+ if(/سرشانه\s*جانبی|دلتوئید\s*جانبی|lateral\s*deltoid/.test(s)) return ['سرشانه جانبی'];
+ if(/سرشانه\s*خلفی|دلتوئید\s*خلفی|posterior\s*deltoid/.test(s)) return ['سرشانه خلفی'];
+ if(/سرینی\s*بزرگ|gluteus\s*maximus/.test(s)) return ['سرینی بزرگ'];
+ if(/سرینی\s*میانی|gluteus\s*medius/.test(s)) return ['سرینی میانی'];
+ if(/سرینی\s*کوچک|gluteus\s*minimus/.test(s)) return ['سرینی کوچک'];
+ if(/همسترینگ|پشت\s*ران|hamstring/.test(s)) return ['همسترینگ'];
+ if(/چهارسر\s*ران|جلوران|quadriceps|quads/.test(s)) return ['چهارسر ران'];
+ if(/دوقلوی\s*ساق|گاستروکنمیوس|gastrocnemius/.test(s)) return ['دوقلوی ساق'];
+ if(/نعلی\s*ساق|سولئوس|soleus/.test(s)) return ['نعلی ساق'];
+ if(/خم\s*کننده.*ساعد|forearm\s*flexor/.test(s)) return ['خم‌کننده‌های ساعد'];
+ if(/بازکننده.*ساعد|forearm\s*extensor/.test(s)) return ['بازکننده‌های ساعد'];
  return [];
 }
 
