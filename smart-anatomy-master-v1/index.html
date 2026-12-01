@@ -333,7 +333,7 @@ const legScientificAudit=new Map([
  ['بالا آوردن پنجه پا با دمبل (جلوی ساق)',['درشت‌نی قدامی (جلوساق)',[], 'دورسی‌فلکشن مچ پا','دورسی‌فلکشن مچ پا عمدتاً تیبیالیس قدامی را هدف می‌گیرد؛ مهار وزنه باید ایمن باشد.']],
  ['کیک ساید',['سرینی میانی','سرینی کوچک','دورکردن ران','اگر منظور حرکت کیک به پهلو/ابداکشن ران باشد، سرینی میانی و کوچک محرک‌اند؛ نام کوتاه و مبهم است و اجرای واقعی باید تأیید شود.']],
  ['کیک ساید سیمکش',['سرینی میانی','سرینی کوچک','دورکردن ران','در صورت اجرای ابداکشن ران با کابل، سرینی میانی و کوچک محرک‌اند؛ چرخش تنه/لگن نباید حرکت را جبران کند.']]
-].map(([name,primary,secondary,pattern,note])=>[normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[],pattern,note,level:'audited'}]));
+].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[secondary],pattern,note,level:'audited'}]}));
 
 async function connectLiveExerciseBank(){
  const status=document.getElementById('liveBankStatus');
