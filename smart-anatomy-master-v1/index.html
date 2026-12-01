@@ -653,7 +653,7 @@ const correctiveScientificAudit=new Map([
  ['نشستن و بلند شدن از صندلی بلند (زانو/قدرت عملکردی)',[['چهارسر ران','سرینی بزرگ'],['همسترینگ','سرینی میانی'],'نشستن و برخاستن چندمفصلی','چهارسر و سرینی بزرگ در برخاستن فعال‌اند؛ ارتفاع صندلی و دامنه باید با تحمل زانو هماهنگ باشد.']]
 ].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[secondary],pattern,note,level:'audited'}]}));
 
-async function connectLiveExerciseBank(){
+async async function connectLiveExerciseBank(){
  const status=document.getElementById('liveBankStatus');
  const setStatus=(message)=>{status.textContent='وضعیت بانک واقعی: '+message};
  try{
