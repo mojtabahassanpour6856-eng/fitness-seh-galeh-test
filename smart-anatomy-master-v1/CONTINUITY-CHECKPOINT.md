@@ -103,3 +103,14 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Actions execution for these latest commits is NOT verified. The available workflow-run lookup endpoint is PR-trigger-filtered and returned no runs for direct branch commits. Do not report the new tests as passed until a push-triggered run is observed.
 - Protected preview SHA rechecked: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; expected `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
 - Next: verify a push-triggered Actions run and inspect regenerated male/female inventory reports; then create the detailed per-mesh crosswalk from the regenerated artifacts, including explicit target/non-target decisions and geometric-review status. Keep every candidate blocked until visual/geometric validation.
+
+## Registry and SVG audit — Actions run 20 — 2026-12-01
+- The push-triggered workflow is now discoverable through the Actions runs API. Run #20, ID 46653250818, commit 0a0643f5b2c1fe7c0e9628e63b7043428ca51582, completed SUCCESS. All 14 substantive job steps succeeded, including offline tests, source downloads, inventory generation, binary validation, four-view SVG projection, SVG structural audit, and artifact upload.
+- Artifact ID 15490507307, digest sha256:93e1ea403ae5d3b7f292fea2bd71f4eec12aeacd2f1da0c497703806307bdb52, was downloaded and inspected locally.
+- Regenerated inventory confirms male 402 entries with side candidates 190 left / 183 right / 29 unresolved and 176 candidate pairs. Female 76 entries now parse 38 left / 38 right from HRA concept IDs and produce 36 name-normalized candidate pairs.
+- Female pairing review found two apparent biceps-femoris bilateral concepts not paired by normalized display name: VHF0003 VHF:left-BicepsFemorisLong vs VHF0041 VHF:right-BicepsFemorisLongHead; VHF0004 VHF:left-BicepsFemorisShort vs VHF0042 VHF:right-BicepsFemorisShortHead. Keep these unpaired pending source-concept and geometric review; do not auto-pair by similar names.
+- Run-20 SVG structural audit: male front/back 265/209 paths; female front/back 72/55; all unique source IDs, no missing/duplicate IDs, no points outside 1024×1536 viewBox. Tiny subpaths 7/4/1/0. This remains structural validation only, not anatomical approval.
+- Detailed audit committed at smart-anatomy-master-v1/REGISTRY-ACTIONS-RUN20-AUDIT-20261201.md, commit a973b9647d8744f21b790c3cbb9644b003202fc5.
+- All candidates remain candidate_only; none approved for coloring or exercise linking. Female upper-body coverage remains missing. Do not edit the gallery page.
+- Protected page smart-anatomy-master-v1/index.html must remain blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa; verify again after every registry commit.
+- Next: add regression tests for the two unmatched female biceps-femoris naming variants, then construct the source-ID/concept-ID review queue and inspect real geometry. No name-only approvals.
