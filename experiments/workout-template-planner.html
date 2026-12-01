@@ -100,7 +100,7 @@
 <textarea id="bulk" spellcheck="false" placeholder="ابتدا بانک حرکات شخصی مربی بارگذاری می‌شود؛ سپس حرکت‌ها را فقط از همان بانک انتخاب و به جلسه اضافه کن."></textarea>
 <div class="card" style="background:#fcfaf4;margin-top:10px" id="exerciseBankCard">
 <h3 style="margin-top:0">بانک حرکات آماده</h3>
-<p class="muted">گروه عضلانی را انتخاب یا نام حرکت را جست‌وجو کن؛ با لمس حرکت، نام آن در فرم ثبت می‌شود و بعد می‌توانی جلسه، سیستم و ست‌ها را تنظیم کنی.</p>
+<p class="muted">گروه عضلانی را انتخاب یا نام حرکت را جست‌وجو کن؛ با لمس حرکت، نام آن در فرم ثبت می‌شود و بعد می‌توانی جلسه، سیستم و ست‌ها را تنظیم کنی.</p><button id="openSmartAnatomy" type="button" class="secondary" style="width:100%;margin:8px 0">بازکردن Smart Anatomy Master و بانک واقعی حرکات</button>
 <div class="row"><div class="field"><label for="bankCategory">گروه عضلانی</label><select id="bankCategory"><option value="همه">همه حرکات</option><option>سینه</option><option>پشت</option><option>پا</option><option>سرشانه</option><option>جلو بازو</option><option>پشت بازو</option><option>شکم</option><option>باسن</option><option>ساق</option></select></div>
 <div class="field"><label for="bankSearch">جست‌وجوی حرکت</label><input id="bankSearch" placeholder="مثلاً اسکوات یا پرس سینه"></div></div>
 <div id="exerciseBank" class="row" style="margin-top:10px" aria-live="polite"></div><div class="row no-print" style="margin-top:8px"><button id="selectVisibleBankForAdd" type="button" class="secondary">انتخاب همه نتایج برای افزودن</button></div><div class="row" style="margin-top:10px;align-items:end"><div class="field"><label for="bankBulkSession">جلسه مقصد افزودن گروهی</label><select id="bankBulkSession"><option value="1">جلسه ۱</option><option value="2">جلسه ۲</option><option value="3">جلسه ۳</option><option value="4">جلسه ۴</option><option value="5">جلسه ۵</option><option value="6">جلسه ۶</option></select></div><button id="addSelectedBankExercises" type="button">افزودن حرکت‌های انتخاب‌شده به جلسه</button></div><div class="row" style="margin-top:10px"><button id="groupSelectedExercises" type="button">گروه‌بندی حرکات انتخاب‌شده</button><button id="clearSelectedExercises" type="button" class="secondary">پاک‌کردن انتخاب‌ها</button></div><p class="muted">برای ساخت گروه، دقیقاً ۲ حرکت برای سوپرست، ۳ حرکت برای تری‌ست یا ۴ حرکت برای جاینت‌ست تیک بزن؛ ترتیب انتخاب، ترتیب نمایش حرکت‌هاست. جلسه و جزئیات از فرم افزودن سریع گرفته می‌شود.</p><p id="bankStatus" class="muted" role="status"></p></div>
@@ -134,6 +134,20 @@
 <script>
 (function(){
 const $=id=>document.getElementById(id);
+// پل فقط‌خواندنی برای انتقال زمینه ورود مربی و شاگرد به Smart Anatomy.
+window.getWorkoutPlannerContext=function(){
+ try{
+  if(!window.opener||window.opener.closed||window.opener.location.origin!==location.origin)return null;
+  if(typeof window.opener.getWorkoutPlannerContext!=='function')return null;
+  return window.opener.getWorkoutPlannerContext();
+ }catch(e){return null;}
+};
+$('openSmartAnatomy').addEventListener('click',()=>{
+ const context=window.getWorkoutPlannerContext();
+ if(!context||!context.supabase){$('bankStatus').textContent='اتصال احرازشده پنل مربی در دسترس نیست؛ از داخل پنل مربی وارد طراح شو.';return;}
+ if(!context.traineeId){$('bankStatus').textContent='ابتدا شاگرد موردنظر را در پنل مربی انتخاب کن.';return;}
+ window.open('../smart-anatomy-master-v1/','_blank');
+});
 const example=$('bulk').value;
 function hint(){const g=$('gender').value; $('templateHint').textContent=g==='women'?'قالب خانم‌ها انتخاب شده؛ این انتخاب فقط برچسب قالب است و نسخه تمرین یا شدت را خودکار تغییر نمی‌دهد.':'قالب آقایان انتخاب شده؛ حرکات و شدت بر اساس نیاز شاگرد باید توسط مربی تنظیم شود.';}
 function n(){return Number($('count').value)||4}
