@@ -74,15 +74,51 @@ function chestClipDefs(sex){
  for(const side of ["left","right"]) keys.forEach((key,i)=>{defs+='<clipPath id="chest-'+sex+'-'+side+'-'+key+'" clipPathUnits="userSpaceOnUse"><path d="'+source[side][i]+'"></path></clipPath>';});
  return defs+"</defs>";
 }
+function trapeziusClipDefs(sex){
+ const regions=sex==="male"?{
+  left:[
+   "M500 205 C480 232 452 260 423 278 C407 288 397 298 393 311 C425 320 465 335 507 350 L507 300 C505 265 503 232 500 205 Z",
+   "M393 311 C425 320 465 335 507 350 L507 422 C469 405 431 391 401 380 C395 359 392 335 393 311 Z",
+   "M401 380 C431 391 469 405 507 422 L507 540 C474 511 438 483 409 455 C405 430 402 404 401 380 Z"
+  ]
+ }:{
+  left:[
+   "M500 225 C482 244 457 263 435 277 C419 287 410 296 407 308 C435 317 469 332 501 345 L501 295 C500 270 500 245 500 225 Z",
+   "M407 308 C435 317 469 332 501 345 L501 414 C470 400 438 388 414 378 C409 357 407 332 407 308 Z",
+   "M414 378 C438 388 470 400 501 414 L501 518 C475 495 447 468 421 445 C417 423 415 400 414 378 Z"
+  ]
+ };
+ const names=["upper","middle","lower"];
+ let defs="<defs>";
+ names.forEach((name,index)=>{
+  const d=regions.left[index];
+  defs+='<clipPath id="trapezius-'+sex+'-left-'+name+'" clipPathUnits="userSpaceOnUse"><path d="'+d+'"></path></clipPath>';
+  defs+='<clipPath id="trapezius-'+sex+'-right-'+name+'" clipPathUnits="userSpaceOnUse"><path transform="translate(1024 0) scale(-1 1)" d="'+d+'"></path></clipPath>';
+ });
+ return defs+"</defs>";
+}
 function renderAnatomyFigure(sex,side){
  const d=V11_DATA[sex+"-"+side];
  let out='<svg viewBox="0 0 1024 1536" role="img" aria-label="'+(sex==="male"?"بدن مرد":"بدن زن")+' '+(side==="front"?"نمای جلو":"نمای پشت")+'">';
  d.outline.forEach(p=>{out+='<path class="outline" d="'+p.d+'"></path>';});
- out+=chestClipDefs(sex);
+ out+=chestClipDefs(sex)+trapeziusClipDefs(sex);
  d.muscles.forEach(m=>{
-  const group=m.group, muscleName=V11_GROUP_TO_NAME[group]||group, logicalView=V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back");
-  const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
+  const group=m.group, logicalView=V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back");
   const sourceId=m.id||"",sourceSide=(sourceId.match(/_(LEFT|RIGHT)$/)||[])[1]||"UNCLASSIFIED";
+  if(group==="TRAPEZIUS"&&side==="back"&&(sourceSide==="LEFT"||sourceSide==="RIGHT")){
+   const parts=[
+    ["upper","ذوزنقه‌ای فوقانی (کول)"],
+    ["middle","ذوزنقه‌ای میانی"],
+    ["lower","ذوزنقه‌ای تحتانی"]
+   ];
+   parts.forEach(([part,muscleName])=>{
+    const clipId="trapezius-"+sex+"-"+sourceSide.toLowerCase()+"-"+part;
+    out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-view="back" data-group="TRAPEZIUS" data-muscle-part="'+part+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب، قطعات متناظر و سمت مقابل را فعال می‌کند" clip-path="url(#'+clipId+')" d="'+m.d+'"></path>';
+   });
+   return;
+  }
+  const muscleName=V11_GROUP_TO_NAME[group]||group;
+  const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
   out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-view="'+logicalView+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
  });
  return out+'</svg>';
@@ -302,8 +338,8 @@ function renderMuscles(){
  const d=groups[view],geometryViewByName=new Map();
  Object.values(V11_DATA).forEach(entry=>entry.muscles.forEach(m=>{
   const name=V11_GROUP_TO_NAME[m.group]||m.group,logical=V11_GROUP_TO_VIEW[m.group]||(view==='front'?'front':'back');
-  if(!geometryViewByName.has(name))geometryViewByName.set(name,new Set());
-  geometryViewByName.get(name).add(logical);
+  const names=m.group==='TRAPEZIUS'&&logical==='back'?['ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی']:[name];
+  names.forEach(label=>{if(!geometryViewByName.has(label))geometryViewByName.set(label,new Set());geometryViewByName.get(label).add(logical)});
  }));
  document.getElementById('leftTitle').textContent=d.leftTitle;
  document.getElementById('rightTitle').textContent=d.rightTitle;
