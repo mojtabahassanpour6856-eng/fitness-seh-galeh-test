@@ -80,6 +80,6 @@ def main():
     p.add_argument("--out",required=True,type=Path); a=p.parse_args()
     result=run(json.loads(a.atlas.read_text()),a.chunks)
     a.out.parent.mkdir(parents=True,exist_ok=True)
-    a.out.write_text(json.dumps(result,indent=2)+"\\n")
+    a.out.write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))
 if __name__=="__main__": main()
