@@ -16,7 +16,14 @@ import numpy as np
 EXTRA_MALE_FMA = {"FMA32519", "FMA22532"}
 
 
-def selected_parts(atlas: dict[str, Any], kind: str) -> list[dict[str, Any]]:
+def selected_parts(atlas: dict[str, Any], kind: str,
+                   concept_ids: set[str] | None = None) -> list[dict[str, Any]]:
+    if concept_ids:
+        available = {str(p.get("conceptId", "")) for p in atlas["parts"]}
+        missing = sorted(concept_ids - available)
+        if missing:
+            raise ValueError("Requested conceptId(s) absent from manifest: " + ", ".join(missing))
+        return [p for p in atlas["parts"] if str(p.get("conceptId", "")) in concept_ids]
     if kind == "male":
         return [
             p for p in atlas["parts"]
@@ -30,12 +37,14 @@ def _issue(report: dict[str, Any], message: str) -> None:
     report["errors"].append(message)
 
 
-def validate_atlas(atlas_path: Path, chunks_dir: Path, kind: str) -> dict[str, Any]:
+def validate_atlas(atlas_path: Path, chunks_dir: Path, kind: str,
+                   concept_ids: set[str] | None = None) -> dict[str, Any]:
     report: dict[str, Any] = {
         "kind": kind,
         "manifest": str(atlas_path),
         "chunksDirectory": str(chunks_dir),
         "selectedMeshes": 0,
+        "requestedConceptIds": sorted(concept_ids or []),
         "validatedMeshes": 0,
         "chunkFiles": [],
         "warnings": [],
@@ -53,7 +62,7 @@ def validate_atlas(atlas_path: Path, chunks_dir: Path, kind: str) -> dict[str, A
         _issue(report, "Manifest must contain 'parts' and 'chunks' arrays.")
         return report
 
-    parts = selected_parts(atlas, kind)
+    parts = selected_parts(atlas, kind, concept_ids)
     report["selectedMeshes"] = len(parts)
     if not parts:
         _issue(report, f"No meshes selected for kind={kind}.")
@@ -180,9 +189,10 @@ def main() -> int:
     parser.add_argument("--atlas", type=Path, required=True)
     parser.add_argument("--chunks", type=Path, required=True)
     parser.add_argument("--report", type=Path, help="Optional path for a JSON report.")
+    parser.add_argument("--concept-id", action="append", dest="concept_ids", help="Validate only this conceptId; repeat for multiple structures.")
     args = parser.parse_args()
 
-    report = validate_atlas(args.atlas, args.chunks, args.kind)
+    report = validate_atlas(args.atlas, args.chunks, args.kind, set(args.concept_ids or []))
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     print(rendered)
     if args.report:
