@@ -119,6 +119,12 @@ def validate(atlas: dict, chunks_dir: Path, kind: str) -> dict:
             ))
             if degenerate:
                 errors.append(f"{label}: {degenerate} degenerate index-triangles")
+            # Detect repeated faces regardless of winding or cyclic vertex order.
+            canonical_faces = np.sort(triangles, axis=1)
+            _, face_counts = np.unique(canonical_faces, axis=0, return_counts=True)
+            duplicate_faces = int(np.sum(face_counts - 1))
+            if duplicate_faces:
+                errors.append(f"{label}: {duplicate_faces} duplicate index-triangles")
             checked += 1
             total_vertices += vertex_count
             total_triangles += index_count // 3
