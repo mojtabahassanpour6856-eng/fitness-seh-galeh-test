@@ -47,7 +47,7 @@ jobs:
       - name: Run offline unit tests
         working-directory: smart-anatomy-master-v1/tools
         run: |
-          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py
+          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py
 
       - name: Download selected male meshes
         run: |
@@ -74,6 +74,10 @@ jobs:
         run: |
           xvfb-run -a python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind male --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/generated/male
           xvfb-run -a python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind female --atlas smart-anatomy-master-v1/source/female/atlas-female.json --chunks smart-anatomy-master-v1/source/female --out smart-anatomy-master-v1/generated/female
+
+      - name: Audit generated SVG structure and viewBox bounds
+        run: |
+          python smart-anatomy-master-v1/tools/audit_projected_svg.py smart-anatomy-master-v1/generated/male/male-front.svg smart-anatomy-master-v1/generated/male/male-back.svg smart-anatomy-master-v1/generated/female/female-front.svg smart-anatomy-master-v1/generated/female/female-back.svg --out smart-anatomy-master-v1/reports/svg-geometry-audit.json
 
       - name: Upload reports and candidate SVGs
         if: always()
