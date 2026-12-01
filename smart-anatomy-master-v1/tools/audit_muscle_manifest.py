@@ -102,7 +102,7 @@ def build_report(atlas: dict, kind: str) -> dict:
         stem = row["name_source"]
         for _, pattern in SIDE_PATTERNS:
             stem = pattern.sub(" ", stem)
-        stem = re.sub(r"[_\\s()-]+", " ", stem).strip().casefold()
+        stem = re.sub(r"[_\s()-]+", " ", stem).strip().casefold()
         if stem and row["side_candidate"] in {"left", "right"}:
             by_normalized[stem].append(row)
 
@@ -145,7 +145,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     json_path = args.out / f"{args.kind}-muscle-inventory.json"
     csv_path = args.out / f"{args.kind}-muscle-inventory.csv"
-    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     fields = list(report["entries"][0]) if report["entries"] else [
         "mesh_id", "concept_id", "name_source", "system", "side_candidate",
         "region_hint", "layer", "chunk", "vertex_count", "index_count",
