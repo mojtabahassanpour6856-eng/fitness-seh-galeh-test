@@ -81,7 +81,7 @@ function renderAnatomyFigure(sex,side){
  d.muscles.forEach(m=>{
   const group=m.group, muscleName=V11_GROUP_TO_NAME[group]||group, logicalView=V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back");
   const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
-  out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-view="'+logicalView+'" data-group="'+group+'" tabindex="0" role="button" aria-label="'+muscleName+'"'+clip+' d="'+m.d+'"></path>';
+  out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-view="'+logicalView+'" data-group="'+group+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · برای انتخاب کلیک کنید"'+clip+' d="'+m.d+'"></path>';
  });
  return out+'</svg>';
 }
