@@ -57,3 +57,33 @@
 - سپس projectionهای front/back ساخته و با silhouette چهارنمای فعلی تطبیق داده شوند.
 - برای اطلس زن، HuBMAP v1.5 به‌تنهایی جایگزین مناسبی برای عضلات بدنسازی نیست: فهرست Femora Atlas تعداد ۲۲ mesh را در دسته muscular می‌شمارد که عمدتاً عضلات خارج‌چشمی، تاندون چهارسر، عضله صاف مثانه و عضلات پاپیلری قلب‌اند؛ عضلات بزرگ اندام و تنه را پوشش نمی‌دهد.
 - هیچ تغییری در صفحه فعال آناتومی یا اپ اصلی در این مرحله انجام نشده است.
+
+
+## منبع معتبر برای عضلات پایین‌تنه زن — Visible Human Female (2023)
+
+در بررسی مخزن Human Atlas جدیدتر، منبعی دقیق‌تر از HuBMAP خام برای عضلات پایین‌تنه زن پیدا شد: مقاله و داده سه‌بعدی Visible Human Female/Male از Andreassen و همکاران (Scientific Data, 2023)، با مجوز CC BY 4.0.
+
+مشخصات manifest زن در نسخه Human Atlas:
+- ۷۶ مش اختصاصی عضله پایین‌تنه، ۳۸ گروه آناتومیک دوطرفه.
+- مجموع ۱۴۵٬۸۴۷ رأس و ۲۹۱٬۳۹۰ مثلث.
+- عضلات ران، همسترینگ، نزدیک‌کننده‌ها، ساق، سرینی و عمقی لگن.
+- مش‌ها از بدن زن اهداکننده دیگری آمده‌اند و برای قرارگیری روی مرجع زن HuBMAP با استخوان‌های لگن/ران/کشکک/درشت‌نی/نازک‌نی fit شده‌اند؛ بنابراین آناتومی زنانه‌اند، اما دقیقاً متعلق به همان بدن مرجع نیستند.
+- در توضیح فنی منبع، scaleهای برازش ۰٫۹۸ تا ۱٫۰۱ و اختلاف anchorهای استخوانی ۱۷ تا ۳۶ میلی‌متر گزارش شده است.
+
+### ۳۸ گروه دوطرفه موجود
+
+Adductor brevis، Adductor longus، Adductor magnus، Biceps femoris (long/short)، Gastrocnemius (medial/lateral)، Gracilis، Plantaris، Popliteus، Rectus femoris، Sartorius، Semimembranosus، Semitendinosus، Vastus intermedius، Vastus lateralis، Vastus medialis، Extensor digitorum longus، Extensor hallucis longus، Flexor digitorum longus، Flexor hallucis longus، Peroneus longus، Soleus، Tibialis anterior، Tibialis posterior، Gluteus maximus، Gluteus medius، Gluteus minimus، Iliacus، Inferior gemellus، Obturator externus، Obturator internus، Pectineus، Piriformis، Psoas major، Quadratus femoris، Superior gemellus، Tensor fasciae latae.
+
+### اثر بر نقشه عضلات زن
+
+از عضلات موردنیاز فهرست pending ما، در منبع زن موارد زیر واقعاً مش مستقل دارند: خیاطه، درشت‌نی قدامی، نعلی، سرینی کوچک، پسواس بزرگ و خاصره‌ای. همچنین عضلات مهم دیگری مانند سرینی بزرگ/میانی، چهارسر، همسترینگ، نزدیک‌کننده‌ها و دوقلوهای ساق وجود دارند.
+
+اما این منبع **عضلات بالاتنه زن را تأمین نمی‌کند**؛ پس برای سینه، سرشانه، پشت، بازو و ساعد زن هنوز منبع مستقل معتبر لازم است. از هندسه مرد برای این بخش‌ها بدون برچسب‌گذاری صریح و اعتبارسنجی استفاده نخواهد شد.
+
+منابع:
+- مخزن و manifest: https://github.com/slorksmo/Human-Atlas
+- انتساب و روش fit: https://github.com/slorksmo/Human-Atlas/blob/main/public/ATTRIBUTION.md
+- مقاله: https://doi.org/10.1038/s41597-022-01905-2
+- داده: https://digitalcommons.du.edu/visiblehuman/1/ و https://simtk.org/projects/3d-vh-geometry
+
+این یافته فقط منبع و پوشش مش را ثبت می‌کند؛ هنوز فایل‌های مش زن دانلود/استخراج مستقل یا به SVG تبدیل نشده‌اند.
