@@ -47,7 +47,7 @@ jobs:
       - name: Run offline unit tests
         working-directory: smart-anatomy-master-v1/tools
         run: |
-          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py test_audit_chest_mesh_geometry.py test_audit_body_surface.py test_audit_chest_surface_fit.py test_audit_chest_skin_distance.py test_audit_chest_component_distance.py test_audit_chest_reverse_surface.py test_audit_chest_duplicate_topology.py
+          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py test_audit_muscle_manifest.py test_audit_projected_svg.py test_audit_chest_mesh_geometry.py test_audit_body_surface.py test_audit_chest_surface_fit.py test_audit_chest_skin_distance.py test_audit_chest_component_distance.py test_audit_chest_reverse_surface.py test_audit_chest_duplicate_topology.py test_audit_chest_surface_orientation.py
 
       - name: Download selected male meshes
         run: |
@@ -59,6 +59,10 @@ jobs:
       - name: Validate actual male integumentary surface mesh geometry
         run: |
           python smart-anatomy-master-v1/tools/audit_body_surface.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/male-body-surface-validation.json
+
+      - name: Audit winding, face normals, and edge closure for skin and six chest meshes
+        run: |
+          python smart-anatomy-master-v1/tools/audit_chest_surface_orientation.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-surface-orientation.json
 
       - name: Download selected female meshes
         run: |
