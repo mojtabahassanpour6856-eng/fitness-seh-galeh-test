@@ -66,7 +66,10 @@ jobs:
 
       - name: Classify boundary-edge graph components for skin and six chest meshes
         run: |
-          python smart-anatomy-master-v1/tools/audit_boundary_topology.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-boundary-topology.json\n      - name: Audit exact-coordinate seams across boundary vertices and edges\n        run: |\n          python smart-anatomy-master-v1/tools/audit_boundary_coordinate_seams.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-boundary-coordinate-seams.json
+          python smart-anatomy-master-v1/tools/audit_boundary_topology.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-boundary-topology.json
+      - name: Audit exact-coordinate seams across boundary vertices and edges
+        run: |
+          python smart-anatomy-master-v1/tools/audit_boundary_coordinate_seams.py --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/reports/chest-boundary-coordinate-seams.json
 
       - name: Download selected female meshes
         run: |
