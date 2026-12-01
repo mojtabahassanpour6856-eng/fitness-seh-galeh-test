@@ -53,6 +53,16 @@ class AtlasPreflightTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertTrue(any("exceeds local vertex range" in e for e in report["errors"]))
 
+    def test_duplicate_triangle_indices_fail(self):
+        duplicate_faces = np.asarray([0, 1, 2, 2, 1, 0], dtype="<u4")
+        blob = self.vertices.tobytes() + duplicate_faces.tobytes()
+        (self.root / "chunk.bin").write_bytes(blob)
+        self.atlas["chunks"][0]["bytes"] = len(blob)
+        self.atlas["parts"][0]["indexCount"] = 6
+        report = validator.validate(self.atlas, self.root, "female")
+        self.assertFalse(report["passed"])
+        self.assertTrue(any("duplicate index-triangles" in e for e in report["errors"]))
+
     def test_missing_chunk_fails_closed(self):
         (self.root / "chunk.bin").unlink()
         report = validator.validate(self.atlas, self.root, "female")
