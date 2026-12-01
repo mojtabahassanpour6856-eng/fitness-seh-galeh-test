@@ -30,6 +30,31 @@ class AtlasDownloadPlanTests(unittest.TestCase):
                          ["female-2.bin", "female-4.bin"])
         self.assertEqual(sum(x["bytes"] for x in plan), 500)
 
+    def test_male_surface_mode_includes_integumentary_chunks(self):
+        atlas = {
+            "parts": [
+                {"id": "MUSCLE", "system": "muscular", "chunk": 1},
+                {"id": "SKIN_A", "system": "integumentary", "chunk": 3},
+                {"id": "SKIN_B", "system": "integumentary", "chunk": 4},
+            ],
+            "chunks": [
+                {"url": "/models/body-0.bin", "bytes": 10},
+                {"url": "/models/body-1.bin", "bytes": 20},
+                {"url": "/models/body-2.bin", "bytes": 30},
+                {"url": "/models/body-3.bin", "bytes": 40},
+                {"url": "/models/body-4.bin", "bytes": 50},
+            ],
+        }
+        plan = downloader.required_chunks(atlas, "male", include_integumentary=True)
+        self.assertEqual([x["filename"] for x in plan],
+                         ["body-1.bin", "body-3.bin", "body-4.bin"])
+        selected = downloader.selected_parts(atlas, "male", include_integumentary=True)
+        self.assertEqual(sum(p["system"] == "integumentary" for p in selected), 2)
+
+    def test_female_surface_mode_is_not_supported(self):
+        with self.assertRaises(ValueError):
+            downloader.required_chunks(self.atlas, "female", include_integumentary=True)
+
     def test_rejects_out_of_range_chunk_index(self):
         self.atlas["parts"][0]["chunk"] = 99
         with self.assertRaises(ValueError):
