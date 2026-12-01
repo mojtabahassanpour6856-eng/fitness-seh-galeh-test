@@ -46,6 +46,17 @@ class FetchAtlasChunksTests(unittest.TestCase):
         selected = required_chunks(atlas, "female")
         self.assertEqual([x["filename"] for x in selected], ["female-13.bin", "female-14.bin"])
 
+
+    def test_explicit_concept_ids_select_only_requested_meshes(self) -> None:
+        atlas = {"parts": [{"conceptId": "FMA33586", "chunk": 1}, {"conceptId": "FMA33587", "chunk": 2}, {"conceptId": "FMA33584", "chunk": 3}], "chunks": [{"url": f"/models/chunk-{i}.bin", "bytes": i + 1} for i in range(4)]}
+        selected = required_chunks(atlas, "male", {"FMA33586", "FMA33587"})
+        self.assertEqual([x["filename"] for x in selected], ["chunk-1.bin", "chunk-2.bin"])
+
+    def test_unknown_concept_id_fails_closed(self) -> None:
+        atlas = {"parts": [{"conceptId": "FMA33586", "chunk": 0}], "chunks": [{"url": "/models/chunk-0.bin", "bytes": 1}]}
+        with self.assertRaisesRegex(ValueError, "absent from manifest"):
+            required_chunks(atlas, "male", {"FMA99999"})
+
     def test_download_writes_only_exact_size_payload(self) -> None:
         payload = b"mesh-binary"
         with tempfile.TemporaryDirectory() as td:
