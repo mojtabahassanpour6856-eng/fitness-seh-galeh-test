@@ -506,6 +506,30 @@ const armScientificAudit=new Map([
  ['پشت بازو دمبل تک روی سر',[['سه‌سر بازویی (پشت بازو)'],['عضلات تثبیت‌کننده شانه'],'اکستنشن تک‌دست آرنج بالای سر','سر بلند سه‌سر در وضعیت کشیده‌تری قرار می‌گیرد؛ سه سر عضله همچنان با هم کار می‌کنند.']]
 ].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:(Array.isArray(secondary)?secondary:[secondary]).filter(x=>! /تثبیت‌کننده|ساعد و گیرش/.test(x)).map(x=>x==='سینه بزرگ'?'میان‌سینه':x==='عضلات انگشتان'?'خم‌کننده‌های ساعد':x),pattern,note,level:'audited'}]}));
 
+/* ممیزی علمی شکم و عضلات مرکزی؛ بر اساس نام حرکت و دستور اجرای ثبت‌شده در بانک. */
+const coreScientificAudit=new Map([
+ ['شکم خلبانی',[['راست شکمی'],['خم‌کننده‌های ران (ایلیوپسواس)','عرضی شکم'],'بالا آوردن زانو/پا در حالت آویزان','راست شکمی با چرخش خلفی لگن در بخش بالایی حرکت درگیر می‌شود؛ خم‌کننده‌های ران نیز در بالا آوردن ران سهم دارند. عنوان به‌تنهایی نوع دقیق زانوبالا یا پای صاف را مشخص نمی‌کند.']],
+ ['دوچرخه خوابیده',[['راست شکمی','مورب خارجی شکم'],['مورب داخلی شکم','عرضی شکم'],'فلکشن تنه همراه چرخش متناوب','راست شکمی و مورب‌ها در خم‌کردن و چرخش تنه مشارکت دارند؛ اجرای آهسته و بدون کشیدن گردن مهم است.']],
+ ['شکم کرانچ',[['راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'فلکشن کوتاه تنه','راست شکمی هدف اصلی کرانچ استاندارد است؛ دامنه کوتاه با خم‌شدن ستون فقرات سینه‌ای، نه کشیدن گردن یا نشستن کامل.']],
+ ['شکم سیمکش',[['راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'کرانچ مقاومتی با کابل','نگاشت مشروط به اجرای کرانچ زانو‌زده/ایستاده با خم‌کردن تنه است؛ اگر حرکت در واقع چرخش کابل باشد، این نگاشت معتبر نیست.']],
+ ['شکم فلاتر کیک',[['راست شکمی'],['خم‌کننده‌های ران (ایلیوپسواس)','عرضی شکم'],'حرکت متناوب پاها در حالت خوابیده','عضلات شکم عمدتاً لگن و ستون فقرات را در برابر قوس‌برداشتن کنترل می‌کنند؛ خم‌کننده‌های ران پاها را حرکت می‌دهند. کمر باید کنترل شود.']],
+ ['پلانک',[['عرضی شکم','راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'ضد اکستنشن ایزومتریک','پلانک یک انقباض هم‌زمان چندعضله‌ای برای مقاومت در برابر بازشدن کمر است؛ عضله عرضی، راست شکمی و مورب‌ها در تثبیت تنه مشارکت دارند و هیچ‌کدام به‌تنهایی ایزوله نمی‌شوند.']],
+ ['ددباگ شکم',[['عرضی شکم','راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'ضد اکستنشن و کنترل اندام مخالف','هدف اصلی حفظ موقعیت لگن و ستون فقرات هنگام حرکت دست و پای مخالف است؛ با بازدم و دامنه‌ای اجرا شود که کمر از کنترل خارج نشود.']],
+ ['پلانک ساعد منزل',[['عرضی شکم','راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'ضد اکستنشن ایزومتریک روی ساعد','تثبیت هم‌زمان دیواره شکم در برابر اکستنشن؛ دستور بانک بر خط مستقیم بدن و انقباض شکم تأکید دارد.']],
+ ['پلانک زانو',[['عرضی شکم','راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'ضد اکستنشن ایزومتریک با اهرم کوتاه‌تر','نسخه ساده‌تر پلانک است؛ همان الگوی تثبیت تنه با بار کمتر و بدون ایزوله‌سازی یک عضله خاص.']],
+ ['کرانچ شکم منزل',[['راست شکمی'],['مورب خارجی شکم','مورب داخلی شکم'],'فلکشن کوتاه تنه','طبق دستور بانک، کتف‌ها کوتاه از زمین جدا می‌شوند؛ راست شکمی هدف اصلی و گردن بدون کشش باقی می‌ماند.']],
+ ['برد داگ',[['عرضی شکم','مورب داخلی شکم'],['مورب خارجی شکم','راست‌کننده‌های ستون فقرات'],'ضد چرخش و تثبیت لگن در حرکت دست‌وپای مخالف','تمرین پایداری تنه و لگن است، نه حرکت مستقیم عضله‌سازی شکم؛ عضلات مرکزی و راست‌کننده‌های ستون فقرات برای جلوگیری از چرخش و افت لگن هم‌انقباض می‌کنند.']],
+ ['شکم روسی',[['مورب خارجی شکم','مورب داخلی شکم'],['راست شکمی','عرضی شکم'],'چرخش تنه در حالت نشسته','مورب‌های شکم در چرخش تنه نقش برجسته دارند؛ دامنه چرخش باید از تنه کنترل شود و چرخش ناگهانی کمر یا تاب‌دادن وزنه انجام نشود.']],
+ ['پلانک با لمس شانه',[['عرضی شکم','مورب داخلی شکم'],['مورب خارجی شکم','راست شکمی'],'ضد چرخش در پلانک دست‌صاف','لمس شانه بار ضدچرخش را افزایش می‌دهد؛ عضلات مرکزی برای جلوگیری از تاب‌خوردن لگن هم‌زمان فعال می‌شوند.']],
+ ['کوهنورد',[['راست شکمی','عرضی شکم'],['مورب خارجی شکم','مورب داخلی شکم','خم‌کننده‌های ران (ایلیوپسواس)'],'فلکشن متناوب ران در وضعیت پلانک','خم‌کننده‌های ران زانو را جلو می‌آورند و عضلات مرکزی تنه را ثابت نگه می‌دارند؛ سرعت بالا فقط تا جایی مناسب است که لگن نچرخد.']],
+ ['پلانک از بغل',[['مورب خارجی شکم','مورب داخلی شکم'],['عرضی شکم','راست شکمی'],'ضد خم‌شدن جانبی ایزومتریک','مورب‌های شکم و عضلات عمقی دیواره شکم برای حفظ لگن و تنه در برابر خم‌شدن جانبی فعال‌اند؛ دو سمت بدن جداگانه از نظر زمان تحمل ارزیابی شوند.']],
+ ['خم شدن پهلو با سیم‌کش',[['مورب خارجی شکم','مورب داخلی شکم'],['راست شکمی','عرضی شکم'],'خم‌شدن جانبی تنه با مقاومت کابل','مورب‌های همان سمت در خم‌شدن جانبی مشارکت دارند؛ لگن ثابت و دامنه کنترل‌شده باشد. این حرکت به معنی ایزوله‌سازی یک لایه مورب نیست.']],
+ ['پلانک چرخیدنی',[['مورب خارجی شکم','مورب داخلی شکم'],['عرضی شکم','راست شکمی'],'ضد چرخش/چرخش کنترل‌شده تنه از پلانک','مورب‌ها در کنترل چرخش تنه نقش مهمی دارند؛ طبق دستور بانک دامنه چرخش محدود و کنترل‌شده باشد.']],
+ ['خم شدن پهلو با دمبل',[['مورب خارجی شکم','مورب داخلی شکم'],['عرضی شکم','راست شکمی'],'خم‌شدن جانبی تنه با دمبل','مورب‌های شکم در خم‌شدن جانبی مشارکت دارند؛ از وزنه سنگین، تاب‌دادن یا چرخاندن تنه پرهیز شود.']],
+ ['چرخش پهلو ایستاده',[['مورب خارجی شکم','مورب داخلی شکم'],['عرضی شکم','راست شکمی'],'چرخش کنترل‌شده تنه','مورب‌ها در چرخش تنه فعال‌اند؛ ثابت نگه‌داشتن نسبی لگن و چرخش کنترل‌شده مطابق راهنمای بانک ضروری است.']],
+ ['بالا آوردن پاهای جفت در حالت خوابیده',[['راست شکمی'],['خم‌کننده‌های ران (ایلیوپسواس)','عرضی شکم'],'فلکشن ران همراه کنترل لگن','خم‌کننده‌های ران پاها را بالا می‌آورند؛ عضلات شکم با کنترل چرخش خلفی لگن و جلوگیری از قوس بیش‌ازحد کمر نقش تثبیتی دارند.']]
+].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[secondary],pattern,note,level:'audited'}]}));
+
 async function connectLiveExerciseBank(){
  const status=document.getElementById('liveBankStatus');
  const setStatus=(message)=>{status.textContent='وضعیت بانک واقعی: '+message};
@@ -535,14 +559,15 @@ async function connectLiveExerciseBank(){
     const auditedChest=source==='بانک عمومی'&&row.category==='سینه'?chestScientificAudit.get(normalizeExerciseName(name)):null;
     const auditedShoulder=source==='بانک عمومی'&&row.category==='سرشانه'?shoulderScientificAudit.get(normalizeExerciseName(name)):null;
     const auditedArm=source==='بانک عمومی'&&['جلو بازو','پشت بازو'].includes(row.category)?armScientificAudit.get(normalizeExerciseName(name)):null;
-    const approved=audited||auditedBack||auditedChest||auditedShoulder||auditedArm||exact;
+    const auditedCore=source==='بانک عمومی'&&row.category==='شکم'?coreScientificAudit.get(normalizeExerciseName(name)):null;
+    const approved=audited||auditedBack||auditedChest||auditedShoulder||auditedArm||auditedCore||exact;
     const raw=source==='بانک اختصاصی مربی'?(row.target_muscle||row.category):(row.muscle_group||row.category);
     const targets=approved?[...approved.primary]:coarseMuscleTargets(raw);
-    if(!targets.length||(source==='بانک عمومی'&&row.category==='پشت'&&!auditedBack&&!exact)||(source==='بانک عمومی'&&row.category==='سینه'&&!auditedChest&&!exact)||(source==='بانک عمومی'&&row.category==='سرشانه'&&!auditedShoulder&&!exact)||(source==='بانک عمومی'&&['جلو بازو','پشت بازو'].includes(row.category)&&!auditedArm&&!exact)){unmappedRows++;return;}
+    if(!targets.length||(source==='بانک عمومی'&&row.category==='پشت'&&!auditedBack&&!exact)||(source==='بانک عمومی'&&row.category==='سینه'&&!auditedChest&&!exact)||(source==='بانک عمومی'&&row.category==='سرشانه'&&!auditedShoulder&&!exact)||(source==='بانک عمومی'&&['جلو بازو','پشت بازو'].includes(row.category)&&!auditedArm&&!exact)||(source==='بانک عمومی'&&row.category==='شکم'&&!auditedCore&&!exact)){unmappedRows++;return;}
     const secondary=approved?[...approved.secondary]:[];
     const item={
      id:(source==='بانک عمومی'?'public-':'trainer-')+String(row.id),
-     sourceId:row.id,source,mappingLevel:audited?'audited':auditedBack?'audited':auditedChest?'audited':auditedShoulder?'audited':auditedArm?'audited':exact?'curated':'group',
+     sourceId:row.id,source,mappingLevel:audited?'audited':auditedBack?'audited':auditedChest?'audited':auditedShoulder?'audited':auditedArm?'audited':auditedCore?'audited':exact?'curated':'group',
      name,equip:String(row.equipment|| (exact&&exact.equip)||'وسیله ثبت نشده'),
      icon:exact?exact.icon:'🏋️',
      primary:targets,secondary,
@@ -553,7 +578,7 @@ async function connectLiveExerciseBank(){
      laterality:exact?exact.laterality:'در بانک ثبت نشده',
      executionCue:String(row.instructions||row.coach_note||(exact&&exact.executionCue)||'راهنمای اجرا در منبع ثبت نشده است.'),
      commonError:exact?exact.commonError:'خطای رایج در منبع ثبت نشده است.',
-     mappingNote:audited?('ممیزی علمی اولیه بر اساس الگوی استاندارد حرکت: '+audited.note):auditedBack?('ممیزی علمی اولیه پشت بر اساس الگوی استاندارد حرکت: '+auditedBack.note):auditedChest?('ممیزی علمی اولیه سینه بر اساس الگوی استاندارد حرکت: '+auditedChest.note):auditedShoulder?('ممیزی علمی اولیه سرشانه بر اساس الگوی استاندارد حرکت: '+auditedShoulder.note):auditedArm?('ممیزی علمی اولیه بازو/ساعد بر اساس الگوی استاندارد حرکت: '+auditedArm.note):exact?'نام حرکت با یک حرکت هم‌نام در کاتالوگ ممیزی‌شده پروژه تطبیق داده شد؛ نگاشت عضلات از رکورد ممیزی‌شده پروژه به ارث رسیده و نه از فیلد عضله بانک عمومی.':'این حرکت فقط بر اساس گروه عضلانی/دسته ثبت‌شده در بانک واقعی فیلتر شده است. فهرست نمایش‌داده‌شده، عضله اصلی قطعی نیست و عضلات کمکی تعیین نشده‌اند؛ پیش از استفاده علمی باید حرکت جداگانه بررسی شود.',
+     mappingNote:audited?('ممیزی علمی اولیه بر اساس الگوی استاندارد حرکت: '+audited.note):auditedBack?('ممیزی علمی اولیه پشت بر اساس الگوی استاندارد حرکت: '+auditedBack.note):auditedChest?('ممیزی علمی اولیه سینه بر اساس الگوی استاندارد حرکت: '+auditedChest.note):auditedShoulder?('ممیزی علمی اولیه سرشانه بر اساس الگوی استاندارد حرکت: '+auditedShoulder.note):auditedArm?('ممیزی علمی اولیه بازو/ساعد بر اساس الگوی استاندارد حرکت: '+auditedArm.note):auditedCore?('ممیزی علمی اولیه شکم و عضلات مرکزی بر اساس الگوی استاندارد حرکت: '+auditedCore.note):exact?'نام حرکت با یک حرکت هم‌نام در کاتالوگ ممیزی‌شده پروژه تطبیق داده شد؛ نگاشت عضلات از رکورد ممیزی‌شده پروژه به ارث رسیده و نه از فیلد عضله بانک عمومی.':'این حرکت فقط بر اساس گروه عضلانی/دسته ثبت‌شده در بانک واقعی فیلتر شده است. فهرست نمایش‌داده‌شده، عضله اصلی قطعی نیست و عضلات کمکی تعیین نشده‌اند؛ پیش از استفاده علمی باید حرکت جداگانه بررسی شود.',
      rawMuscle:String(raw||'ثبت نشده')
     };
     mapped.push(item);
@@ -572,8 +597,9 @@ async function connectLiveExerciseBank(){
   const auditedChestCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&chestScientificAudit.has(normalizeExerciseName(x.name))).length;
   const auditedShoulderCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&shoulderScientificAudit.has(normalizeExerciseName(x.name))).length;
   const auditedArmCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&armScientificAudit.has(normalizeExerciseName(x.name))).length;
+  const auditedCoreCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&coreScientificAudit.has(normalizeExerciseName(x.name))).length;
   const duplicateNames=mapped.length-new Set(mapped.map(x=>normalizeExerciseName(x.name))).size;
-  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد نگاشت علمی/تطبیق‌یافته دارند ('+fa(auditedLegCount)+' مورد ممیزی اختصاصی پا و '+fa(auditedBackCount)+' مورد ممیزی اختصاصی پشت و '+fa(auditedChestCount)+' مورد ممیزی اختصاصی سینه و '+fa(auditedShoulderCount)+' مورد ممیزی اختصاصی سرشانه و '+fa(auditedArmCount)+' مورد ممیزی اختصاصی بازو/ساعد)، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد؛ '+fa(unmappedRows)+' حرکت به‌دلیل نداشتن گروه عضلانی قابل‌نگاشت کنار گذاشته شد. هیچ رکوردی نوشته یا ویرایش نشد.');
+  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد نگاشت علمی/تطبیق‌یافته دارند ('+fa(auditedLegCount)+' مورد ممیزی اختصاصی پا و '+fa(auditedBackCount)+' مورد ممیزی اختصاصی پشت و '+fa(auditedChestCount)+' مورد ممیزی اختصاصی سینه و '+fa(auditedShoulderCount)+' مورد ممیزی اختصاصی سرشانه و '+fa(auditedArmCount)+' مورد ممیزی اختصاصی بازو/ساعد و '+fa(auditedCoreCount)+' مورد ممیزی اختصاصی شکم/مرکزی)، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد؛ '+fa(unmappedRows)+' حرکت به‌دلیل نداشتن گروه عضلانی قابل‌نگاشت کنار گذاشته شد. هیچ رکوردی نوشته یا ویرایش نشد.');
  }catch(error){setStatus('اتصال انجام نشد: '+(error&&error.message?error.message:String(error))+'؛ کاتالوگ نمونه باقی ماند. هیچ داده‌ای تغییر نکرد.')}
 }
 
