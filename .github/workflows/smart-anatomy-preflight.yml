@@ -52,6 +52,9 @@ jobs:
       - name: Download selected male meshes
         run: |
           python smart-anatomy-master-v1/tools/fetch_atlas_chunks.py --kind male --out smart-anatomy-master-v1/source/male
+      - name: Download actual male integumentary surface meshes for silhouette QA
+        run: |
+          python smart-anatomy-master-v1/tools/fetch_atlas_chunks.py --kind male --include-integumentary --out smart-anatomy-master-v1/source/male
 
       - name: Download selected female meshes
         run: |
@@ -92,6 +95,7 @@ jobs:
             smart-anatomy-master-v1/reports/
             smart-anatomy-master-v1/generated/
             smart-anatomy-master-v1/source/male/download-report.json
+            smart-anatomy-master-v1/source/male/surface-download-report.json
             smart-anatomy-master-v1/source/female/download-report.json
           if-no-files-found: warn
           retention-days: 14
