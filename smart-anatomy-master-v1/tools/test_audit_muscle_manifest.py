@@ -14,6 +14,12 @@ class MuscleInventoryTests(unittest.TestCase):
         self.assertEqual(side_candidate("R pectoralis major"), "unresolved")
         self.assertEqual(side_candidate("Deltoid lateral"), "unresolved")
         self.assertEqual(side_candidate("Left and right pectoralis"), "unresolved")
+        # HRA female concept IDs encode laterality explicitly even when the
+        # display name contains no left/right token.
+        self.assertEqual(side_candidate("Adductor brevis", "VHF:left-AdductorBrevis"), "left")
+        self.assertEqual(side_candidate("Adductor brevis", "VHF:right-AdductorBrevis"), "right")
+        self.assertEqual(side_candidate("Adductor brevis", "VHF:AdductorBrevis"), "unresolved")
+        self.assertEqual(side_candidate("Adductor brevis", "OTHER:left-AdductorBrevis"), "unresolved")
 
     def test_region_hints_avoid_known_cross_region_errors(self):
         self.assertEqual(region_hint("Left inferior oblique"), "ocular")
