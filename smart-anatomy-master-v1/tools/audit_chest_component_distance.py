@@ -32,33 +32,32 @@ def connected_component_reports(mesh: vtk.vtkPolyData, skin: vtk.vtkPolyData) ->
     connectivity.ColorRegionsOn()
     connectivity.Update()
     colored = connectivity.GetOutput()
-    region_array = colored.GetPointData().GetArray("RegionId")
-    if region_array is None:
-        raise RuntimeError("VTK connectivity filter did not produce point RegionId")
-    region_ids = vtk_to_numpy(region_array).astype(int)
+    point_region_array = colored.GetPointData().GetArray("RegionId")
+    cell_region_array = colored.GetCellData().GetArray("RegionId")
+    if point_region_array is None or cell_region_array is None:
+        raise RuntimeError("VTK connectivity filter did not produce point and cell RegionId arrays")
+    point_regions = vtk_to_numpy(point_region_array).astype(int)
+    cell_regions = vtk_to_numpy(cell_region_array).astype(int)
+    all_points = vtk_to_numpy(colored.GetPoints().GetData()).astype(np.float64, copy=False)
     reports = []
     for region_id in range(connectivity.GetNumberOfExtractedRegions()):
-        selected = vtk.vtkPolyDataConnectivityFilter()
-        selected.SetInputData(mesh)
-        selected.SetExtractionModeToSpecifiedRegions()
-        selected.InitializeSpecifiedRegionList()
-        selected.AddSpecifiedRegion(region_id)
-        selected.Update()
-        component = selected.GetOutput()
-        points_vtk = component.GetPoints()
-        if points_vtk is None or points_vtk.GetNumberOfPoints() == 0:
+        point_mask = point_regions == region_id
+        component_points = all_points[point_mask]
+        if len(component_points) == 0:
             continue
-        points = vtk_to_numpy(points_vtk.GetData()).astype(np.float64, copy=False)
-        distances = nearest_surface_distances(points, skin)
+        distances = nearest_surface_distances(component_points, skin)
         reports.append({
             "component_index": region_id,
-            "vertex_count": int(component.GetNumberOfPoints()),
-            "polygon_count": int(component.GetNumberOfPolys()),
+            "vertex_count": int(len(component_points)),
+            "polygon_count": int(np.count_nonzero(cell_regions == region_id)),
             "distance_to_skin": summarize(distances),
         })
     reports.sort(key=lambda item: (-item["vertex_count"], item["component_index"]))
+    if sum(item["vertex_count"] for item in reports) != mesh.GetNumberOfPoints():
+        raise RuntimeError("Connected-component point accounting mismatch")
+    if sum(item["polygon_count"] for item in reports) != mesh.GetNumberOfPolys():
+        raise RuntimeError("Connected-component polygon accounting mismatch")
     return reports
-
 
 def audit(atlas: dict, chunks_dir: Path) -> dict:
     by_id = {str(part.get("id")): part for part in atlas.get("parts", [])}
