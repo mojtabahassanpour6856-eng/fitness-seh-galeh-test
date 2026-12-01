@@ -4,16 +4,24 @@ from audit_muscle_manifest import build_report, region_hint, side_candidate
 
 
 class MuscleInventoryTests(unittest.TestCase):
-    def test_side_is_only_a_candidate(self):
+    def test_side_tokens_support_atlas_punctuation(self):
         self.assertEqual(side_candidate("Left pectoralis major"), "left")
         self.assertEqual(side_candidate("Right pectoralis major"), "right")
+        self.assertEqual(side_candidate("Pectoralis major (left)"), "left")
+        self.assertEqual(side_candidate("left-AdductorBrevis"), "left")
         self.assertEqual(side_candidate("Pectoralis major"), "unresolved")
-        # A lone L/R is too ambiguous to establish anatomical laterality.
         self.assertEqual(side_candidate("L pectoralis major"), "unresolved")
         self.assertEqual(side_candidate("R pectoralis major"), "unresolved")
         self.assertEqual(side_candidate("Deltoid lateral"), "unresolved")
+        self.assertEqual(side_candidate("Left and right pectoralis"), "unresolved")
 
-    def test_region_hint_is_search_only(self):
+    def test_region_hints_avoid_known_cross_region_errors(self):
+        self.assertEqual(region_hint("Left inferior oblique"), "ocular")
+        self.assertEqual(region_hint("Right external oblique"), "abdomen")
+        self.assertEqual(region_hint("Long head of right biceps femoris"), "thigh")
+        self.assertEqual(region_hint("Biceps brachii"), "arm")
+        self.assertEqual(region_hint("First lumbrical of right foot"), "foot")
+        self.assertEqual(region_hint("Left gluteus medius"), "gluteal_hip")
         self.assertEqual(region_hint("Deltoid anterior"), "deltoid_shoulder")
         self.assertEqual(region_hint("Unknown muscle"), "unclassified")
 
