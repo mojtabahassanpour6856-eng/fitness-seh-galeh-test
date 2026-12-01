@@ -49,25 +49,39 @@ def analyze_mesh(part, vertices, faces):
         union(tri[0],tri[1]); union(tri[1],tri[2]); union(tri[2],tri[0])
     used = np.unique(faces)
     roots, counts = np.unique(np.array([find(v) for v in used]), return_counts=True)
-    # Component triangle counts, sorted largest first.
-    comp_tri = {}
-    for tri in faces:
+    # Retain every component's spatial footprint and area for fragment review.
+    face_indices_by_root = {}
+    for face_index, tri in enumerate(faces):
         root=find(int(tri[0]))
-        comp_tri[root]=comp_tri.get(root,0)+1
-    components = sorted(
-        [{"vertices":int(counts[i]),"triangles":int(comp_tri.get(int(root),0))}
-         for i,root in enumerate(roots)],
-        key=lambda x:(-x["triangles"],-x["vertices"]))
+        face_indices_by_root.setdefault(root, []).append(face_index)
     tri_pts = vertices[faces]
     cross = np.cross(tri_pts[:,1]-tri_pts[:,0], tri_pts[:,2]-tri_pts[:,0])
-    area = float(np.linalg.norm(cross,axis=1).sum()*0.5)
+    face_areas = np.linalg.norm(cross,axis=1)*0.5
+    component_details = []
+    for i, root in enumerate(roots):
+        face_ids = np.asarray(face_indices_by_root.get(int(root), []), dtype=np.int64)
+        if not len(face_ids):
+            continue
+        component_faces = faces[face_ids]
+        component_vertex_ids = np.unique(component_faces)
+        component_vertices = vertices[component_vertex_ids]
+        component_details.append({
+            "vertices":int(len(component_vertex_ids)),
+            "triangles":int(len(face_ids)),
+            "surface_area":float(face_areas[face_ids].sum()),
+            "bounds":np.vstack((component_vertices.min(axis=0),component_vertices.max(axis=0))).tolist(),
+            "centroid":component_vertices.mean(axis=0).tolist()
+        })
+    component_details.sort(key=lambda x:(-x["triangles"],-x["vertices"]))
+    area = float(face_areas.sum())
     bounds = np.vstack((vertices.min(axis=0),vertices.max(axis=0)))
     return {
         "mesh_id":str(part["id"]), "concept_id":str(part.get("conceptId","")),
         "source_name":str(part.get("name","")), "vertices":int(len(vertices)),
-        "triangles":int(len(faces)), "connected_components":len(components),
-        "component_sizes":components[:20], "surface_area":area,
-        "bounds":bounds.tolist(), "centroid":vertices.mean(axis=0).tolist(),
+        "triangles":int(len(faces)), "connected_components":len(component_details),
+        "component_sizes":component_details[:20], "component_details":component_details,
+        "surface_area":area, "bounds":bounds.tolist(),
+        "centroid":vertices.mean(axis=0).tolist(),
         "status":"measured_not_anatomically_approved"
     }
 
