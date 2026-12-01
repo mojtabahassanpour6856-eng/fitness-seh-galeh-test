@@ -57,6 +57,23 @@ const V11_FOREARM_ANATOMY_PLAN=[
  {key:"EXTENSOR_SUPINATOR",name:"گروه خلفی / پشتی",latin:"Posterior (dorsal) extensor-supinator group",view:"back",members:["بازکننده‌های مچ و انگشتان","بازکننده بلند و کوتاه شست","سوپیناتور"],status:"بدون هندسه مستقل"},
  {key:"MOBILE_WAD",name:"گروه جانبی ساعد",latin:"Lateral group / mobile wad",view:"front+back",members:["براکیورادیالیس","اکستنسور کارپی رادیالیس لانگوس و برویس"],status:"بدون هندسه مستقل"}
 ];
+function V11_forearmContourMetrics(d){
+ const tokens=(d.match(/[MCZ]|-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?/gi)||[]);
+ const contours=[];let i=0;
+ while(i<tokens.length){
+  if(tokens[i++]!=="M")continue;
+  const x=Number(tokens[i++]),y=Number(tokens[i++]);
+  if(tokens[i++]!=="C")break;
+  const x1=Number(tokens[i++]),y1=Number(tokens[i++]),x2=Number(tokens[i++]),y2=Number(tokens[i++]),x3=Number(tokens[i++]),y3=Number(tokens[i++]);
+  if(tokens[i++]!=="Z")break;
+  const pts=[];
+  for(let k=0;k<=24;k++){const t=k/24,u=1-t;pts.push([u*u*u*x+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,u*u*u*y+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3]);}
+  let twice=0;for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length];twice+=p[0]*q[1]-q[0]*p[1];}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  contours.push({bbox:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],area:Math.abs(twice/2)});
+ }
+ return contours;
+}
 const V11_GROUP_TO_NAME={
  TRAPEZIUS:"ذوزنقه‌ای (کل؛ تفکیک‌نشده)",CHEST_CLAVICULAR:"بالاسینه",CHEST_STERNOCOSTAL_MID:"میان‌سینه",CHEST_STERNOCOSTAL_LOWER:"زیرسینه",
  SHOULDERS_FRONT:"سرشانه قدامی",SHOULDERS_SIDE:"سرشانه جانبی",SHOULDERS_REAR:"سرشانه خلفی",BICEPS:"دوسر بازویی (جلو بازو)",
@@ -455,8 +472,8 @@ function runGeometryAudit(){
   forearms:Object.fromEntries(views.map(([view,data])=>[view,data.muscles.filter(m=>m.group==="FOREARMS").length]))
  };
  const forearmSideMismatch=views.flatMap(([view,data])=>data.muscles.filter(m=>m.group==="FOREARMS"&&m.side!==(m.id||"").replace(/^FOREARM_/,"")).map(m=>({view,id:m.id||"بدون شناسه",side:m.side||"ثبت‌نشده"})));
- const forearmAudit=Object.fromEntries(views.map(([view,data])=>{const paths=data.muscles.filter(m=>m.group==="FOREARMS");const contourStats=paths.map(m=>{const chunks=(m.d||"").split(/(?=[Mm])/).filter(s=>/[Mm]/.test(s));return {closed:chunks.filter(s=>/[Zz]/.test(s)).length,open:chunks.filter(s=>!/[Zz]/.test(s)).length,simpleClosed:chunks.filter(s=>/[Zz]/.test(s)&&(s.match(/[Cc]/g)||[]).length===1&&(s.match(/[LlHhVvQqSsTtAa]/g)||[]).length===0).length}});return [view,{count:paths.length,ids:paths.map(m=>m.id||"بدون شناسه"),sideMeta:paths.map(m=>m.side||"ثبت‌نشده"),subpaths:contourStats.map(x=>x.closed+x.open),closedSubpaths:contourStats.map(x=>x.closed),openSubpaths:contourStats.map(x=>x.open),simpleClosedSubpaths:contourStats.map(x=>x.simpleClosed)}]}));
- const forearmAuditText="ممیزی ساعد به تفکیک نما: "+Object.entries(forearmAudit).map(([view,x])=>view+" = "+fa(x.count)+" مسیر؛ شناسه‌ها "+x.ids.join(" / ")+"؛ ویژگی side در داده "+x.sideMeta.join(" / ")+"؛ تعداد قطعات ترسیمی M/m در هر مسیر "+x.subpaths.map(fa).join(" / ")).join("؛ ")+". شمارش کانتورهای بسته در هر مسیر: "+Object.entries(forearmAudit).map(([view,x])=>view+" "+x.closedSubpaths.map((n,i)=>fa(n)+"/"+fa(x.subpaths[i])).join("، ")).join("؛ ")+". کانتورهای باز: "+fa(Object.values(forearmAudit).reduce((n,x)=>n+x.openSubpaths.reduce((a,b)=>a+b,0),0))+". کانتورهای بسته ساده (یک منحنی C و بستن مستقیم Z): "+fa(Object.values(forearmAudit).reduce((n,x)=>n+x.simpleClosedSubpaths.reduce((a,b)=>a+b,0),0))+" از ۳۳؛ این‌ها برای تفکیک عضلات واقعی به جزئیات هندسی بیشتر و بازبینی دیداری نیاز دارند."+". تطبیق شناسه چپ/راست با ویژگی side: "+(forearmSideMismatch.length?"نیازمند اصلاح ("+forearmSideMismatch.map(x=>x.view+"/"+x.id+"/"+x.side).join("، ")+")":"هر ۸ مسیر سازگارند")+". هیچ‌یک از این مسیرهای کلی هنوز به‌عنوان هندسه مستقل خم‌کننده‌ها، بازکننده‌ها یا براکیورادیالیس اعتبارسنجی نشده است؛ تعداد M/m فقط تعداد زیرمسیرهای ترسیمی را می‌شمارد و معادل عضله مستقل نیست.";
+ const forearmAudit=Object.fromEntries(views.map(([view,data])=>{const paths=data.muscles.filter(m=>m.group==="FOREARMS");const contourStats=paths.map(m=>{const chunks=(m.d||"").split(/(?=[Mm])/).filter(s=>/[Mm]/.test(s));const metrics=V11_forearmContourMetrics(m.d||"");return {closed:chunks.filter(s=>/[Zz]/.test(s)).length,open:chunks.filter(s=>!/[Zz]/.test(s)).length,simpleClosed:chunks.filter(s=>/[Zz]/.test(s)&&(s.match(/[Cc]/g)||[]).length===1&&(s.match(/[LlHhVvQqSsTtAa]/g)||[]).length===0).length,metrics}});return [view,{count:paths.length,ids:paths.map(m=>m.id||"بدون شناسه"),sideMeta:paths.map(m=>m.side||"ثبت‌نشده"),subpaths:contourStats.map(x=>x.closed+x.open),closedSubpaths:contourStats.map(x=>x.closed),openSubpaths:contourStats.map(x=>x.open),simpleClosedSubpaths:contourStats.map(x=>x.simpleClosed),contourMetrics:contourStats.map(x=>x.metrics)}]}));
+ const forearmAuditText="ممیزی ساعد به تفکیک نما: "+Object.entries(forearmAudit).map(([view,x])=>view+" = "+fa(x.count)+" مسیر؛ شناسه‌ها "+x.ids.join(" / ")+"؛ ویژگی side در داده "+x.sideMeta.join(" / ")+"؛ تعداد قطعات ترسیمی M/m در هر مسیر "+x.subpaths.map(fa).join(" / ")).join("؛ ")+". شمارش کانتورهای بسته در هر مسیر: "+Object.entries(forearmAudit).map(([view,x])=>view+" "+x.closedSubpaths.map((n,i)=>fa(n)+"/"+fa(x.subpaths[i])).join("، ")).join("؛ ")+". اندازه‌سنجی تقریبی منحنی‌های ساعد (مساحت نمونه‌برداری‌شده پیکسلی): "+Object.entries(forearmAudit).map(([view,x])=>view+" "+x.contourMetrics.map((arr,i)=>x.ids[i]+" = "+arr.map(m=>Math.round(m.area)).join("/")+"").join("؛ ")).join(" | ")+". این مساحت فقط برای مقایسه شکل‌های موجود است و تشخیص عضله محسوب نمی‌شود."+". کانتورهای باز: "+fa(Object.values(forearmAudit).reduce((n,x)=>n+x.openSubpaths.reduce((a,b)=>a+b,0),0))+". کانتورهای بسته ساده (یک منحنی C و بستن مستقیم Z): "+fa(Object.values(forearmAudit).reduce((n,x)=>n+x.simpleClosedSubpaths.reduce((a,b)=>a+b,0),0))+" از ۳۳؛ این‌ها برای تفکیک عضلات واقعی به جزئیات هندسی بیشتر و بازبینی دیداری نیاز دارند."+". تطبیق شناسه چپ/راست با ویژگی side: "+(forearmSideMismatch.length?"نیازمند اصلاح ("+forearmSideMismatch.map(x=>x.view+"/"+x.id+"/"+x.side).join("، ")+")":"هر ۸ مسیر سازگارند")+". هیچ‌یک از این مسیرهای کلی هنوز به‌عنوان هندسه مستقل خم‌کننده‌ها، بازکننده‌ها یا براکیورادیالیس اعتبارسنجی نشده است؛ تعداد M/m فقط تعداد زیرمسیرهای ترسیمی را می‌شمارد و معادل عضله مستقل نیست.";
  const coarseSummary="مسیرهای کلیِ نیازمند تفکیک: ذوزنقه‌ای پشت مرد "+fa(coarseGeometry.trapezius["male-back"])+" قطعه، زن "+fa(coarseGeometry.trapezius["female-back"])+" قطعه؛ ساعد مرد جلو/پشت "+fa(coarseGeometry.forearms["male-front"])+"/"+fa(coarseGeometry.forearms["male-back"])+" و زن جلو/پشت "+fa(coarseGeometry.forearms["female-front"])+"/"+fa(coarseGeometry.forearms["female-back"])+" قطعه. این شمارش فقط تعداد مسیرهای فعلی را نشان می‌دهد، نه تعداد عضلات مستقل.";
 
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
