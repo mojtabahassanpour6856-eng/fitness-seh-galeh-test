@@ -403,7 +403,8 @@ function runCatalogAudit(){
   if(!e.equip||!e.level||!e.pattern||!e.executionCue||!e.commonError)problems.push('اطلاعات ناقص حرکت: '+e.name);
  });
  const unlinked=[...muscleNames].filter(m=>!catalog.some(e=>[...(e.primary||[]),...(e.secondary||[]),...(e.tertiary||[])].includes(m)));
- const summary=document.getElementById('auditSummary'),details=document.getElementById('auditDetails');\n const geometry=runGeometryAudit();
+ const summary=document.getElementById('auditSummary'),details=document.getElementById('auditDetails');
+ const geometry=runGeometryAudit();
  if(summary)summary.textContent=(problems.length?'نیازمند اصلاح · '+fa(problems.length)+' ایراد ساختاری':'ساختار نگاشت معتبر · '+fa(catalog.length)+' حرکت و '+fa(ids.size)+' شناسه یکتا')+' · هندسه مستقل '+fa(muscleNames.size-geometryPending.length)+' از '+fa(muscleNames.size)+' عضله';
  if(details)details.textContent=(problems.length?problems.join(' | ')+' · ':'')+'عضلات فاقد هندسه مستقل: '+(geometryPending.join('، ')||'ندارد')+'. عضلات بدون حرکت مرتبط در کاتالوگ: '+(unlinked.join('، ')||'ندارد')+'. نبود هندسه به معنی نبود عضله نیست؛ تا زمان تأیید مسیر اختصاصی، رنگ‌آمیزی مستقل آن فعال نمی‌شود.';
  return {problems,unlinked,geometryPending,count:catalog.length};
