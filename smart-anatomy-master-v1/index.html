@@ -530,6 +530,35 @@ const coreScientificAudit=new Map([
  ['بالا آوردن پاهای جفت در حالت خوابیده',[['راست شکمی'],['خم‌کننده‌های ران (ایلیوپسواس)','عرضی شکم'],'فلکشن ران همراه کنترل لگن','خم‌کننده‌های ران پاها را بالا می‌آورند؛ عضلات شکم با کنترل چرخش خلفی لگن و جلوگیری از قوس بیش‌ازحد کمر نقش تثبیتی دارند.']]
 ].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[secondary],pattern,note,level:'audited'}]}));
 
+/* ممیزی حرکات اصلاحی/کنترلی؛ فقط اهدافی که در آناتومی قابل انتخاب هستند نگاشت می‌شوند. */
+const correctiveScientificAudit=new Map([
+ ['وال‌اسلاید کنار دیوار',[['ذوزنقه‌ای تحتانی','ذوزنقه‌ای میانی'],['سرشانه خلفی'],'بالا‌بردن کنترل‌شده دست روی دیوار','تمرین کنترل کتف و حرکت شانه است؛ ذوزنقه‌ای میانی/تحتانی در چرخش رو به بالای کتف مشارکت می‌کنند. این حرکت درمان قطعی قوز یا افتادگی شانه نیست.']],
+ ['کشش گربه-شتر',[['راست‌کننده‌های ستون فقرات'],['مربع کمری'],'فلکشن و اکستنشن ملایم ستون فقرات','تمرین تحرک ستون فقرات است، نه تقویت اختصاصی یک عضله؛ نام‌گذاری عضلات صرفاً نشان‌دهنده مشارکت و کنترل حرکتی است.']],
+ ['برد داگ مکث‌دار',[['عرضی شکم','مورب داخلی شکم'],['راست‌کننده‌های ستون فقرات','سرینی بزرگ'],'ضدچرخش و تثبیت تنه با اندام مخالف','عضلات مرکزی و راست‌کننده‌های ستون فقرات برای جلوگیری از چرخش تنه هم‌انقباض می‌کنند؛ سرینی بزرگ پای متحرک را باز می‌کند.']],
+ ['پل باسن نگه داشتن',[['سرینی بزرگ'],['همسترینگ','عرضی شکم'],'بازکردن مفصل ران و تثبیت لگن','سرینی بزرگ محرک اصلی بازکردن ران است؛ همسترینگ کمک می‌کند و عضلات مرکزی لگن را کنترل می‌کنند.']],
+ ['کت کمل',[['راست‌کننده‌های ستون فقرات'],['مربع کمری'],'تحرک کنترل‌شده ستون فقرات','نام فارسی ممکن است به حرکت کششی/تحرکی متفاوتی اشاره کند؛ تا مشاهده اجرای واقعی، این نگاشت موقت و نیازمند تأیید مربی است.']],
+ ['گهواره',[['سرینی بزرگ'],['همسترینگ'],'حرکت گهواره‌ای/تحرک لگن','عنوان مبهم است و نوع دقیق حرکت از نام مشخص نیست؛ برای نمایش موقت در گروه سرینی نگاشت شده و پیش از تجویز باید اجرای واقعی تأیید شود.']],
+ ['اکستنشن ستون فقرات سینه‌ای روی فوم‌رول (قوز/افتادگی شانه)',[['راست‌کننده‌های ستون فقرات'],['ذوزنقه‌ای میانی'],'اکستنشن ناحیه سینه‌ای روی فوم‌رول','تمرکز اصلی افزایش تحرک ستون فقرات سینه‌ای است؛ عضلات پشت در کنترل حرکت مشارکت دارند. از فشار مستقیم روی گردن و کمر پرهیز شود.']],
+ ['گربه ـ شتر (Cat-Cow) (تحرک ستون فقرات؛ احتیاط در دیسک کمر)',[['راست‌کننده‌های ستون فقرات'],['مربع کمری'],'فلکشن/اکستنشن کنترل‌شده ستون فقرات','تمرین تحرک است و نباید به‌عنوان درمان دیسک یا تقویت اختصاصی عضله معرفی شود؛ فقط در دامنه راحت و بدون درد.']],
+ ['جمع کردن کتف‌ها به عقب (قوز/افتادگی شانه)',[['ذوزنقه‌ای میانی','متوازی‌الأضلاع'],['ذوزنقه‌ای تحتانی'],'جمع‌کردن کتف‌ها','عضلات بین‌کتفی در عقب‌کشیدن کتف مشارکت می‌کنند؛ شانه‌ها بالا کشیده نشوند و حرکت با دامنه راحت انجام شود.']],
+ ['وال‌اَنجِل (Wall Angel) (قوز/افتادگی شانه)',[['ذوزنقه‌ای تحتانی','ذوزنقه‌ای میانی'],['سرشانه خلفی'],'بالا و پایین بردن دست‌ها کنار دیوار','تمرین کنترل حرکتی شانه و کتف است؛ دامنه به تحرک فرد وابسته است و نباید کمر یا شانه را به زور به دیوار فشرد.']],
+ ['جمع کردن کتف‌ها با کش (قوز/افتادگی شانه)',[['ذوزنقه‌ای میانی','متوازی‌الأضلاع'],['سرشانه خلفی'],'عقب‌کشیدن کتف با مقاومت کش','عضلات جمع‌کننده کتف محرک اصلی‌اند؛ کشش کنترل شود و از بالا انداختن شانه‌ها پرهیز شود.']],
+ ['سر دادن دست‌ها روی دیوار (Wall Slide) (افتادگی شانه/کنترل کتف)',[['ذوزنقه‌ای تحتانی','ذوزنقه‌ای میانی'],['سرشانه خلفی'],'سراندن دست روی دیوار','تمرین هماهنگی کتف و شانه است؛ به‌تنهایی تشخیص یا درمان افتادگی شانه محسوب نمی‌شود.']],
+ ['کشش ملایم عضلات سینه در چارچوب در (قوز/شانه‌های گرد)',[['میان‌سینه'],['سرشانه قدامی'],'کشش ایستای عضلات جلوی سینه','این حرکت کششی است نه تمرین تقویتی؛ عضله هدف در این نگاشت سینه بزرگ است. کشش باید ملایم و بدون گزگز یا درد باشد.']],
+ ['تیلت لگن به عقب در حالت خوابیده (گودی کمر/کنترل لگن)',[['راست شکمی','عرضی شکم'],['سرینی بزرگ'],'چرخش خلفی لگن و کنترل تنه','تمرین آگاهی و کنترل لگن است؛ شکم به‌آرامی فعال می‌شود. گودی کمر یا وضعیت لگن به‌تنهایی تشخیص بیماری نیست.']],
+ ['ددباگ اصلاح‌شده (Dead Bug) (ثبات مرکزی؛ دیسک کمر فقط با تأیید متخصص)',[['عرضی شکم','راست شکمی'],['مورب داخلی شکم','مورب خارجی شکم'],'ضد اکستنشن و کنترل اندام مخالف','تمرین کنترل تنه است، نه درمان اختصاصی دیسک؛ دامنه باید بدون تشدید درد یا انتشار علائم تنظیم شود.']],
+ ['پل باسن (Glute Bridge) (ثبات لگن/گودی کمر؛ دیسک کمر فقط با تأیید متخصص)',[['سرینی بزرگ'],['همسترینگ','عرضی شکم'],'بازکردن مفصل ران و تثبیت لگن','سرینی بزرگ محرک اصلی است؛ از بیش‌ازحد گودکردن کمر پرهیز شود. عنوان تشخیصی داخل پرانتز به معنی درمان قطعی نیست.']],
+ ['برد داگ (Bird Dog) (ثبات مرکزی؛ دیسک کمر فقط با تأیید متخصص)',[['عرضی شکم','مورب داخلی شکم'],['راست‌کننده‌های ستون فقرات','سرینی بزرگ'],'ضدچرخش و تثبیت تنه','تنه و لگن ثابت بمانند؛ در صورت درد یا انتشار علائم متوقف شود و برای شرایط پزشکی نیازمند ارزیابی متخصص است.']],
+ ['انقباض ملایم عضلات مرکزی در حالت خوابیده (ثبات مرکزی؛ دیسک کمر فقط با تأیید متخصص)',[['عرضی شکم'],['راست شکمی','مورب داخلی شکم'],'فعال‌سازی ملایم و هم‌انقباضی عضلات مرکزی','انقباض سبک همراه تنفس طبیعی است؛ حبس نفس یا ادعای فعال‌سازی کاملاً ایزوله عضله عرضی صحیح نیست.']],
+ ['راه رفتن آرام و کنترل‌شده (تحرک عمومی؛ کمر/زانو در حد تحمل)',[['چهارسر ران','سرینی بزرگ'],['همسترینگ','دوقلوی ساق'],'راه‌رفتن با شدت قابل تحمل','فعالیت عمومی چندمفصلی است؛ عضلات پا به‌صورت چرخه‌ای فعال می‌شوند و شدت/مدت باید با تحمل فرد هماهنگ باشد.']],
+ ['بریج کوتاه (Short-Range Bridge) (ثبات لگن/گودی کمر؛ دیسک کمر فقط با تأیید متخصص)',[['سرینی بزرگ'],['همسترینگ','عرضی شکم'],'بازکردن کوتاه دامنه مفصل ران','نسخه کوتاه‌دامنه پل باسن است؛ فقط در صورت تحمل مناسب و بدون تشدید درد کمر یا پا اجرا شود.']],
+ ['انقباض ایزومتریک چهارسر ران (تقویت چهارسر/زانو)',[['چهارسر ران'],[],'اکستنشن ایزومتریک زانو','چهارسر ران بدون حرکت محسوس مفصل منقبض می‌شود؛ شدت باید با تحمل زانو هماهنگ باشد.']],
+ ['بالا آوردن پای صاف در حالت خوابیده (زانو؛ فقط در صورت تحمل کمر)',[['چهارسر ران','خم‌کننده‌های ران (ایلیوپسواس)'],['راست شکمی'],'فلکشن ران با زانوی باز','چهارسر زانو را در حالت باز نگه می‌دارد و خم‌کننده‌های ران پا را بالا می‌آورند؛ عضلات مرکزی از حرکت اضافی لگن جلوگیری می‌کنند.']],
+ ['بالا رفتن از پله کوتاه (زانو/کنترل عملکردی)',[['چهارسر ران','سرینی بزرگ'],['سرینی میانی','دوقلوی ساق'],'بالارفتن عملکردی از پله','چهارسر و سرینی بزرگ در بالا رفتن نقش اصلی دارند؛ ارتفاع کم و کنترل فرود مهم است.']],
+ ['باز کردن زانو با کش (Terminal Knee Extension) (زانو/تقویت چهارسر)',[['چهارسر ران'],[],'اکستنشن انتهایی زانو با کش','چهارسر ران زانو را به سمت بازشدن کنترل می‌کند؛ مقاومت سبک و بدون افزایش درد استفاده شود.']],
+ ['نشستن و بلند شدن از صندلی بلند (زانو/قدرت عملکردی)',[['چهارسر ران','سرینی بزرگ'],['همسترینگ','سرینی میانی'],'نشستن و برخاستن چندمفصلی','چهارسر و سرینی بزرگ در برخاستن فعال‌اند؛ ارتفاع صندلی و دامنه باید با تحمل زانو هماهنگ باشد.']]
+].map(([name,data])=>{const [primary,secondary,pattern,note]=data;return [normalizeExerciseName(name),{primary:Array.isArray(primary)?primary:[primary],secondary:Array.isArray(secondary)?secondary:[secondary],pattern,note,level:'audited'}]}));
+
 async function connectLiveExerciseBank(){
  const status=document.getElementById('liveBankStatus');
  const setStatus=(message)=>{status.textContent='وضعیت بانک واقعی: '+message};
@@ -560,14 +589,15 @@ async function connectLiveExerciseBank(){
     const auditedShoulder=source==='بانک عمومی'&&row.category==='سرشانه'?shoulderScientificAudit.get(normalizeExerciseName(name)):null;
     const auditedArm=source==='بانک عمومی'&&['جلو بازو','پشت بازو'].includes(row.category)?armScientificAudit.get(normalizeExerciseName(name)):null;
     const auditedCore=source==='بانک عمومی'&&row.category==='شکم'?coreScientificAudit.get(normalizeExerciseName(name)):null;
-    const approved=audited||auditedBack||auditedChest||auditedShoulder||auditedArm||auditedCore||exact;
+    const auditedCorrective=source==='بانک عمومی'&&row.category==='اصلاحی'?correctiveScientificAudit.get(normalizeExerciseName(name)):null;
+    const approved=audited||auditedBack||auditedChest||auditedShoulder||auditedArm||auditedCore||auditedCorrective||exact;
     const raw=source==='بانک اختصاصی مربی'?(row.target_muscle||row.category):(row.muscle_group||row.category);
     const targets=approved?[...approved.primary]:coarseMuscleTargets(raw);
-    if(!targets.length||(source==='بانک عمومی'&&row.category==='پشت'&&!auditedBack&&!exact)||(source==='بانک عمومی'&&row.category==='سینه'&&!auditedChest&&!exact)||(source==='بانک عمومی'&&row.category==='سرشانه'&&!auditedShoulder&&!exact)||(source==='بانک عمومی'&&['جلو بازو','پشت بازو'].includes(row.category)&&!auditedArm&&!exact)||(source==='بانک عمومی'&&row.category==='شکم'&&!auditedCore&&!exact)){unmappedRows++;return;}
+    if(!targets.length||(source==='بانک عمومی'&&row.category==='پشت'&&!auditedBack&&!exact)||(source==='بانک عمومی'&&row.category==='سینه'&&!auditedChest&&!exact)||(source==='بانک عمومی'&&row.category==='سرشانه'&&!auditedShoulder&&!exact)||(source==='بانک عمومی'&&['جلو بازو','پشت بازو'].includes(row.category)&&!auditedArm&&!exact)||(source==='بانک عمومی'&&row.category==='شکم'&&!auditedCore&&!exact)||(source==='بانک عمومی'&&row.category==='اصلاحی'&&!auditedCorrective&&!exact)){unmappedRows++;return;}
     const secondary=approved?[...approved.secondary]:[];
     const item={
      id:(source==='بانک عمومی'?'public-':'trainer-')+String(row.id),
-     sourceId:row.id,source,mappingLevel:audited?'audited':auditedBack?'audited':auditedChest?'audited':auditedShoulder?'audited':auditedArm?'audited':auditedCore?'audited':exact?'curated':'group',
+     sourceId:row.id,source,mappingLevel:audited?'audited':auditedBack?'audited':auditedChest?'audited':auditedShoulder?'audited':auditedArm?'audited':auditedCore?'audited':auditedCorrective?'audited':exact?'curated':'group',
      name,equip:String(row.equipment|| (exact&&exact.equip)||'وسیله ثبت نشده'),
      icon:exact?exact.icon:'🏋️',
      primary:targets,secondary,
@@ -578,7 +608,7 @@ async function connectLiveExerciseBank(){
      laterality:exact?exact.laterality:'در بانک ثبت نشده',
      executionCue:String(row.instructions||row.coach_note||(exact&&exact.executionCue)||'راهنمای اجرا در منبع ثبت نشده است.'),
      commonError:exact?exact.commonError:'خطای رایج در منبع ثبت نشده است.',
-     mappingNote:audited?('ممیزی علمی اولیه بر اساس الگوی استاندارد حرکت: '+audited.note):auditedBack?('ممیزی علمی اولیه پشت بر اساس الگوی استاندارد حرکت: '+auditedBack.note):auditedChest?('ممیزی علمی اولیه سینه بر اساس الگوی استاندارد حرکت: '+auditedChest.note):auditedShoulder?('ممیزی علمی اولیه سرشانه بر اساس الگوی استاندارد حرکت: '+auditedShoulder.note):auditedArm?('ممیزی علمی اولیه بازو/ساعد بر اساس الگوی استاندارد حرکت: '+auditedArm.note):auditedCore?('ممیزی علمی اولیه شکم و عضلات مرکزی بر اساس الگوی استاندارد حرکت: '+auditedCore.note):exact?'نام حرکت با یک حرکت هم‌نام در کاتالوگ ممیزی‌شده پروژه تطبیق داده شد؛ نگاشت عضلات از رکورد ممیزی‌شده پروژه به ارث رسیده و نه از فیلد عضله بانک عمومی.':'این حرکت فقط بر اساس گروه عضلانی/دسته ثبت‌شده در بانک واقعی فیلتر شده است. فهرست نمایش‌داده‌شده، عضله اصلی قطعی نیست و عضلات کمکی تعیین نشده‌اند؛ پیش از استفاده علمی باید حرکت جداگانه بررسی شود.',
+     mappingNote:audited?('ممیزی علمی اولیه بر اساس الگوی استاندارد حرکت: '+audited.note):auditedBack?('ممیزی علمی اولیه پشت بر اساس الگوی استاندارد حرکت: '+auditedBack.note):auditedChest?('ممیزی علمی اولیه سینه بر اساس الگوی استاندارد حرکت: '+auditedChest.note):auditedShoulder?('ممیزی علمی اولیه سرشانه بر اساس الگوی استاندارد حرکت: '+auditedShoulder.note):auditedArm?('ممیزی علمی اولیه بازو/ساعد بر اساس الگوی استاندارد حرکت: '+auditedArm.note):auditedCore?('ممیزی علمی اولیه شکم و عضلات مرکزی بر اساس الگوی استاندارد حرکت: '+auditedCore.note):auditedCorrective?('ممیزی علمی اولیه حرکات اصلاحی/کنترلی بر اساس الگوی استاندارد حرکت: '+auditedCorrective.note):exact?'نام حرکت با یک حرکت هم‌نام در کاتالوگ ممیزی‌شده پروژه تطبیق داده شد؛ نگاشت عضلات از رکورد ممیزی‌شده پروژه به ارث رسیده و نه از فیلد عضله بانک عمومی.':'این حرکت فقط بر اساس گروه عضلانی/دسته ثبت‌شده در بانک واقعی فیلتر شده است. فهرست نمایش‌داده‌شده، عضله اصلی قطعی نیست و عضلات کمکی تعیین نشده‌اند؛ پیش از استفاده علمی باید حرکت جداگانه بررسی شود.',
      rawMuscle:String(raw||'ثبت نشده')
     };
     mapped.push(item);
@@ -598,8 +628,9 @@ async function connectLiveExerciseBank(){
   const auditedShoulderCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&shoulderScientificAudit.has(normalizeExerciseName(x.name))).length;
   const auditedArmCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&armScientificAudit.has(normalizeExerciseName(x.name))).length;
   const auditedCoreCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&coreScientificAudit.has(normalizeExerciseName(x.name))).length;
+  const auditedCorrectiveCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId&&correctiveScientificAudit.has(normalizeExerciseName(x.name))).length;
   const duplicateNames=mapped.length-new Set(mapped.map(x=>normalizeExerciseName(x.name))).size;
-  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد نگاشت علمی/تطبیق‌یافته دارند ('+fa(auditedLegCount)+' مورد ممیزی اختصاصی پا و '+fa(auditedBackCount)+' مورد ممیزی اختصاصی پشت و '+fa(auditedChestCount)+' مورد ممیزی اختصاصی سینه و '+fa(auditedShoulderCount)+' مورد ممیزی اختصاصی سرشانه و '+fa(auditedArmCount)+' مورد ممیزی اختصاصی بازو/ساعد و '+fa(auditedCoreCount)+' مورد ممیزی اختصاصی شکم/مرکزی)، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد؛ '+fa(unmappedRows)+' حرکت به‌دلیل نداشتن گروه عضلانی قابل‌نگاشت کنار گذاشته شد. هیچ رکوردی نوشته یا ویرایش نشد.');
+  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد نگاشت علمی/تطبیق‌یافته دارند ('+fa(auditedLegCount)+' مورد ممیزی اختصاصی پا و '+fa(auditedBackCount)+' مورد ممیزی اختصاصی پشت و '+fa(auditedChestCount)+' مورد ممیزی اختصاصی سینه و '+fa(auditedShoulderCount)+' مورد ممیزی اختصاصی سرشانه و '+fa(auditedArmCount)+' مورد ممیزی اختصاصی بازو/ساعد و '+fa(auditedCoreCount)+' مورد ممیزی اختصاصی شکم/مرکزی و '+fa(auditedCorrectiveCount)+' مورد ممیزی اصلاحی/کنترلی)، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد؛ '+fa(unmappedRows)+' حرکت به‌دلیل نداشتن گروه عضلانی قابل‌نگاشت کنار گذاشته شد. هیچ رکوردی نوشته یا ویرایش نشد.');
  }catch(error){setStatus('اتصال انجام نشد: '+(error&&error.message?error.message:String(error))+'؛ کاتالوگ نمونه باقی ماند. هیچ داده‌ای تغییر نکرد.')}
 }
 
