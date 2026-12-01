@@ -57,3 +57,21 @@ A direct parse of `smart-anatomy-master-v1/index.html` on this branch confirms:
 The atlas page documents the female fitted muscle file as 348 parts / 718,420 triangles and reports 0.0% of its fitted muscle surface outside the female skin. It explicitly describes BodyParts3D geometry as fitted to a female reference body, not a female-specific scan. This distinction must remain in attribution and review.
 
 **Current gate:** the source file's public page lists its relative asset name and checksum prefix but does not expose a directly retrievable asset URL in the parsed page text. No guessed URL or synthetic SVG geometry has been added. Next engineering action is to resolve the actual asset URL from the atlas viewer's script/config, download and verify SHA-256, then extract the six source IDs and project them against the existing female-back SVG coordinate frame.
+
+
+## Female back-set confirmation — 2026-12-02
+
+The atlas structure index explicitly lists **Muscles of the back** as BodyParts3D fitted geometry, with **50 parts in the female reference body** and 50 in the male reference body. Its fitting notes specify a landmark-based spline, with soft parts following the spline and constrained under the skin. Female fitting uses 88 skin landmarks plus 115 bone/organ landmarks and 42 arm landmarks; mean landmark residual is 0.19 mm (maximum 2.55 mm). The author explicitly warns this is a fitted approximation, not a scan of that individual.
+
+The atlas also documents the female `body/bp3d-muscles.glb` package (8.9 MB; 348 parts; 718,420 triangles; SHA-256 prefix `2d975a71bdc1`) and reports 0.0% of the fitted muscle surface outside the female skin. This validates that a relevant female-fitted back-muscle source exists; it does **not** yet prove that each of the six male trapezius source IDs is present under the same IDs in the female file.
+
+### Extraction status
+
+The page's accessible text exposes the relative asset path and checksum but not the asset's absolute download URL or viewer script/config URL. Direct network access from the working container is unavailable, and no authenticated binary download path has been identified through the repository connector. Accordingly, the six female mesh IDs remain unverified and no geometry was fabricated or committed. Next step remains resolving the viewer's asset base URL (or obtaining the GLB through a direct user-provided download) before extraction and SVG projection.
+
+### Relevant source passages
+
+- Atlas structure index: “Muscles of the back”, female BodyParts3D fitted, 50 parts.
+- Female file inventory: `body/bp3d-muscles.glb`, 8.9 MB, 348 parts, 718,420 triangles, SHA prefix above.
+- Fit report: female `bp3d-muscles`, 348 parts, 0.0% outside skin.
+- Source and fit notes: BodyParts3D 4.0, CC BY 4.0 per the atlas licensing note; geometry is fitted to the female reference body, not a female-specific scan.
