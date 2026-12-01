@@ -58,21 +58,19 @@ const V11_FOREARM_ANATOMY_PLAN=[
  {key:"MOBILE_WAD",name:"گروه جانبی ساعد",latin:"Lateral group / mobile wad",view:"front+back",members:["براکیورادیالیس","اکستنسور کارپی رادیالیس لانگوس و برویس"],status:"بدون هندسه مستقل"}
 ];
 function V11_forearmContourMetrics(d){
- const tokens=(d.match(/[MCZ]|-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?/gi)||[]);
- const contours=[];let i=0;
- while(i<tokens.length){
-  if(tokens[i++]!=="M")continue;
-  const x=Number(tokens[i++]),y=Number(tokens[i++]);
-  if(tokens[i++]!=="C")break;
-  const x1=Number(tokens[i++]),y1=Number(tokens[i++]),x2=Number(tokens[i++]),y2=Number(tokens[i++]),x3=Number(tokens[i++]),y3=Number(tokens[i++]);
-  if(tokens[i++]!=="Z")break;
-  const pts=[];
-  for(let k=0;k<=24;k++){const t=k/24,u=1-t;pts.push([u*u*u*x+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,u*u*u*y+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3]);}
+ const chunks=(d.match(/M[^M]*?Z/g)||[]);
+ return chunks.map(c=>{
+  const n=(c.match(/-?(?:[0-9]+[.]?[0-9]*|[.][0-9]+)(?:e[-+]?[0-9]+)?/gi)||[]).map(Number);
+  if(n.length<8||(n.length-2)%6!==0)return null;
+  let x=n[0],y=n[1];const pts=[[x,y]];
+  for(let i=2;i<n.length;i+=6){const [x1,y1,x2,y2,x3,y3]=n.slice(i,i+6);
+   for(let k=1;k<=12;k++){const t=k/12,u=1-t;pts.push([u*u*u*x+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,u*u*u*y+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3]);}
+   x=x3;y=y3;
+  }
   let twice=0;for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length];twice+=p[0]*q[1]-q[0]*p[1];}
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  contours.push({bbox:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],area:Math.abs(twice/2)});
- }
- return contours;
+  return {bbox:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],area:Math.abs(twice/2)};
+ });
 }
 const V11_GROUP_TO_NAME={
  TRAPEZIUS:"ذوزنقه‌ای (کل؛ تفکیک‌نشده)",CHEST_CLAVICULAR:"بالاسینه",CHEST_STERNOCOSTAL_MID:"میان‌سینه",CHEST_STERNOCOSTAL_LOWER:"زیرسینه",
