@@ -25,6 +25,8 @@ REGION_RULES = [
     ("ocular", ("inferior rectus", "superior rectus", "lateral rectus",
                 "medial rectus", "superior oblique", "inferior oblique",
                 "levator palpebrae")),
+    ("hand", ("adductor pollicis", "opponens pollicis", "lumbrical of hand",
+              "palmar interosseous", "dorsal interosseous", "hand")),
     ("foot", ("lumbrical", "plantar interosseous", "adductor hallucis",
               "flexor hallucis brevis", "opponens digiti minimi",
               "abductor hallucis", "flexor digiti minimi", "foot")),
