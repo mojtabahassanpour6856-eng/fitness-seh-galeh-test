@@ -113,3 +113,19 @@ python tools/project_muscle_meshes.py --kind female --atlas source/female/atlas-
 گزارش موجودی و محدودیت‌ها: [FEMALE-COVERAGE-AUDIT.md](FEMALE-COVERAGE-AUDIT.md).
 
 **گیت پذیرش:** خروجی زن از این منبع فقط می‌تواند به‌عنوان لایه عضلات موجود در لگن/اندام تحتانی برچسب بخورد. تا زمانی که منبع مکمل معتبر برای تنه و اندام فوقانی پیدا و meshهای آن واقعاً استخراج و کنترل نشده‌اند، عنوان «چهار نمای کامل مرد و زن» یا «آناتومی کامل زن» مجاز نیست. در این مرحله فایل‌های باینری زن نیز هنوز در محیط پردازش دریافت نشده‌اند و هیچ SVG واقعی تأیید نشده است.
+
+
+## پیش‌بررسی باینری پیش از projection — 2026-12-01
+
+ابزار جدید `tools/validate_muscle_atlas.py` یک مرحله کنترل مستقل و بدون دست‌زدن به گالری دارد. قبل از اجرای VTK باید این دو دستور اجرا شوند:
+
+```bash
+python tools/validate_muscle_atlas.py --kind male --atlas source/male/atlas.json --chunks source/male --report reports/male-preflight.json
+python tools/validate_muscle_atlas.py --kind female --atlas source/female/atlas-female.json --chunks source/female --report reports/female-preflight.json
+```
+
+این مرحله اندازه دقیق chunkها، محدوده byte offsetها، تعداد رأس و مثلث، finite بودن مختصات، محدوده اندیس‌های محلی، bounds ثبت‌شده در manifest و مثلث‌های degenerate را کنترل می‌کند. در صورت وجود هر خطا با کد خروج غیرصفر متوقف می‌شود تا projection روی داده ناقص یا ناسازگار اجرا نشود.
+
+**محدودیت مهم:** این validator هنوز روی chunkهای واقعی اجرا نشده، چون باینری‌ها در محیط پردازش دریافت نشده‌اند. افزودن ابزار، به‌تنهایی به معنی PASS شدن داده‌ها نیست. همچنین PASS فقط سلامت ساختاری داده را نشان می‌دهد و تأیید علمی مرز عضلات نیست.
+
+**ایمنی پیش‌نمایش:** این تغییر فقط ابزار آفلاین و مستندات را در شاخه آزمایشی جداگانه اضافه می‌کند. هیچ فایل HTML/SVG گالری چهار نما، مسیر پیش‌نمایش، نسخه اصلی اپ یا داده شاگردان تغییر نکرده است.
