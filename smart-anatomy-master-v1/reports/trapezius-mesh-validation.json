@@ -1,0 +1,66 @@
+{
+  "kind": "male",
+  "source": "BodyParts3D 4.0 / DBCLS",
+  "license": "CC BY 4.0",
+  "selectedMeshes": 6,
+  "validatedMeshes": 6,
+  "visibleMeshes": 6,
+  "svgPaths": 6,
+  "chunkFiles": [
+    {
+      "index": 4,
+      "file": "body-4.bin",
+      "bytes": 4020544
+    },
+    {
+      "index": 5,
+      "file": "body-5.bin",
+      "bytes": 4022564
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "segments": {
+    "upper": [
+      {
+        "side": "RIGHT",
+        "fma": "FMA33586",
+        "source": "FJ1521"
+      },
+      {
+        "side": "LEFT",
+        "fma": "FMA33587",
+        "source": "FJ1521M"
+      }
+    ],
+    "middle": [
+      {
+        "side": "RIGHT",
+        "fma": "FMA33584",
+        "source": "FJ1554"
+      },
+      {
+        "side": "LEFT",
+        "fma": "FMA33585",
+        "source": "FJ1554M"
+      }
+    ],
+    "lower": [
+      {
+        "side": "RIGHT",
+        "fma": "FMA33581",
+        "source": "FJ1520"
+      },
+      {
+        "side": "LEFT",
+        "fma": "FMA33583",
+        "source": "FJ1520M"
+      }
+    ]
+  },
+  "limitations": [
+    "Only the male posterior projection is integrated.",
+    "Female upper-back/trapezius geometry is not included; current female donor-muscle source covers lower body.",
+    "Visible-surface projection only; it is not a fiber map or deep-tissue model."
+  ]
+}
