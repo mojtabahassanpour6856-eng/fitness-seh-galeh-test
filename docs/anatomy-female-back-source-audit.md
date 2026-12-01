@@ -75,3 +75,23 @@ The page's accessible text exposes the relative asset path and checksum but not 
 - Female file inventory: `body/bp3d-muscles.glb`, 8.9 MB, 348 parts, 718,420 triangles, SHA prefix above.
 - Fit report: female `bp3d-muscles`, 348 parts, 0.0% outside skin.
 - Source and fit notes: BodyParts3D 4.0, CC BY 4.0 per the atlas licensing note; geometry is fitted to the female reference body, not a female-specific scan.
+
+
+## Independent BodyParts3D identifier cross-check — 2026-12-02
+
+A second public index of the BodyParts3D source identifiers independently confirms the six trapezius source objects and their functional mapping:
+
+| App region | BodyParts3D portion | Right source | Left source | FMA |
+|---|---|---|---|---|
+| Upper trapezius | Descending part | FJ1521 | FJ1521M | FMA33586 / FMA33587 |
+| Middle trapezius | Transverse part | FJ1554 | FJ1554M | FMA33584 / FMA33585 |
+| Lower trapezius | Ascending part | FJ1520 | FJ1520M | FMA33581 / FMA33583 |
+
+This cross-check confirms the source-ID semantics and the mapping used by the existing male-back implementation. It does **not** prove that the female fitted GLB contains these same six objects, nor does it provide female-fitted vertex coordinates. The independent BodyParts3D OBJ files are original source geometry and must not be substituted for the female-fitted atlas meshes without an explicit registration/fitting step.
+
+The current female-back visual implementation therefore remains unchanged. The extraction gate still requires the actual female fitted GLB (or its exact asset URL), checksum verification, node-name inspection, and coordinate/bounds validation before SVG projection.
+
+Cross-check references:
+- BodyParts3D 4.0 source catalog: https://github.com/leosalim/body3d/blob/3d84bd389d91508e8c91a72283bbb1d761354eb8/docs/catalog.md
+- Independent FMA/FJ mapping table: https://github.com/ahmedmootx-sys/maganis-app/blob/6bcc832d84ce8c2dd743dcae331fcefce9bdbcd2/docs/atlas-name-check.md
+- BodyParts3D transverse-part index: https://anatomio.org/en/human/male/trunk/structures/left-trapezius-transverse-part/
