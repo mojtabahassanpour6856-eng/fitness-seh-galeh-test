@@ -32,6 +32,29 @@
 - انتساب مرد: https://github.com/mostischmidbauer/human-atlas/blob/main/public/ATTRIBUTION.md
 - انتساب زن: https://github.com/slorksmo/Human-Atlas/blob/main/public/ATTRIBUTION.md
 
+## دریافت انتخابی و آزمون ابزارها — 2026-12-01
+
+ابزار دریافت در مسیر `tools/fetch_atlas_chunks.py` قرار دارد. فقط chunkهایی را می‌گیرد که مش‌های عضلانی انتخاب‌شده به آن‌ها ارجاع داده‌اند:
+
+```bash
+python tools/fetch_atlas_chunks.py --kind male --out source/male
+python tools/fetch_atlas_chunks.py --kind female --out source/female
+```
+
+برای اجرای آزمون‌های آفلاین ابزار دریافت و اعتبارسنجی:
+
+```bash
+cd tools
+python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py
+```
+
+بررسی مجدد manifest زن نشان می‌دهد ۷۶ مش donor-muscle فقط به دو فایل ارجاع می‌دهند:
+- `female-13.bin`: 4,078,324 بایت
+- `female-14.bin`: 2,043,688 بایت
+- جمع: 6,122,012 بایت
+
+این اعداد فقط metadata منبع هستند؛ تا زمان دریافت فایل‌ها، بررسی اندازه و اجرای validator، نباید آن‌ها را دریافت‌شده یا معتبر اعلام کرد. ابزار دریافت در صورت وجود فایل هم‌اندازه، آن را با وضعیت `reused-size-only` گزارش می‌کند؛ این وضعیت تأیید رمزنگاری‌شده محتوا نیست.
+
 ## نصب وابستگی‌ها
 
 در محیط Python دارای VTK off-screen rendering:
