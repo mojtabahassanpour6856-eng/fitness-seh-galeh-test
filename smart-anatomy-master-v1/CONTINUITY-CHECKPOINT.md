@@ -181,3 +181,19 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Important: these commits were written to the isolated experiment branch. The current GitHub connector's commit-workflow lookup returned no runs for the workflow commit because that endpoint only returns PR-triggered runs. A push-triggered run and its artifact have NOT yet been verified; do not report the new audit/tests as executed or passed.
 - Protected preview `smart-anatomy-master-v1/index.html` was re-fetched after the changes and remains blob SHA `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
 - Next: verify the push-triggered Actions run through the repository Actions UI or another run-list endpoint; inspect the new JSON report from its artifact. If the run failed, inspect logs and fix the audit before interpreting metrics. Afterward perform contour-level comparison and body-silhouette fit; keep all six candidate-only.
+
+
+## Source-binary chest mesh audit — Actions run 25 — 2026-12-01
+- Run #25 (ID 46657294453; commit 573f4251a99c3dac9bf00ba272fcc5671dab8ae7) completed **SUCCESS**. All substantive steps succeeded, including offline tests, source downloads, binary validation, six-mesh pectoralis audit, four-view SVG generation, SVG structural audit and artifact upload.
+- Artifact ID 15492812251 (`smart-anatomy-master-v1-preflight`, 106,425 bytes) was downloaded and inspected.
+- Real BodyParts3D 4.0 mesh metrics:
+  - Clavicular: FJ1447 right 917 vertices / 998 triangles / 77 components; FJ1447M left 922 / 998 / 77.
+  - Sternocostal: FJ1464 right 3,278 / 3,480 / 346; FJ1464M left 3,271 / 3,490 / 341.
+  - Abdominal: FJ1446 right 563 / 726 / 32; FJ1446M left 564 / 722 / 33.
+- Largest connected component triangle shares: clavicular 86.6% each side; sternocostal 78.2% right / 78.4% left; abdominal 94.8% right / 94.5% left. The high component counts and many small fragments require spatial/component review; do not silently discard or merge them.
+- Reflected bounding-box maximum delta is 0.001294 atlas units for each pair. Right/left surface-area ratios: clavicular 0.999703, sternocostal 1.000069, abdominal 1.000217. These are gross symmetry signals only, not contour correspondence or anatomical approval.
+- Four generated SVGs structurally pass: male front/back 265/209 paths; female front/back 72/55; unique source IDs, no missing/duplicate IDs, no out-of-viewBox points. Tiny subpaths 7/4/1/0. Structural pass does not certify anatomical correctness.
+- Female source coverage remains incomplete: HRA female v1.10 supplies only pelvic/lower-limb muscle geometry; no torso/chest/shoulder/arm geometry. Never copy male geometry.
+- Detailed audit: `smart-anatomy-master-v1/CHEST-SOURCE-MESH-AUDIT-RUN25-20261201.md`, commit 7bc53fc3f81c1b57ec3262d7a660a849e95acd0e.
+- All six pectoralis candidates remain blocked; no coloring or exercise linking. Next gate: export full component spatial statistics, project the six source meshes against a genuine body-surface silhouette, measure contour overlap and bilateral surface correspondence, and review fragments.
+- The protected preview page was not modified; expected SHA remains 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa. Re-fetch after this checkpoint update to confirm.
