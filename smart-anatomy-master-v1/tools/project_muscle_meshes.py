@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Project licensed atlas muscle meshes into selectable 2D SVG regions.
 
-This is an offline asset-preparation tool. It does not add a 3D viewer to the app.
-Requires: numpy, pyvista, vtk, opencv-python.
+Offline asset preparation only: this does not add a 3D viewer to the app.
+Requires: numpy, vtk, opencv-python-headless.
 """
 from __future__ import annotations
 
@@ -13,14 +13,15 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import pyvista as pv
+import vtk
+from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray, vtk_to_numpy
 
 WIDTH, HEIGHT = 1024, 1536
-# Correct known BodyParts3D entries that are misclassified as skeletal in one manifest.
+# Correct known BodyParts3D entries misclassified as skeletal in one manifest.
 EXTRA_MALE_FMA = {"FMA32519", "FMA22532"}
 
 
-def load_mesh(part: dict, chunk: bytes) -> pv.PolyData:
+def load_mesh(part: dict, chunk: bytes) -> vtk.vtkPolyData:
     n = int(part["vertexCount"])
     vertices = np.frombuffer(chunk, dtype="<f4", count=n * 3,
                              offset=int(part["positions"])).reshape((-1, 3)).copy()
@@ -29,16 +30,19 @@ def load_mesh(part: dict, chunk: bytes) -> pv.PolyData:
                              offset=int(part["indices"])).astype(np.int64)
     faces = np.column_stack((np.full(count // 3, 3, dtype=np.int64),
                              indices.reshape((-1, 3)))).ravel()
-    return pv.PolyData(vertices, faces)
+    points = vtk.vtkPoints()
+    points.SetData(numpy_to_vtk(vertices, deep=True))
+    cells = vtk.vtkCellArray()
+    cells.SetCells(count // 3, numpy_to_vtkIdTypeArray(faces, deep=True))
+    mesh = vtk.vtkPolyData()
+    mesh.SetPoints(points)
+    mesh.SetPolys(cells)
+    return mesh
 
 
 def part_color(index: int) -> tuple[int, int, int]:
     value = index + 1
     return value & 255, (value >> 8) & 255, (value >> 16) & 255
-
-
-def color_hex(rgb: tuple[int, int, int]) -> str:
-    return "#{:02x}{:02x}{:02x}".format(*rgb)
 
 
 def contour_path(contours, epsilon: float = 1.15) -> str:
@@ -53,6 +57,57 @@ def contour_path(contours, epsilon: float = 1.15) -> str:
     return " ".join(commands)
 
 
+def render_parts(parts: list[dict], chunks: dict[int, bytes],
+                 center: np.ndarray, span: np.ndarray, side: str) -> np.ndarray:
+    renderer = vtk.vtkRenderer()
+    renderer.SetBackground(0.0, 0.0, 0.0)
+    window = vtk.vtkRenderWindow()
+    window.SetOffScreenRendering(1)
+    window.SetMultiSamples(0)
+    window.SetAlphaBitPlanes(0)
+    window.SetSize(WIDTH, HEIGHT)
+    window.AddRenderer(renderer)
+
+    for index, part in enumerate(parts):
+        mesh = load_mesh(part, chunks[int(part["chunk"])])
+        mapper = vtk.vtkPolyDataMapper()
+        mapper.SetInputData(mesh)
+        mapper.ScalarVisibilityOff()
+        actor = vtk.vtkActor()
+        actor.SetMapper(mapper)
+        rgb = part_color(index)
+        prop = actor.GetProperty()
+        prop.SetColor(*(channel / 255.0 for channel in rgb))
+        prop.LightingOff()
+        prop.SetAmbient(1.0)
+        prop.SetDiffuse(0.0)
+        prop.SetSpecular(0.0)
+        renderer.AddActor(actor)
+
+    distance = max(float(span[2]) * 4.0, float(span[1]) * 3.0, 1.0)
+    camera_z = float(center[2]) + (distance if side == "front" else -distance)
+    camera = renderer.GetActiveCamera()
+    camera.ParallelProjectionOn()
+    camera.SetPosition(float(center[0]), float(center[1]), camera_z)
+    camera.SetFocalPoint(*(float(v) for v in center))
+    camera.SetViewUp(0.0, 1.0, 0.0)
+    camera.SetParallelScale(max(float(span[1]) * 0.56,
+                                float(span[0]) * 0.84, 0.01))
+    camera.SetClippingRange(0.001, distance * 3.0)
+
+    window.Render()
+    capture = vtk.vtkWindowToImageFilter()
+    capture.SetInput(window)
+    capture.SetInputBufferTypeToRGB()
+    capture.ReadFrontBufferOff()
+    capture.Update()
+    scalars = capture.GetOutput().GetPointData().GetScalars()
+    image = vtk_to_numpy(scalars).reshape((HEIGHT, WIDTH, 3))
+    image = np.flipud(image).copy()
+    window.Finalize()
+    return image
+
+
 def project_view(parts: list[dict], chunks: dict[int, bytes], frame_parts: list[dict],
                  side: str, output: Path, source_label: str) -> dict:
     if not parts:
@@ -60,46 +115,19 @@ def project_view(parts: list[dict], chunks: dict[int, bytes], frame_parts: list[
     if not frame_parts:
         raise RuntimeError(f"No full-body framing geometry found for {source_label}.")
 
-    # Frame from the complete integumentary/body-surface bounds, not the selected
-    # muscles. This is essential for female donor-muscle data, which covers only
-    # the lower limbs and pelvis but must stay aligned to a full-body silhouette.
+    # Use full-body surface bounds, not selected muscle bounds. This keeps female
+    # lower-limb donor muscles positioned in the full-height four-view canvas.
     bounds_min = np.min([p["bounds"][0] for p in frame_parts], axis=0)
     bounds_max = np.max([p["bounds"][1] for p in frame_parts], axis=0)
     center = (bounds_min + bounds_max) / 2.0
     span = bounds_max - bounds_min
-    # parallel_scale is half the visible vertical world-space extent.
-    half_height = max(float(span[1]) * 0.56, float(span[0]) * 0.84, 0.01)
-    distance = max(float(span[2]) * 4.0, float(span[1]) * 3.0, 1.0)
-    camera_z = float(center[2]) + (distance if side == "front" else -distance)
+    rgb_image = render_parts(parts, chunks, center, span, side)
 
-    plotter = pv.Plotter(off_screen=True, window_size=(WIDTH, HEIGHT))
-    plotter.set_background("#000000")
-    plotter.ren_win.SetMultiSamples(0)
-    rendered_parts = []
-    for index, part in enumerate(parts):
-        mesh = load_mesh(part, chunks[int(part["chunk"])])
-        rgb = part_color(index)
-        plotter.add_mesh(mesh, color=color_hex(rgb), lighting=False,
-                         ambient=1.0, diffuse=0.0, specular=0.0,
-                         show_edges=False, smooth_shading=False,
-                         reset_camera=False)
-        rendered_parts.append((index, part, rgb))
-    plotter.camera.parallel_projection = True
-    plotter.camera.position = (float(center[0]), float(center[1]), camera_z)
-    plotter.camera.focal_point = tuple(float(v) for v in center)
-    plotter.camera.up = (0.0, 1.0, 0.0)
-    plotter.camera.parallel_scale = half_height
-    plotter.camera.clipping_range = (0.001, distance * 3.0)
-    image = plotter.screenshot(return_img=True)
-    plotter.close()
-
-    if image is None:
-        raise RuntimeError("The off-screen renderer returned no image.")
-    rgb_image = np.asarray(image)[:, :, :3]
     svg_paths = []
     visible_meshes = 0
-    for index, part, rgb in rendered_parts:
-        mask = np.all(rgb_image == np.asarray(rgb, dtype=np.uint8), axis=2).astype(np.uint8)
+    for index, part in enumerate(parts):
+        rgb = np.asarray(part_color(index), dtype=np.uint8)
+        mask = np.all(rgb_image == rgb, axis=2).astype(np.uint8)
         if not np.any(mask):
             continue
         contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
@@ -121,7 +149,7 @@ def project_view(parts: list[dict], chunks: dict[int, bytes], frame_parts: list[
     document = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
         f'role="img" aria-label="{metadata} {side}">'
-        f'<metadata>Source: {metadata}; projection: orthographic; view: {side}. '
+        f'<metadata>Source: {metadata}; orthographic {side} projection. '
         f'Visible surface only; occluded/deep structures are not represented.</metadata>'
         + "".join(svg_paths) + "</svg>"
     )
