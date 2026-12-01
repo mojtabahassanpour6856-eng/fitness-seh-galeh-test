@@ -123,6 +123,18 @@ def main() -> None:
         body = render_mask([parts_by_id[SKIN_ID]], chunks, center, span, side)
         body_file = args.out / f"male-{side}-skin-silhouette.png"
         cv2.imwrite(str(body_file), body.astype(np.uint8) * 255)
+        if side == "back":
+            # Pectoralis major is an anterior muscle group. Rendering each isolated
+            # mesh from behind without skin depth occlusion creates a false back-view
+            # projection; keep the real posterior skin silhouette, but do not score
+            # the chest meshes as posteriorly visible.
+            report["views"][side] = {
+                "skin_silhouette_pixels": int(body.sum()),
+                "skin_mask": body_file.name,
+                "pectoralis_projection": "not_evaluated_anterior_muscle_group",
+                "note": "Back silhouette generated; no isolated chest projection is scored from the posterior camera.",
+            }
+            continue
         masks = {}
         for mid in CHEST_IDS:
             mask = render_mask([parts_by_id[mid]], chunks, center, span, side)
@@ -135,7 +147,7 @@ def main() -> None:
             for b in CHEST_IDS[i + 1:]:
                 inter = int(np.logical_and(masks[a], masks[b]).sum())
                 union = int(np.logical_or(masks[a], masks[b]).sum())
-                smaller = min(int(masks[a].sum()), int(masks[b].sum()))
+                smaller = min(int(masks[a].sum()), int(masks[b]).sum())
                 overlaps.append({
                     "mesh_a": a, "mesh_b": b, "intersection_pixels": inter,
                     "iou": (inter / union) if union else None,
