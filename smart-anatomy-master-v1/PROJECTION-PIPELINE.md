@@ -37,7 +37,7 @@
 در محیط Python دارای VTK off-screen rendering:
 
 ```bash
-python -m pip install -r requirements-projection.txt
+python -m pip install -r tools/requirements-projection.txt
 ```
 
 در Linux سرور بدون نمایشگر، باید VTK با EGL/OSMesa یا Xvfb در دسترس باشد. اگر off-screen renderer در محیط اجرا بالا نیاید، اسکریپت باید متوقف شود؛ نباید خروجی جعلی یا مسیرهای جایگزین تولید کند.
@@ -95,3 +95,12 @@ python tools/project_muscle_meshes.py --kind female --atlas source/female/atlas-
 - زن: `female-0.bin` تا `female-14.bin`؛ ۷۶ مش donor-muscle.
 
 فقط chunkهایی که مش‌های انتخاب‌شده به آن‌ها ارجاع می‌دهند خوانده می‌شوند. کادر دوربین از bounds مش‌های سطح بدن در manifest گرفته می‌شود و به دانلود chunkهای سطح بدن نیاز ندارد.
+
+
+### حجم واقعی بسته‌های لازم برای مش‌های عضلانی
+
+با توجه به chunk indexهای داخل manifest:
+- مرد: ۱۰ chunk از ۱۵ chunk، در مجموع 41,198,928 بایت (حدود 39.3 MiB) برای ۴۰۲ مش عضلانی و دو مورد اصلاح طبقه‌بندی‌شده.
+- زن: فقط ۲ chunk از ۱۵ chunk، در مجموع 6,122,012 بایت (حدود 5.84 MiB) برای ۷۶ مش donor-muscle.
+
+بنابراین لازم نیست همه ۱۵ chunk هر اطلس دریافت شود. خود اسکریپت فقط chunkهای ارجاع‌شده توسط مش‌های انتخابی را می‌خواند.
