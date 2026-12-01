@@ -239,3 +239,24 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Run #32 artifact confirms existing chest and SVG reports remain artifact-only QA; all six chest candidates remain blocked. No preview/gallery edits or color/exercise linking.
 - Next: wait for run #34 to complete; inspect its test step and surface-validation JSON. Only after surface integrity passes, implement front/back surface silhouette projection using the exact same camera framing as the muscle projector, then compare projected chest masks. Avoid interpreting simple 2D silhouette containment as proof of 3D surface embedding.
 - The protected preview page must remain unchanged; re-fetch its blob SHA after the run.
+
+
+## Real body silhouette and chest projection fit — Actions runs 35–40 — 2026-12-01
+
+- Run #35 (ID 46661902394; commit 598f8b20c2994401e67c85f3dfaf752d7e2f92a5) completed SUCCESS. All job steps passed, including the new real integumentary mesh audit. Artifact ID 15496055308 was inspected.
+- Surface binary integrity: 5/5 meshes, 49,849 vertices, 60,362 triangles, zero fatal errors. The Skin mesh FJ2810 has one duplicate-index-triangle warning. This is structural integrity only, not anatomical or silhouette approval.
+- Added isolated tool `tools/audit_chest_surface_fit.py` and tests `tools/test_audit_chest_surface_fit.py`. It renders the actual FJ2810 skin silhouette and each of the six pectoralis meshes with the same orthographic camera framing, writes PNG masks, and measures 2D silhouette containment and pairwise projected overlap. Workflow includes the new test and report step.
+- Run #38 (ID 46662406885; commit b90e1beefd43159e8d789c116726ec6907440e92) completed SUCCESS and generated first masks. Review found a methodological issue: isolated pectoralis meshes were also rendered from the posterior camera, which falsely made anterior chest meshes appear as back-view projections.
+- Run #39 (ID 46662849518; commit 486483b317cb592924032240332f0423d9e5470a) failed only in the new overlap metric due to a Python array conversion typo. The failure log was inspected; the error was corrected in the next commit. No source or preview changes resulted from that failed run.
+- Updated the tool so the posterior view produces the real back skin silhouette only and explicitly does not score pectoralis meshes from behind. Corrected the overlap pixel-count expression.
+- Run #40 (ID 46663089548; commit aade49bafa318339e79cc0e9b7fedc18f25be343) completed SUCCESS. All 20 job steps succeeded, including offline tests, actual surface validation, six-mesh geometry audit, front/back skin-mask generation, front-only pectoralis projection/overlap, female validation, SVG generation/audit and artifact upload.
+- Run-40 artifact ID 15495971630; digest sha256:495ff585b7173e7276614704388359df68eeb30c4d69fd2c093d9529f5db4be5. Inspected the actual JSON and PNG outputs.
+- Real male skin silhouette: 338,525 foreground pixels in both front and back 1024x1536 masks. All six chest projections are fully inside the front skin silhouette at this raster resolution: outside pixels = 0 for each mesh. This is a 2D silhouette containment result only.
+- Front projected overlaps (right/left are near-mirrored):
+  - Sternocostal vs abdominal: 640 px right / 635 px left; intersection-over-smaller 26.29% / 26.14%; IoU 4.71% / 4.68%.
+  - Clavicular vs sternocostal: 557 px right / 559 px left; intersection-over-smaller 21.71% / 21.77%; IoU 4.04% / 4.05%.
+  - Clavicular vs abdominal: 162 px right / 163 px left; intersection-over-smaller 6.66% / 6.71%; IoU 3.35% / 3.37%.
+- The overlap is a 2D projection intersection; it does not prove that the 3D surfaces physically intersect, nor does zero silhouette spill prove the muscle meshes are embedded correctly beneath the skin. Signed protrusion, nearest-surface 3D distance, depth ordering, contour correspondence and visual/anatomical review remain open.
+- No mesh components were removed, merged, colored or approved. All six pectoralis meshes remain candidate_only and blocked from exercise linking. The generated PNG/SVG files are isolated QA artifacts, not gallery assets.
+- Re-fetched protected page `smart-anatomy-master-v1/index.html`: blob SHA remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+- Next gate: implement an independent 3D nearest-surface distance audit from all six pectoralis vertices to the actual FJ2810 skin surface, with unsigned distance percentiles and an explicit no-signed-protrusion claim unless normal orientation is independently verified. Then review front mask overlays and component-level geometry. Keep the four-view preview untouched.
