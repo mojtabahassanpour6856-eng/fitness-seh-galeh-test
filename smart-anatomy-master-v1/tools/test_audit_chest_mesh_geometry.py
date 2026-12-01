@@ -12,6 +12,10 @@ class ChestGeometryTests(unittest.TestCase):
         self.assertEqual(result["connected_components"],2)
         self.assertEqual(result["triangles"],2)
         self.assertAlmostEqual(result["surface_area"],1.0)
+        self.assertEqual(len(result["component_details"]),2)
+        self.assertAlmostEqual(result["component_details"][0]["surface_area"],0.5)
+        self.assertEqual(result["component_details"][0]["bounds"],[[0.0,0.0,0.0],[1.0,1.0,0.0]])
+        self.assertEqual(result["component_details"][1]["centroid"],[3.3333333333333335,0.3333333333333333,0.0])
 
     def test_audit_keeps_all_candidates_blocked(self):
         # The production audit requires six exact atlas IDs; this checks its policy
