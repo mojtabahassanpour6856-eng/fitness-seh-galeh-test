@@ -380,8 +380,8 @@ function runGeometryAudit(){
   byId.forEach((indices,id)=>{if(indices.length>1)repeated.push({view,id,indices})});
  });
  const chestZones=["CHEST_CLAVICULAR","CHEST_STERNOCOSTAL_MID","CHEST_STERNOCOSTAL_LOWER"],chestByView={};
- const trapSegments=["TRAPEZIUS_UPPER","TRAPEZIUS_MIDDLE","TRAPEZIUS_LOWER"],trapByView={};
- ["male-front","male-back","female-front","female-back"].forEach(view=>{const rows=V11_DATA[view].muscles;trapByView[view]=trapSegments.map(group=>({group,count:rows.filter(m=>m.group===group).length}));});
+ const trapSegments=["TRAPEZIUS_UPPER","TRAPEZIUS_MIDDLE","TRAPEZIUS_LOWER"],trapByView={},trapInventory={};
+ ["male-front","male-back","female-front","female-back"].forEach(view=>{const rows=V11_DATA[view].muscles;trapByView[view]=trapSegments.map(group=>({group,count:rows.filter(m=>m.group===group).length}));trapInventory[view]=rows.filter(m=>m.group==="TRAPEZIUS").map((m,index)=>{const n=(m.d.match(/-?\\d+(?:\\.\\d+)?/g)||[]).map(Number),xs=[],ys=[];for(let i=0;i+1<n.length;i+=2){xs.push(n[i]);ys.push(n[i+1]);}return {id:m.id,side:m.side,points:n.length/2,bounds:n.length>=4?{minX:+Math.min(...xs).toFixed(1),minY:+Math.min(...ys).toFixed(1),maxX:+Math.max(...xs).toFixed(1),maxY:+Math.max(...ys).toFixed(1)}:null};});});
  const trapComplete=Object.values(trapByView).every(rows=>rows.every(x=>x.count>0));
  ["male-front","female-front"].forEach(view=>{chestByView[view]=chestZones.map(group=>({group,count:V11_DATA[view].muscles.filter(m=>m.group===group).length}))});
  const chestComplete=Object.values(chestByView).every(zones=>zones.every(x=>x.count===2));
@@ -389,8 +389,9 @@ function runGeometryAudit(){
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete?"سه ناحیه سینه در هر دو نمای جلو کامل است":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
  const missingText=missing.map(x=>x.view+" / "+x.group+" / مسیر "+fa(x.index)).join("؛ ")||"ندارد";
- if(details)details.textContent="شناسه‌های چندقطعه‌ای: "+repeatedText+". شناسه‌های مفقود: "+missingText+". سینه: در هر نمای جلوی مرد و زن، بالاسینه/میان‌سینه/زیرسینه هرکدام دو مسیر چپ و راست دارند. کول: مسیرهای موجود هنوز با شناسه گروهی TRAPEZIUS ثبت شده‌اند؛ شمارش مسیرهای مستقل کول فوقانی/میانی/تحتانی به‌ترتیب "+trapSegments.map((g,i)=>g.replace("TRAPEZIUS_","")+"="+fa(Object.values(trapByView).reduce((n,rows)=>n+rows[i].count,0))).join("، ")+" است. بنابراین تا زمان تفکیک و تأیید هندسه واقعی، کول میانی و تحتانی عمداً به‌عنوان هندسه مستقل تأیید نمی‌شوند. انتخاب عضله در این نسخه بر اساس گروه آناتومیک انجام می‌شود؛ تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست.";
- return {views:views.length,pathCount,missing,repeated,chestByView,chestComplete,trapByView,trapComplete};
+ const trapInventoryText=Object.entries(trapInventory).map(([view,items])=>view+": "+(items.map(x=>x.id+" "+(x.bounds?"Y"+x.bounds.minY+"–"+x.bounds.maxY:"بدون مختصات")).join(" | ")||"بدون مسیر")).join("؛ ");
+ if(details)details.textContent="شناسه‌های چندقطعه‌ای: "+repeatedText+". شناسه‌های مفقود: "+missingText+". سینه: در هر نمای جلوی مرد و زن، بالاسینه/میان‌سینه/زیرسینه هرکدام دو مسیر چپ و راست دارند. کول: مسیرهای موجود هنوز با شناسه گروهی TRAPEZIUS ثبت شده‌اند؛ شمارش مسیرهای مستقل کول فوقانی/میانی/تحتانی به‌ترتیب "+trapSegments.map((g,i)=>g.replace("TRAPEZIUS_","")+"="+fa(Object.values(trapByView).reduce((n,rows)=>n+rows[i].count,0))).join("، ")+" است. موجودی هندسی مسیرهای فعلی و بازه عمودی آن‌ها: "+trapInventoryText+". بازه‌های هم‌پوشان، به‌تنهایی مرز آناتومیک مستقل را اثبات نمی‌کنند؛ بنابراین تا زمان تفکیک و تأیید هندسه واقعی، کول میانی و تحتانی عمداً به‌عنوان هندسه مستقل تأیید نمی‌شوند. انتخاب عضله در این نسخه بر اساس گروه آناتومیک انجام می‌شود؛ تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست.";
+ return {views:views.length,pathCount,missing,repeated,chestByView,chestComplete,trapByView,trapComplete,trapInventory};
 }
 function runCatalogAudit(){
  const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));
