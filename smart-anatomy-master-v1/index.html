@@ -371,10 +371,11 @@ function renderPlanTable(){const host=document.getElementById('planTable');if(!c
 function exportDraft(){if(!chosenExercises.size){alert('ابتدا حداقل یک حرکت انتخاب کن.');return}const systems={straight:'ست مستقیم',drop:'دراپ‌ست',superset:'سوپرست',restpause:'رست‌پاز',pyramid:'هرمی',failure:'تا ناتوانی',tempo:'تمپو کنترل‌شده'};const items=[...chosenExercises.values()].map((e,index)=>{const settings=exerciseSettings.get(e.id)||{sets:3,reps:'8-12',rest:90,system:'straight',tempo:'2-0-2',notes:''};const isShared=e.source==='بانک عمومی'&&Number.isFinite(Number(e.sourceId));return{order:index+1,id:e.id,source:e.source||'کاتالوگ نمونه',sourceId:e.sourceId??null,name:e.name,equipment:e.equip,primaryMuscles:e.primary,secondaryMuscles:e.secondary,mappingLevel:e.mappingLevel||'sample',databaseCompatibility:{targetExerciseTable:'exercises',exerciseId:isShared?Number(e.sourceId):null,readyForCurrentExerciseForeignKey:isShared,reason:isShared?'شناسه به رکورد بانک عمومی exercises اشاره می‌کند.':'حرکت اختصاصی مربی/نمونه در FK فعلی trainee_workout_exercises قابل ارجاع مستقیم نیست.'},settings:{...settings,systemLabel:systems[settings.system]||'نامشخص',databaseFields:{sets:settings.sets,reps:settings.reps,rest_seconds:settings.rest,notes:settings.notes},tempoRequiresSchemaSupport:true}}});const sharedCount=items.filter(x=>x.databaseCompatibility.readyForCurrentExerciseForeignKey).length;const data={title:'پیش‌نویس برنامه تمرینی',createdAt:new Date().toISOString(),status:'draft-not-synced',persistenceAudit:{savePerformed:false,targetPlanTable:'trainee_workout_plans',targetExerciseTable:'trainee_workout_exercises',traineeUuidRequired:true,sharedExerciseCount:sharedCount,nonSharedExerciseCount:items.length-sharedCount,allExercisesCompatible:sharedCount===items.length,limitations:['این فایل فقط خروجی پیش‌نویس است و هیچ داده‌ای در Supabase ذخیره نمی‌کند.','جدول trainee_workout_exercises فقط به exercises.id کلید خارجی دارد؛ حرکات trainer_exercises تا زمان طراحی پشتیبانی مناسب، قابل ذخیره مستقیم نیستند.','ست، تکرار، استراحت و یادداشت در جدول وجود دارند؛ برای تمپو ستون مستقلی در ساختار فعلی دیده نشد.','ذخیره نهایی نیازمند انتخاب شناسه UUID شاگرد و بررسی دسترسی مربی در همان نشست احرازشده است.']},selectedMuscles:[...selectedMuscles.values()],exercises:items};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='workout-draft-audited.json';a.click();URL.revokeObjectURL(url)}
 
 function runGeometryAudit(){
- const views=Object.entries(V11_DATA),missing=[],repeated=[],bilateralIssues=[],groupStats={};let pathCount=0;
+ const views=Object.entries(V11_DATA),missing=[],repeated=[],duplicateGeometry=[],bilateralIssues=[],groupStats={};let pathCount=0;
  views.forEach(([view,data])=>{
-  pathCount+=data.muscles.length;const byId=new Map(),byGroup=new Map();
+  pathCount+=data.muscles.length;const byId=new Map(),byGroup=new Map(),byPath=new Map();
   data.muscles.forEach((m,index)=>{
+   const pathKey=(m.d||"").trim();if(pathKey){if(!byPath.has(pathKey))byPath.set(pathKey,[]);byPath.get(pathKey).push(index)}
    const id=m.id||"",side=(id.match(/_(LEFT|RIGHT)$/)||[])[1]||"UNKNOWN";
    if(!id)missing.push({view,index,group:m.group});
    else{if(!byId.has(id))byId.set(id,[]);byId.get(id).push(index)}
@@ -382,6 +383,7 @@ function runGeometryAudit(){
    byGroup.get(m.group)[side]++;byGroup.get(m.group).total++;
   });
   byId.forEach((indices,id)=>{if(indices.length>1)repeated.push({view,id,indices})});
+  byPath.forEach(indices=>{if(indices.length>1)duplicateGeometry.push({view,indices})});
   byGroup.forEach((counts,group)=>{
    groupStats[view+"|"+group]=counts;
    if(!counts.LEFT||!counts.RIGHT)bilateralIssues.push({view,group,left:counts.LEFT,right:counts.RIGHT,unknown:counts.UNKNOWN,total:counts.total});
@@ -399,10 +401,11 @@ function runGeometryAudit(){
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete?"سه ناحیه سینه در هر دو نمای جلو کامل است":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه · "+fa(bilateralIssues.length)+" گروه نیازمند بررسی دوطرفه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
+ const duplicateGeometryText=duplicateGeometry.map(x=>x.view+" / مسیرهای "+x.indices.map(i=>fa(i)).join(" و ")).join("؛ ")||"هیچ مسیر کاملاً یکسانی پیدا نشد";
  const missingText=missing.map(x=>x.view+" / "+x.group+" / مسیر "+fa(x.index)).join("؛ ")||"ندارد";
  const bilateralText=bilateralIssues.map(x=>x.view+" / "+x.group+" (چپ "+fa(x.left)+"، راست "+fa(x.right)+"، نامشخص "+fa(x.unknown)+")").join("؛ ")||"تمام گروه‌های دارای شناسه، مسیر چپ و راست دارند";
- if(details)details.textContent="شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: در هر نمای جلوی مرد و زن، بالاسینه/میان‌سینه/زیرسینه هرکدام دو مسیر دارند. "+coarseSummary+" تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست؛ مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
- return {views:views.length,pathCount,missing,repeated,bilateralIssues,groupStats,chestByView,chestComplete,coarseGeometry};
+ if(details)details.textContent="شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: در هر نمای جلوی مرد و زن، بالاسینه/میان‌سینه/زیرسینه هرکدام دو مسیر دارند. "+coarseSummary+" تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست. تطبیق دقیق داده مسیرها (رشته d) برای کشف هندسه کاملاً تکراری: "+duplicateGeometryText+". مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
+ return {views:views.length,pathCount,missing,repeated,duplicateGeometry,bilateralIssues,groupStats,chestByView,chestComplete,coarseGeometry};
 }
 function runCatalogAudit(){
  const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));
