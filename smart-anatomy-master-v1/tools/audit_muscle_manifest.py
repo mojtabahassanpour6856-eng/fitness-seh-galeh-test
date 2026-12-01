@@ -14,8 +14,8 @@ from collections import defaultdict
 from pathlib import Path
 
 SIDE_PATTERNS = [
-    ("left", re.compile(r"(?:^|[ _-])(left|sinister|l)(?:$|[ _-])", re.I)),
-    ("right", re.compile(r"(?:^|[ _-])(right|dexter|r)(?:$|[ _-])", re.I)),
+    ("left", re.compile(r"(?:^|[ _-])(left|sinister)(?:$|[ _-])", re.I)),
+    ("right", re.compile(r"(?:^|[ _-])(right|dexter)(?:$|[ _-])", re.I)),
 ]
 # Broad search buckets only; the bucket is a review hint, not an anatomical claim.
 REGION_HINTS = {
