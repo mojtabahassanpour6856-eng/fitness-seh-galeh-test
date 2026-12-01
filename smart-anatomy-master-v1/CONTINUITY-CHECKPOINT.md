@@ -197,3 +197,13 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Detailed audit: `smart-anatomy-master-v1/CHEST-SOURCE-MESH-AUDIT-RUN25-20261201.md`, commit 7bc53fc3f81c1b57ec3262d7a660a849e95acd0e.
 - All six pectoralis candidates remain blocked; no coloring or exercise linking. Next gate: export full component spatial statistics, project the six source meshes against a genuine body-surface silhouette, measure contour overlap and bilateral surface correspondence, and review fragments.
 - The protected preview page was not modified; expected SHA remains 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa. Re-fetch after this checkpoint update to confirm.
+
+
+## Full spatial statistics for chest mesh fragments — pending run verification — 2026-12-01
+- Extended `tools/audit_chest_mesh_geometry.py` to emit a complete `component_details` array for every connected component of each of the six pectoralis meshes. Each component now includes vertex count, triangle count, surface area, 3D bounds and centroid; the legacy top-20 `component_sizes` summary remains for compatibility.
+- Extended `tools/test_audit_chest_mesh_geometry.py` to verify component count, per-component area, bounds and centroid on disconnected synthetic triangles.
+- Commits: audit tool `9fa307ab18a732b4c54d56140b450e9a7de53f6d`; regression tests `2fa6f41470c8a56dfa272a916fcfff901950775c`.
+- This is an isolated report-generation change only. It does not change the preview, atlas source, selection behavior or candidate approval status.
+- A push-triggered Actions run for commit `2fa6f41470c8a56dfa272a916fcfff901950775c` must be verified before claiming these new tests or metrics passed. After success, download the new artifact and inspect all component spatial distributions, especially the 341–346 sternocostal components.
+- Keep all six pectoralis candidates blocked from coloring and exercise linking.
+- Protected preview SHA last verified after the preceding checkpoint: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; verify again after this commit.
