@@ -28,68 +28,128 @@
           {
             "index": 0,
             "id": "TRAPEZIUS_LEFT",
-            "selection_key": "TRAPEZIUS__514q25-1mntqmr"
+            "selection_key": "TRAPEZIUS__514q25-1mntqmr",
+            "source_id": "TRAPEZIUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 1,
             "id": "TRAPEZIUS_RIGHT",
-            "selection_key": "TRAPEZIUS__dfd553-1rcydvb"
+            "selection_key": "TRAPEZIUS__dfd553-1rcydvb",
+            "source_id": "TRAPEZIUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 0,
             "id": "TRAPEZIUS_LEFT",
-            "selection_key": "TRAPEZIUS__1og608w-l8g1hr"
+            "selection_key": "TRAPEZIUS__1og608w-l8g1hr",
+            "source_id": "TRAPEZIUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": "LEFT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 1,
             "id": "TRAPEZIUS_RIGHT",
-            "selection_key": "TRAPEZIUS__mmwhfe-33y8p2"
+            "selection_key": "TRAPEZIUS__mmwhfe-33y8p2",
+            "source_id": "TRAPEZIUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": "RIGHT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 11,
             "id": "TRAPEZIUS_LEFT",
-            "selection_key": "TRAPEZIUS__k54ylm-rjt2g2"
+            "selection_key": "TRAPEZIUS__k54ylm-rjt2g2",
+            "source_id": "TRAPEZIUS_LEFT",
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": "LEFT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 12,
             "id": "TRAPEZIUS_RIGHT",
-            "selection_key": "TRAPEZIUS__y9ou3s-l2ogf4"
+            "selection_key": "TRAPEZIUS__y9ou3s-l2ogf4",
+            "source_id": "TRAPEZIUS_RIGHT",
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": "RIGHT",
+            "identity_status": "multiple_fragments_same_side_id"
           }
         ],
         "female-front": [
           {
             "index": 0,
             "id": "TRAPEZIUS_RIGHT",
-            "selection_key": "TRAPEZIUS__l0i7ka-1duu7n9"
+            "selection_key": "TRAPEZIUS__l0i7ka-1duu7n9",
+            "source_id": "TRAPEZIUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 1,
             "id": "TRAPEZIUS_LEFT",
-            "selection_key": "TRAPEZIUS__7w7i5y-1w7vq8l"
+            "selection_key": "TRAPEZIUS__7w7i5y-1w7vq8l",
+            "source_id": "TRAPEZIUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 0,
             "id": "TRAPEZIUS_RIGHT",
-            "selection_key": "TRAPEZIUS__1ndzohx-1fjihgw"
+            "selection_key": "TRAPEZIUS__1ndzohx-1fjihgw",
+            "source_id": "TRAPEZIUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": "RIGHT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 1,
             "id": "TRAPEZIUS_LEFT",
-            "selection_key": "TRAPEZIUS__ynznm1-38f50j"
+            "selection_key": "TRAPEZIUS__ynznm1-38f50j",
+            "source_id": "TRAPEZIUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": "LEFT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 2,
             "id": "TRAPEZIUS_RIGHT",
-            "selection_key": "TRAPEZIUS__1rmdg1s-1vvp8wm"
+            "selection_key": "TRAPEZIUS__1rmdg1s-1vvp8wm",
+            "source_id": "TRAPEZIUS_RIGHT",
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": "RIGHT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 3,
             "id": "TRAPEZIUS_LEFT",
-            "selection_key": "TRAPEZIUS__39krnl-1pvzl7e"
+            "selection_key": "TRAPEZIUS__39krnl-1pvzl7e",
+            "source_id": "TRAPEZIUS_LEFT",
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": "LEFT",
+            "identity_status": "multiple_fragments_same_side_id"
           }
         ]
       },
@@ -140,24 +200,44 @@
           {
             "index": 2,
             "id": "CHEST_LEFT",
-            "selection_key": "CHEST__bcrs7o-12mfe1m"
+            "selection_key": "CHEST__bcrs7o-12mfe1m",
+            "source_id": "CHEST_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 3,
             "id": "CHEST_RIGHT",
-            "selection_key": "CHEST__5kozk-4gl5x2"
+            "selection_key": "CHEST__5kozk-4gl5x2",
+            "source_id": "CHEST_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 2,
             "id": "CHEST_RIGHT",
-            "selection_key": "CHEST__htxboe-1nygj1v"
+            "selection_key": "CHEST__htxboe-1nygj1v",
+            "source_id": "CHEST_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 12,
             "id": "CHEST_LEFT",
-            "selection_key": "CHEST__obce9-1fluo5t"
+            "selection_key": "CHEST__obce9-1fluo5t",
+            "source_id": "CHEST_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -194,24 +274,44 @@
           {
             "index": 4,
             "id": "SHOULDER_FRONT_RIGHT",
-            "selection_key": "SHOULDERS_FRONT__8xmwd5-1t73cbp"
+            "selection_key": "SHOULDERS_FRONT__8xmwd5-1t73cbp",
+            "source_id": "SHOULDER_FRONT_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 9,
             "id": "SHOULDER_FRONT_LEFT",
-            "selection_key": "SHOULDERS_FRONT__j6llv9-4qj8z4"
+            "selection_key": "SHOULDERS_FRONT__j6llv9-4qj8z4",
+            "source_id": "SHOULDER_FRONT_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 3,
             "id": "SHOULDER_FRONT_RIGHT",
-            "selection_key": "SHOULDERS_FRONT__1pj66vq-irl1my"
+            "selection_key": "SHOULDERS_FRONT__1pj66vq-irl1my",
+            "source_id": "SHOULDER_FRONT_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 13,
             "id": "SHOULDER_FRONT_LEFT",
-            "selection_key": "SHOULDERS_FRONT__14ui2k4-1yuqmjm"
+            "selection_key": "SHOULDERS_FRONT__14ui2k4-1yuqmjm",
+            "source_id": "SHOULDER_FRONT_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -248,48 +348,88 @@
           {
             "index": 5,
             "id": "SHOULDER_SIDE_RIGHT",
-            "selection_key": "SHOULDERS_SIDE__6w2ck2-10c4j3e"
+            "selection_key": "SHOULDERS_SIDE__6w2ck2-10c4j3e",
+            "source_id": "SHOULDER_SIDE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 10,
             "id": "SHOULDER_SIDE_LEFT",
-            "selection_key": "SHOULDERS_SIDE__1jru0rf-iyru4u"
+            "selection_key": "SHOULDERS_SIDE__1jru0rf-iyru4u",
+            "source_id": "SHOULDER_SIDE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 3,
             "id": "SHOULDER_SIDE_LEFT",
-            "selection_key": "SHOULDERS_SIDE__1hg9g4g-19y6g67"
+            "selection_key": "SHOULDERS_SIDE__1hg9g4g-19y6g67",
+            "source_id": "SHOULDER_SIDE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 5,
             "id": "SHOULDER_SIDE_RIGHT",
-            "selection_key": "SHOULDERS_SIDE__lb4kqm-10lkutz"
+            "selection_key": "SHOULDERS_SIDE__lb4kqm-10lkutz",
+            "source_id": "SHOULDER_SIDE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 4,
             "id": "SHOULDER_SIDE_RIGHT",
-            "selection_key": "SHOULDERS_SIDE__1uuswwa-1267tjc"
+            "selection_key": "SHOULDERS_SIDE__1uuswwa-1267tjc",
+            "source_id": "SHOULDER_SIDE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 14,
             "id": "SHOULDER_SIDE_LEFT",
-            "selection_key": "SHOULDERS_SIDE__1m3n30o-at106l"
+            "selection_key": "SHOULDERS_SIDE__1m3n30o-at106l",
+            "source_id": "SHOULDER_SIDE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 5,
             "id": "SHOULDER_SIDE_RIGHT",
-            "selection_key": "SHOULDERS_SIDE__99toe7-30atar"
+            "selection_key": "SHOULDERS_SIDE__99toe7-30atar",
+            "source_id": "SHOULDER_SIDE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 6,
             "id": "SHOULDER_SIDE_LEFT",
-            "selection_key": "SHOULDERS_SIDE__1f428k6-115m1l2"
+            "selection_key": "SHOULDERS_SIDE__1f428k6-115m1l2",
+            "source_id": "SHOULDER_SIDE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -340,24 +480,44 @@
           {
             "index": 2,
             "id": "SHOULDER_REAR_LEFT",
-            "selection_key": "SHOULDERS_REAR__17aujez-idqaky"
+            "selection_key": "SHOULDERS_REAR__17aujez-idqaky",
+            "source_id": "SHOULDER_REAR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 4,
             "id": "SHOULDER_REAR_RIGHT",
-            "selection_key": "SHOULDERS_REAR__1c7enuk-gfbuyu"
+            "selection_key": "SHOULDERS_REAR__1c7enuk-gfbuyu",
+            "source_id": "SHOULDER_REAR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 4,
             "id": "SHOULDER_REAR_RIGHT",
-            "selection_key": "SHOULDERS_REAR__yphqvw-12tv4rx"
+            "selection_key": "SHOULDERS_REAR__yphqvw-12tv4rx",
+            "source_id": "SHOULDER_REAR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 7,
             "id": "SHOULDER_REAR_LEFT",
-            "selection_key": "SHOULDERS_REAR__1vjsov3-19yw8j8"
+            "selection_key": "SHOULDERS_REAR__1vjsov3-19yw8j8",
+            "source_id": "SHOULDER_REAR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -394,24 +554,44 @@
           {
             "index": 6,
             "id": "BICEPS_RIGHT",
-            "selection_key": "BICEPS__1re4brn-etamkw"
+            "selection_key": "BICEPS__1re4brn-etamkw",
+            "source_id": "BICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 11,
             "id": "BICEPS_LEFT",
-            "selection_key": "BICEPS__voquju-bzmbo2"
+            "selection_key": "BICEPS__voquju-bzmbo2",
+            "source_id": "BICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 6,
             "id": "BICEPS_RIGHT",
-            "selection_key": "BICEPS__kf91kv-1bjev9k"
+            "selection_key": "BICEPS__kf91kv-1bjev9k",
+            "source_id": "BICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 15,
             "id": "BICEPS_LEFT",
-            "selection_key": "BICEPS__ehq14h-1m8ynui"
+            "selection_key": "BICEPS__ehq14h-1m8ynui",
+            "source_id": "BICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -448,48 +628,88 @@
           {
             "index": 7,
             "id": "TRICEPS_RIGHT",
-            "selection_key": "TRICEPS__1dfwdk0-1j8tavq"
+            "selection_key": "TRICEPS__1dfwdk0-1j8tavq",
+            "source_id": "TRICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 12,
             "id": "TRICEPS_LEFT",
-            "selection_key": "TRICEPS__tardkr-7lq4f5"
+            "selection_key": "TRICEPS__tardkr-7lq4f5",
+            "source_id": "TRICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 6,
             "id": "TRICEPS_RIGHT",
-            "selection_key": "TRICEPS__1q09s3q-1tlk959"
+            "selection_key": "TRICEPS__1q09s3q-1tlk959",
+            "source_id": "TRICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 8,
             "id": "TRICEPS_LEFT",
-            "selection_key": "TRICEPS__a166nl-os4vq3"
+            "selection_key": "TRICEPS__a166nl-os4vq3",
+            "source_id": "TRICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 5,
             "id": "TRICEPS_RIGHT",
-            "selection_key": "TRICEPS__5tyg3m-102zooa"
+            "selection_key": "TRICEPS__5tyg3m-102zooa",
+            "source_id": "TRICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 16,
             "id": "TRICEPS_LEFT",
-            "selection_key": "TRICEPS__2ffu53-1m57dwt"
+            "selection_key": "TRICEPS__2ffu53-1m57dwt",
+            "source_id": "TRICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 27,
             "id": "TRICEPS_LEFT",
-            "selection_key": "TRICEPS__1w5ufnd-dxiwf8"
+            "selection_key": "TRICEPS__1w5ufnd-dxiwf8",
+            "source_id": "TRICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 28,
             "id": "TRICEPS_RIGHT",
-            "selection_key": "TRICEPS__1v505vq-1tpom0p"
+            "selection_key": "TRICEPS__1v505vq-1tpom0p",
+            "source_id": "TRICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -540,48 +760,88 @@
           {
             "index": 8,
             "id": "FOREARM_RIGHT",
-            "selection_key": "FOREARMS__1813y7l-1op6kg0"
+            "selection_key": "FOREARMS__1813y7l-1op6kg0",
+            "source_id": "FOREARM_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 13,
             "id": "FOREARM_LEFT",
-            "selection_key": "FOREARMS__ki2vbd-pi00zj"
+            "selection_key": "FOREARMS__ki2vbd-pi00zj",
+            "source_id": "FOREARM_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 7,
             "id": "FOREARM_RIGHT",
-            "selection_key": "FOREARMS__1b5iozi-fzg79y"
+            "selection_key": "FOREARMS__1b5iozi-fzg79y",
+            "source_id": "FOREARM_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 9,
             "id": "FOREARM_LEFT",
-            "selection_key": "FOREARMS__e92mpd-1tvy3kh"
+            "selection_key": "FOREARMS__e92mpd-1tvy3kh",
+            "source_id": "FOREARM_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 7,
             "id": "FOREARM_RIGHT",
-            "selection_key": "FOREARMS__5x5990-1slw1g1"
+            "selection_key": "FOREARMS__5x5990-1slw1g1",
+            "source_id": "FOREARM_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 17,
             "id": "FOREARM_LEFT",
-            "selection_key": "FOREARMS__1xw7o5m-m7ti08"
+            "selection_key": "FOREARMS__1xw7o5m-m7ti08",
+            "source_id": "FOREARM_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 26,
             "id": "FOREARM_LEFT",
-            "selection_key": "FOREARMS__ifeavt-l83jju"
+            "selection_key": "FOREARMS__ifeavt-l83jju",
+            "source_id": "FOREARM_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 29,
             "id": "FOREARM_RIGHT",
-            "selection_key": "FOREARMS__4sdfwc-pb2irp"
+            "selection_key": "FOREARMS__4sdfwc-pb2irp",
+            "source_id": "FOREARM_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -632,48 +892,88 @@
           {
             "index": 14,
             "id": "OBLIQUE_RIGHT",
-            "selection_key": "OBLIQUES__1c0e8tn-rllu12"
+            "selection_key": "OBLIQUES__1c0e8tn-rllu12",
+            "source_id": "OBLIQUE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 17,
             "id": "OBLIQUE_LEFT",
-            "selection_key": "OBLIQUES__1pkfn5f-vyyaka"
+            "selection_key": "OBLIQUES__1pkfn5f-vyyaka",
+            "source_id": "OBLIQUE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 18,
             "id": "OBLIQUE_LEFT",
-            "selection_key": "OBLIQUES__mirzin-439pme"
+            "selection_key": "OBLIQUES__mirzin-439pme",
+            "source_id": "OBLIQUE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 19,
             "id": "OBLIQUE_RIGHT",
-            "selection_key": "OBLIQUES__ooxkyr-1j4s8yt"
+            "selection_key": "OBLIQUES__ooxkyr-1j4s8yt",
+            "source_id": "OBLIQUE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 8,
             "id": "OBLIQUE_RIGHT",
-            "selection_key": "OBLIQUES__1i600co-y1n6o3"
+            "selection_key": "OBLIQUES__1i600co-y1n6o3",
+            "source_id": "OBLIQUE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 11,
             "id": "OBLIQUE_LEFT",
-            "selection_key": "OBLIQUES__1kr5jss-1mwc7l4"
+            "selection_key": "OBLIQUES__1kr5jss-1mwc7l4",
+            "source_id": "OBLIQUE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 16,
             "id": "OBLIQUE_RIGHT",
-            "selection_key": "OBLIQUES__16to0eh-1md26az"
+            "selection_key": "OBLIQUES__16to0eh-1md26az",
+            "source_id": "OBLIQUE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 17,
             "id": "OBLIQUE_LEFT",
-            "selection_key": "OBLIQUES__onpbh4-1kdv6ql"
+            "selection_key": "OBLIQUES__onpbh4-1kdv6ql",
+            "source_id": "OBLIQUE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -724,24 +1024,44 @@
           {
             "index": 15,
             "id": "CORE_RIGHT",
-            "selection_key": "CORE__1fb3h8o-t7gal5"
+            "selection_key": "CORE__1fb3h8o-t7gal5",
+            "source_id": "CORE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 16,
             "id": "CORE_LEFT",
-            "selection_key": "CORE__1d216b0-17ahnqh"
+            "selection_key": "CORE__1d216b0-17ahnqh",
+            "source_id": "CORE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 9,
             "id": "CORE_RIGHT",
-            "selection_key": "CORE__128wiym-1yw69zc"
+            "selection_key": "CORE__128wiym-1yw69zc",
+            "source_id": "CORE_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 10,
             "id": "CORE_LEFT",
-            "selection_key": "CORE__130cxqv-16oseu0"
+            "selection_key": "CORE__130cxqv-16oseu0",
+            "source_id": "CORE_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -778,48 +1098,88 @@
           {
             "index": 18,
             "id": "ABDUCTOR_LEFT",
-            "selection_key": "ABDUCTORS__1gh5d8e-ubezas"
+            "selection_key": "ABDUCTORS__1gh5d8e-ubezas",
+            "source_id": "ABDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 21,
             "id": "ABDUCTOR_RIGHT",
-            "selection_key": "ABDUCTORS__a9zwuw-1r5v429"
+            "selection_key": "ABDUCTORS__a9zwuw-1r5v429",
+            "source_id": "ABDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 22,
             "id": "ABDUCTOR_LEFT",
-            "selection_key": "ABDUCTORS__p3drvb-wt61rd"
+            "selection_key": "ABDUCTORS__p3drvb-wt61rd",
+            "source_id": "ABDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 23,
             "id": "ABDUCTOR_RIGHT",
-            "selection_key": "ABDUCTORS__1ntjmd1-j1z89d"
+            "selection_key": "ABDUCTORS__1ntjmd1-j1z89d",
+            "source_id": "ABDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 20,
             "id": "ABDUCTOR_LEFT",
-            "selection_key": "ABDUCTORS__1yr99lk-obscb2"
+            "selection_key": "ABDUCTORS__1yr99lk-obscb2",
+            "source_id": "ABDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 21,
             "id": "ABDUCTOR_RIGHT",
-            "selection_key": "ABDUCTORS__32o9b4-la0lv4"
+            "selection_key": "ABDUCTORS__32o9b4-la0lv4",
+            "source_id": "ABDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 19,
             "id": "ABDUCTOR_LEFT",
-            "selection_key": "ABDUCTORS__12gibaa-1dcatbj"
+            "selection_key": "ABDUCTORS__12gibaa-1dcatbj",
+            "source_id": "ABDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 20,
             "id": "ABDUCTOR_RIGHT",
-            "selection_key": "ABDUCTORS__13xkse0-ubi6kt"
+            "selection_key": "ABDUCTORS__13xkse0-ubi6kt",
+            "source_id": "ABDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -870,44 +1230,84 @@
           {
             "index": 19,
             "id": "QUADRICEPS_LEFT",
-            "selection_key": "QUADS__7mql1n-1dvckwj"
+            "selection_key": "QUADS__7mql1n-1dvckwj",
+            "source_id": "QUADRICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 20,
             "id": "QUADRICEPS_RIGHT",
-            "selection_key": "QUADS__8w40wn-187qnta"
+            "selection_key": "QUADS__8w40wn-187qnta",
+            "source_id": "QUADRICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           },
           {
             "index": 22,
             "id": null,
-            "selection_key": "QUADS__4vt60n-1ucirhx"
+            "selection_key": "QUADS__4vt60n-1ucirhx",
+            "source_id": null,
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": null,
+            "identity_status": "missing_source_id"
           },
           {
             "index": 23,
             "id": null,
-            "selection_key": "QUADS__klu6cx-1enh1oe"
+            "selection_key": "QUADS__klu6cx-1enh1oe",
+            "source_id": null,
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": null,
+            "identity_status": "missing_source_id"
           }
         ],
         "female-front": [
           {
             "index": 19,
             "id": "QUADRICEPS_LEFT",
-            "selection_key": "QUADS__1cogl4a-1jey6"
+            "selection_key": "QUADS__1cogl4a-1jey6",
+            "source_id": "QUADRICEPS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": "LEFT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 23,
             "id": "QUADRICEPS_RIGHT",
-            "selection_key": "QUADS__3ubhw9-1ac7ryd"
+            "selection_key": "QUADS__3ubhw9-1ac7ryd",
+            "source_id": "QUADRICEPS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 2,
+            "side_token": "RIGHT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 26,
             "id": "QUADRICEPS_LEFT",
-            "selection_key": "QUADS__5nmbt1-3oju8b"
+            "selection_key": "QUADS__5nmbt1-3oju8b",
+            "source_id": "QUADRICEPS_LEFT",
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": "LEFT",
+            "identity_status": "multiple_fragments_same_side_id"
           },
           {
             "index": 27,
             "id": "QUADRICEPS_RIGHT",
-            "selection_key": "QUADS__1v7f5o6-1dr0fza"
+            "selection_key": "QUADS__1v7f5o6-1dr0fza",
+            "source_id": "QUADRICEPS_RIGHT",
+            "fragment_index": 2,
+            "fragment_count_for_source_id": 2,
+            "side_token": "RIGHT",
+            "identity_status": "multiple_fragments_same_side_id"
           }
         ]
       },
@@ -944,48 +1344,88 @@
           {
             "index": 24,
             "id": "CALVES_LEFT",
-            "selection_key": "CALVES__16twjoy-1ane7yb"
+            "selection_key": "CALVES__16twjoy-1ane7yb",
+            "source_id": "CALVES_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 25,
             "id": "CALVES_RIGHT",
-            "selection_key": "CALVES__ui6eid-kud5wm"
+            "selection_key": "CALVES__ui6eid-kud5wm",
+            "source_id": "CALVES_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 28,
             "id": "CALVES_LEFT",
-            "selection_key": "CALVES__7hx5j3-19d9gge"
+            "selection_key": "CALVES__7hx5j3-19d9gge",
+            "source_id": "CALVES_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 29,
             "id": "CALVES_RIGHT",
-            "selection_key": "CALVES__16s58yv-1qsrtpc"
+            "selection_key": "CALVES__16s58yv-1qsrtpc",
+            "source_id": "CALVES_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 24,
             "id": "CALVES_LEFT",
-            "selection_key": "CALVES__96yqhq-1xc5iuu"
+            "selection_key": "CALVES__96yqhq-1xc5iuu",
+            "source_id": "CALVES_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 25,
             "id": "CALVES_RIGHT",
-            "selection_key": "CALVES__1595din-mtu0o0"
+            "selection_key": "CALVES__1595din-mtu0o0",
+            "source_id": "CALVES_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 22,
             "id": "CALVES_LEFT",
-            "selection_key": "CALVES__zhdq0n-1qyc1ht"
+            "selection_key": "CALVES__zhdq0n-1qyc1ht",
+            "source_id": "CALVES_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 23,
             "id": "CALVES_RIGHT",
-            "selection_key": "CALVES__zx3gjk-13tr9f6"
+            "selection_key": "CALVES__zx3gjk-13tr9f6",
+            "source_id": "CALVES_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1036,48 +1476,88 @@
           {
             "index": 26,
             "id": "ADDUCTOR_LEFT",
-            "selection_key": "ADDUCTORS__1f5xalm-104bwqw"
+            "selection_key": "ADDUCTORS__1f5xalm-104bwqw",
+            "source_id": "ADDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 27,
             "id": "ADDUCTOR_RIGHT",
-            "selection_key": "ADDUCTORS__17qk8p4-14l5e9p"
+            "selection_key": "ADDUCTORS__17qk8p4-14l5e9p",
+            "source_id": "ADDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "male-back": [
           {
             "index": 24,
             "id": "ADDUCTOR_LEFT",
-            "selection_key": "ADDUCTORS__gqxh5a-16barcp"
+            "selection_key": "ADDUCTORS__gqxh5a-16barcp",
+            "source_id": "ADDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 25,
             "id": "ADDUCTOR_RIGHT",
-            "selection_key": "ADDUCTORS__st7tyw-1mw1v5p"
+            "selection_key": "ADDUCTORS__st7tyw-1mw1v5p",
+            "source_id": "ADDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-front": [
           {
             "index": 18,
             "id": "ADDUCTOR_LEFT",
-            "selection_key": "ADDUCTORS__phtkx9-7y4nti"
+            "selection_key": "ADDUCTORS__phtkx9-7y4nti",
+            "source_id": "ADDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 22,
             "id": "ADDUCTOR_RIGHT",
-            "selection_key": "ADDUCTORS__1gngszc-4xq9u6"
+            "selection_key": "ADDUCTORS__1gngszc-4xq9u6",
+            "source_id": "ADDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 24,
             "id": "ADDUCTOR_LEFT",
-            "selection_key": "ADDUCTORS__2x6es7-rpvzhn"
+            "selection_key": "ADDUCTORS__2x6es7-rpvzhn",
+            "source_id": "ADDUCTOR_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 25,
             "id": "ADDUCTOR_RIGHT",
-            "selection_key": "ADDUCTORS__14wvxsx-1sqsoji"
+            "selection_key": "ADDUCTORS__14wvxsx-1sqsoji",
+            "source_id": "ADDUCTOR_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1128,24 +1608,44 @@
           {
             "index": 10,
             "id": "RHOMBOID_LEFT",
-            "selection_key": "RHOMBOIDS__jwr8kw-o44xme"
+            "selection_key": "RHOMBOIDS__jwr8kw-o44xme",
+            "source_id": "RHOMBOID_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 13,
             "id": "RHOMBOID_RIGHT",
-            "selection_key": "RHOMBOIDS__1ox3rmc-19wdvd7"
+            "selection_key": "RHOMBOIDS__1ox3rmc-19wdvd7",
+            "source_id": "RHOMBOID_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 8,
             "id": "RHOMBOID_LEFT",
-            "selection_key": "RHOMBOIDS__1la9ndo-78gn3k"
+            "selection_key": "RHOMBOIDS__1la9ndo-78gn3k",
+            "source_id": "RHOMBOID_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 10,
             "id": "RHOMBOID_RIGHT",
-            "selection_key": "RHOMBOIDS__1c0ml8g-lmsxj2"
+            "selection_key": "RHOMBOIDS__1c0ml8g-lmsxj2",
+            "source_id": "RHOMBOID_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1182,24 +1682,44 @@
           {
             "index": 14,
             "id": "LATISSIMUS_LEFT",
-            "selection_key": "LATS__1k7ie58-dk5xpl"
+            "selection_key": "LATS__1k7ie58-dk5xpl",
+            "source_id": "LATISSIMUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 15,
             "id": "LATISSIMUS_RIGHT",
-            "selection_key": "LATS__1d64abf-uf2sxx"
+            "selection_key": "LATS__1d64abf-uf2sxx",
+            "source_id": "LATISSIMUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 9,
             "id": "LATISSIMUS_LEFT",
-            "selection_key": "LATS__gdi44d-ild86m"
+            "selection_key": "LATS__gdi44d-ild86m",
+            "source_id": "LATISSIMUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 11,
             "id": "LATISSIMUS_RIGHT",
-            "selection_key": "LATS__1jaftoi-19p3321"
+            "selection_key": "LATS__1jaftoi-19p3321",
+            "source_id": "LATISSIMUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1236,24 +1756,44 @@
           {
             "index": 16,
             "id": "LOWER_BACK_LEFT",
-            "selection_key": "BACK_LOWER__17jikvt-ut6524"
+            "selection_key": "BACK_LOWER__17jikvt-ut6524",
+            "source_id": "LOWER_BACK_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 17,
             "id": "LOWER_BACK_RIGHT",
-            "selection_key": "BACK_LOWER__1y0lp2l-145nv7r"
+            "selection_key": "BACK_LOWER__1y0lp2l-145nv7r",
+            "source_id": "LOWER_BACK_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 12,
             "id": "LOWER_BACK_LEFT",
-            "selection_key": "BACK_LOWER__19728sx-18ycwe4"
+            "selection_key": "BACK_LOWER__19728sx-18ycwe4",
+            "source_id": "LOWER_BACK_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 13,
             "id": "LOWER_BACK_RIGHT",
-            "selection_key": "BACK_LOWER__iyig1r-12n2ger"
+            "selection_key": "BACK_LOWER__iyig1r-12n2ger",
+            "source_id": "LOWER_BACK_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1290,24 +1830,44 @@
           {
             "index": 20,
             "id": "GLUTEUS_LEFT",
-            "selection_key": "GLUTES__1badomy-y7u4j0"
+            "selection_key": "GLUTES__1badomy-y7u4j0",
+            "source_id": "GLUTEUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 21,
             "id": "GLUTEUS_RIGHT",
-            "selection_key": "GLUTES__d4mjdf-15kyes9"
+            "selection_key": "GLUTES__d4mjdf-15kyes9",
+            "source_id": "GLUTEUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 14,
             "id": "GLUTEUS_LEFT",
-            "selection_key": "GLUTES__182d7gj-1v23vmv"
+            "selection_key": "GLUTES__182d7gj-1v23vmv",
+            "source_id": "GLUTEUS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 15,
             "id": "GLUTEUS_RIGHT",
-            "selection_key": "GLUTES__vjrqu8-vzclht"
+            "selection_key": "GLUTES__vjrqu8-vzclht",
+            "source_id": "GLUTEUS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1344,24 +1904,44 @@
           {
             "index": 26,
             "id": "HAMSTRINGS_LEFT",
-            "selection_key": "HAMSTRINGS__9ddhu7-1w1ubdc"
+            "selection_key": "HAMSTRINGS__9ddhu7-1w1ubdc",
+            "source_id": "HAMSTRINGS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 27,
             "id": "HAMSTRINGS_RIGHT",
-            "selection_key": "HAMSTRINGS__a1ee4u-y6qg6k"
+            "selection_key": "HAMSTRINGS__a1ee4u-y6qg6k",
+            "source_id": "HAMSTRINGS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ],
         "female-back": [
           {
             "index": 18,
             "id": "HAMSTRINGS_LEFT",
-            "selection_key": "HAMSTRINGS__p0cliq-q7ap98"
+            "selection_key": "HAMSTRINGS__p0cliq-q7ap98",
+            "source_id": "HAMSTRINGS_LEFT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "LEFT",
+            "identity_status": "identified"
           },
           {
             "index": 21,
             "id": "HAMSTRINGS_RIGHT",
-            "selection_key": "HAMSTRINGS__eogscx-2tl3j4"
+            "selection_key": "HAMSTRINGS__eogscx-2tl3j4",
+            "source_id": "HAMSTRINGS_RIGHT",
+            "fragment_index": 1,
+            "fragment_count_for_source_id": 1,
+            "side_token": "RIGHT",
+            "identity_status": "identified"
           }
         ]
       },
@@ -1394,5 +1974,14 @@
     "note": "Catalog fingerprint refreshed after adding the catalog-driven muscle browser script reference. The geometry inventory and 116 path identities are unchanged. Browser interaction smoke is now included in the experiment workflow; anatomical geometry review remains a separate required gate.",
     "path_identity": "dual_32bit_geometry_fingerprint_with_runtime_collision_guard",
     "path_identity_collisions": "none_in_current_four_view_inventory"
+  },
+  "geometry_fragment_audit": {
+    "method": "source SVG path identity; no geometric splitting performed",
+    "findings_count": 14,
+    "notes": [
+      "Repeated source IDs are distinct SVG paths, not proven duplicates.",
+      "Null source IDs remain unclassified; do not infer side or enable paired selection.",
+      "Fragment indices are bookkeeping only and do not imply anatomical subdivision."
+    ]
   }
 }
