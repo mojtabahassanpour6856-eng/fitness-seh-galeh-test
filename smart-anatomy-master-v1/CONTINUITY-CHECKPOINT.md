@@ -308,3 +308,15 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - At the latest poll the overall run remained IN_PROGRESS because isolated four-view SVG generation was still running; artifact upload and final run conclusion were pending. Do not report the whole run as completed until it finishes.
 - The component report is expected at `reports/chest-component-skin-distance-3d.json` in the run artifact. Inspect its actual values after upload before drawing conclusions.
 - Protected preview SHA rechecked: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa` (unchanged).
+
+
+## Run #48 completed and component artifact inspected — 2026-12-01
+- Run #48 (ID `46665555951`, commit `f251aa32ff40f3fa4c04334cafca159a6741a9d0`) completed **SUCCESS**. All 20 primary job steps passed: 31 offline unit tests, real six-mesh component audit, isolated four-view SVG generation, SVG structural audit, and artifact upload.
+- Artifact ID `15496712299` was downloaded and inspected. Full summary: `smart-anatomy-master-v1/CHEST-COMPONENT-SKIN-DISTANCE-RUN48-20261201.md`.
+- Connected-component counts: FJ1447 77; FJ1447M 77; FJ1464 346; FJ1464M 341; FJ1446 32; FJ1446M 33. Largest-component vertex shares respectively 68.81%, 68.87%, 56.47%, 56.89%, 82.24%, 81.56%. All source vertices and polygons are accounted for.
+- Many very small components exist (≤3 vertices: 61, 61, 272, 270, 26, 26 respectively). They are retained. Their cause is not yet known; do not assume they are errors or remove them.
+- Largest-component distance medians/P95s (unscaled atlas units): FJ1447 0.019838/0.035530; FJ1447M 0.019440/0.034734; FJ1464 0.014269/0.034856; FJ1464M 0.014139/0.034052; FJ1446 0.011951/0.040868; FJ1446M 0.011350/0.040194.
+- All four generated SVG candidates passed structural checks: Male front 265 paths, male back 209, female front 72, female back 55; zero missing/duplicate source IDs, zero out-of-viewBox points, and no unsupported path commands. This is not a visual/anatomical quality certification.
+- Distance metrics remain unsigned vertex-to-skin-triangle distances; no inside/outside, penetration, intersection, attachment, or fragment-validity conclusion is supported. All results remain candidate_only; no mesh filtering/merging/deletion or preview integration.
+- Protected `smart-anatomy-master-v1/index.html` SHA rechecked after Run #48: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa` (unchanged).
+- Next gate: diagnose source point duplication/seams and fragment geometry, then reverse skin-to-muscle sampling, normals/winding, and triangle contact/intersection. Keep all source components and candidate SVGs isolated pending review.
