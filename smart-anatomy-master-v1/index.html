@@ -390,13 +390,19 @@ function runGeometryAudit(){
  const chestZones=["CHEST_CLAVICULAR","CHEST_STERNOCOSTAL_MID","CHEST_STERNOCOSTAL_LOWER"],chestByView={};
  ["male-front","female-front"].forEach(view=>{chestByView[view]=chestZones.map(group=>({group,count:V11_DATA[view].muscles.filter(m=>m.group===group).length}))});
  const chestComplete=Object.values(chestByView).every(zones=>zones.every(x=>x.count===2));
+ const coarseGeometry={
+  trapezius:Object.fromEntries(["male-back","female-back"].map(view=>[view,V11_DATA[view].muscles.filter(m=>m.group==="TRAPEZIUS").length])),
+  forearms:Object.fromEntries(views.map(([view,data])=>[view,data.muscles.filter(m=>m.group==="FOREARMS").length]))
+ };
+ const coarseSummary="مسیرهای کلیِ نیازمند تفکیک: ذوزنقه‌ای پشت مرد "+fa(coarseGeometry.trapezius["male-back"])+" قطعه، زن "+fa(coarseGeometry.trapezius["female-back"])+" قطعه؛ ساعد مرد جلو/پشت "+fa(coarseGeometry.forearms["male-front"])+"/"+fa(coarseGeometry.forearms["male-back"])+" و زن جلو/پشت "+fa(coarseGeometry.forearms["female-front"])+"/"+fa(coarseGeometry.forearms["female-back"])+" قطعه. این شمارش فقط تعداد مسیرهای فعلی را نشان می‌دهد، نه تعداد عضلات مستقل.";
+
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete?"سه ناحیه سینه در هر دو نمای جلو کامل است":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه · "+fa(bilateralIssues.length)+" گروه نیازمند بررسی دوطرفه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
  const missingText=missing.map(x=>x.view+" / "+x.group+" / مسیر "+fa(x.index)).join("؛ ")||"ندارد";
  const bilateralText=bilateralIssues.map(x=>x.view+" / "+x.group+" (چپ "+fa(x.left)+"، راست "+fa(x.right)+"، نامشخص "+fa(x.unknown)+")").join("؛ ")||"تمام گروه‌های دارای شناسه، مسیر چپ و راست دارند";
- if(details)details.textContent="شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: در هر نمای جلوی مرد و زن، بالاسینه/میان‌سینه/زیرسینه هرکدام دو مسیر دارند. تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست؛ مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
- return {views:views.length,pathCount,missing,repeated,bilateralIssues,groupStats,chestByView,chestComplete};
+ if(details)details.textContent="شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: در هر نمای جلوی مرد و زن، بالاسینه/میان‌سینه/زیرسینه هرکدام دو مسیر دارند. "+coarseSummary+" تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست؛ مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
+ return {views:views.length,pathCount,missing,repeated,bilateralIssues,groupStats,chestByView,chestComplete,coarseGeometry};
 }
 function runCatalogAudit(){
  const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));
