@@ -147,7 +147,7 @@ def main() -> None:
             for b in CHEST_IDS[i + 1:]:
                 inter = int(np.logical_and(masks[a], masks[b]).sum())
                 union = int(np.logical_or(masks[a], masks[b]).sum())
-                smaller = min(int(masks[a].sum()), int(masks[b]).sum())
+                smaller = min(int(masks[a].sum()), int(masks[b].sum()))
                 overlaps.append({
                     "mesh_a": a, "mesh_b": b, "intersection_pixels": inter,
                     "iou": (inter / union) if union else None,
