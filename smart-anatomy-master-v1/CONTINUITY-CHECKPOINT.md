@@ -170,3 +170,14 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Detailed report: `smart-anatomy-master-v1/CHEST-GEOMETRY-PREFLIGHT-RUN22-20261201.md`, commit e86b5b8efb594a24bf51ab51725f144fad3407b7.
 - Protected preview `smart-anatomy-master-v1/index.html` was not edited; last verified blob SHA remains 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
 - Next: retrieve exact source manifest/binaries for the six IDs; measure contour-level bilateral correspondence, mesh components, overlap and fit against a body-surface reference. Keep all six blocked pending anatomical review.
+
+
+## Source-binary chest topology audit added — 2026-12-01
+- Added `tools/audit_chest_mesh_geometry.py` to inspect the six exact pectoralis-major meshes directly from the downloaded male atlas binary chunks (not from SVG bounds alone).
+- The audit computes triangle-connected components, vertices/triangles per component, surface area, 3D bounds and centroid; it compares right/left reflected bounds about the integumentary body midline and reports surface-area and vertex-count ratios.
+- Added offline tests in `tools/test_audit_chest_mesh_geometry.py` for disconnected triangle components, area calculation and the policy that all six meshes remain blocked.
+- Updated `.github/workflows/smart-anatomy-preflight.yml` to run the new test and source-binary audit after source download/binary validation, emitting `reports/chest-source-mesh-geometry.json` into the existing artifact.
+- Commits: tool `cb418f26036130274243788b988dd2080152d805`; tests `8e25dd4451e4352b88dc69586e13083e8ed91f0d`; workflow `573f4251a99c3dac9bf00ba272fcc5671dab8ae7`.
+- Important: these commits were written to the isolated experiment branch. The current GitHub connector's commit-workflow lookup returned no runs for the workflow commit because that endpoint only returns PR-triggered runs. A push-triggered run and its artifact have NOT yet been verified; do not report the new audit/tests as executed or passed.
+- Protected preview `smart-anatomy-master-v1/index.html` was re-fetched after the changes and remains blob SHA `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+- Next: verify the push-triggered Actions run through the repository Actions UI or another run-list endpoint; inspect the new JSON report from its artifact. If the run failed, inspect logs and fix the audit before interpreting metrics. Afterward perform contour-level comparison and body-silhouette fit; keep all six candidate-only.
