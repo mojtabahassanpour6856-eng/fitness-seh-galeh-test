@@ -54,7 +54,7 @@ function renderSelected(){
  selectedNode.innerHTML=groups.map(x=>{
   const d=currentPaths(),pair=pairFor(d[x.indices[0]]);
   const paired=pair.ok&&pair.items.every(y=>Object.entries(selectedMap()).some(([k])=>k===keyFor(y.p,y.i)));
-  const roleColor=x.role==='secondary'?'#3389b7':'#d94b45';
+  const roleColor=x.role==='secondary'?'#f39a38':x.role==='tertiary'?'#f2cf45':'#d94b45';
   const tag=paired?'دوطرفه':(x.indices.length>1?'چند قطعه':'یک سمت / قطعه');
   const warning=pairWarnings.get(x.group);
   return '<div class="item"><span>'+escapeHtml(groupLabel(x.group))+' <small class="badge">'+tag+'</small>'+(warning?'<small class="info">'+escapeHtml(warning)+'</small>':'')+'</span><span><i class="dot" style="background:'+roleColor+'"></i><button type="button" data-remove-group="'+escapeHtml(x.group)+'">×</button></span></div>';
