@@ -141,7 +141,7 @@ def main() -> None:
         "note": "Byte completeness only. Run validate_muscle_atlas.py before projection.",
     }
     report_path = args.out / "download-report.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not report["complete"]:
         raise SystemExit(1)
