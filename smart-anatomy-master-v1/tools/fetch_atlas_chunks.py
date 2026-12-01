@@ -46,7 +46,7 @@ def fetch(url: str, timeout: int = 120) -> bytes:
         return response.read()
 
 
-def selected_parts(atlas: dict, kind: str) -> list[dict]:
+def selected_parts(atlas: dict, kind: str, include_integumentary: bool = False) -> list[dict]:
     cfg = SOURCES[kind]
     parts = atlas.get("parts")
     chunks = atlas.get("chunks")
@@ -56,6 +56,7 @@ def selected_parts(atlas: dict, kind: str) -> list[dict]:
         p for p in parts
         if p.get("system") == cfg["system"]
         or p.get("conceptId") in cfg["extra_concepts"]
+        or (include_integumentary and kind == "male" and p.get("system") == "integumentary")
     ]
     if not chosen:
         raise ValueError(f"No muscle meshes selected for {kind}.")
@@ -110,7 +111,10 @@ def main() -> None:
     parser.add_argument("--kind", choices=tuple(SOURCES), required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, help="Use a previously downloaded manifest.")
+    parser.add_argument("--include-integumentary", action="store_true", help="Fetch actual male integumentary surface meshes for silhouette QA.")
     args = parser.parse_args()
+    if args.include_integumentary and args.kind != "male":
+        parser.error("--include-integumentary is supported only for --kind male")
 
     cfg = SOURCES[args.kind]
     args.out.mkdir(parents=True, exist_ok=True)
@@ -120,7 +124,7 @@ def main() -> None:
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_bytes(manifest_bytes)
     atlas = json.loads(manifest_path.read_text(encoding="utf-8"))
-    meshes = selected_parts(atlas, args.kind)
+    meshes = selected_parts(atlas, args.kind, args.include_integumentary)
     chunks = required_chunks(atlas, args.kind)
 
     downloaded = []
@@ -137,14 +141,17 @@ def main() -> None:
     report = {
         "kind": args.kind,
         "manifest": str(manifest_path),
-        "selectedMuscleMeshes": len(meshes),
+        "selectedMeshes": len(meshes),
+        "includedIntegumentary": bool(args.include_integumentary),
+        "selectedIntegumentaryMeshes": sum(p.get("system") == "integumentary" for p in meshes),
         "requiredChunkCount": len(chunks),
         "requiredBytes": sum(c["bytes"] for c in chunks),
         "chunks": downloaded,
         "complete": all((args.out / c["filename"]).stat().st_size == c["bytes"] for c in chunks),
         "note": "Byte completeness only; reused-size-only files are not cryptographically verified. Run validate_muscle_atlas.py before projection.",
     }
-    report_path = args.out / "download-report.json"
+    report_name = "surface-download-report.json" if args.include_integumentary else "download-report.json"
+    report_path = args.out / report_name
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not report["complete"]:
