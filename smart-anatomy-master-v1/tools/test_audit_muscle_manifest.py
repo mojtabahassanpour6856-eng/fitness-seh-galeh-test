@@ -52,5 +52,26 @@ class MuscleInventoryTests(unittest.TestCase):
                          "needs_source_id_and_geometry_review")
 
 
+    def test_female_biceps_femoris_name_variants_remain_unpaired(self):
+        # Actual HRA naming is asymmetric across sides: the right concept adds
+        # "Head". Similarity must not silently create a bilateral pair.
+        atlas = {"version": "HRA-test", "parts": [
+            {"id": "VHF0003", "conceptId": "VHF:left-BicepsFemorisLong",
+             "name": "Biceps femoris long (left)", "system": "donor-muscle"},
+            {"id": "VHF0041", "conceptId": "VHF:right-BicepsFemorisLongHead",
+             "name": "Biceps femoris long head (right)", "system": "donor-muscle"},
+            {"id": "VHF0004", "conceptId": "VHF:left-BicepsFemorisShort",
+             "name": "Biceps femoris short (left)", "system": "donor-muscle"},
+            {"id": "VHF0042", "conceptId": "VHF:right-BicepsFemorisShortHead",
+             "name": "Biceps femoris short head (right)", "system": "donor-muscle"},
+        ]}
+        report = build_report(atlas, "female")
+        self.assertEqual(report["side_candidate_counts"], {"left": 2, "right": 2})
+        self.assertEqual(report["candidate_pair_count"], 0)
+        self.assertTrue(all(not row["pair_candidate"] for row in report["entries"]))
+        self.assertTrue(all(row["review_status"] == "candidate_only"
+                            for row in report["entries"]))
+
+
 if __name__ == "__main__":
     unittest.main()
