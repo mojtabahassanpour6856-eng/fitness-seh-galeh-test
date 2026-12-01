@@ -66,9 +66,9 @@ def selected_parts(atlas: dict, kind: str, include_integumentary: bool = False) 
     return chosen
 
 
-def required_chunks(atlas: dict, kind: str) -> list[dict]:
+def required_chunks(atlas: dict, kind: str, include_integumentary: bool = False) -> list[dict]:
     chunks = atlas["chunks"]
-    indexes = sorted({int(p["chunk"]) for p in selected_parts(atlas, kind)})
+    indexes = sorted({int(p["chunk"]) for p in selected_parts(atlas, kind, include_integumentary)})
     result = []
     for index in indexes:
         if index < 0 or index >= len(chunks):
@@ -125,7 +125,7 @@ def main() -> None:
         manifest_path.write_bytes(manifest_bytes)
     atlas = json.loads(manifest_path.read_text(encoding="utf-8"))
     meshes = selected_parts(atlas, args.kind, args.include_integumentary)
-    chunks = required_chunks(atlas, args.kind)
+    chunks = required_chunks(atlas, args.kind, args.include_integumentary)
 
     downloaded = []
     for chunk in chunks:
