@@ -1,0 +1,101 @@
+name: Build Real Trapezius SVG
+
+on:
+  push:
+    branches:
+      - preview/smart-anatomy-master-v1-three-role-20261201
+    paths:
+      - "smart-anatomy-master-v1/tools/**"
+      - ".github/workflows/build-trapezius-svg.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-trapezius:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install rendering system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libxrender1 libxext6 libsm6
+      - name: Install projection dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r smart-anatomy-master-v1/tools/requirements-projection.txt
+      - name: Download BodyParts3D 4.0 manifest
+        run: |
+          mkdir -p work/source/male work/source/male/chunks work/reports work/generated/trapezius
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/mostischmidbauer/human-atlas/main/public/models/atlas.json \
+            -o work/source/male/atlas.json
+      - name: Verify the six source structures exist
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          atlas = json.loads(Path("work/source/male/atlas.json").read_text())
+          wanted = {"FMA33586", "FMA33587", "FMA33584", "FMA33585", "FMA33581", "FMA33583"}
+          found = {p["conceptId"] for p in atlas["parts"] if p.get("conceptId") in wanted}
+          if found != wanted:
+              raise SystemExit(f"Missing trapezius structures: {sorted(wanted - found)}")
+          for p in atlas["parts"]:
+              if p.get("conceptId") in wanted:
+                  print(p["id"], p["conceptId"], p["name"], "chunk", p["chunk"])
+          print("BodyParts3D version:", atlas.get("version"))
+          PY
+      - name: Fetch only the six trapezius meshes
+        run: |
+          python smart-anatomy-master-v1/tools/fetch_atlas_chunks.py \
+            --kind male \
+            --atlas work/source/male/atlas.json \
+            --out work/source/male/chunks \
+            --concept-id FMA33586 --concept-id FMA33587 \
+            --concept-id FMA33584 --concept-id FMA33585 \
+            --concept-id FMA33581 --concept-id FMA33583
+      - name: Validate real mesh buffers
+        run: |
+          python smart-anatomy-master-v1/tools/validate_muscle_atlas.py \
+            --kind male \
+            --atlas work/source/male/atlas.json \
+            --chunks work/source/male/chunks \
+            --report work/reports/trapezius-mesh-validation.json \
+            --concept-id FMA33586 --concept-id FMA33587 \
+            --concept-id FMA33584 --concept-id FMA33585 \
+            --concept-id FMA33581 --concept-id FMA33583
+      - name: Generate the real posterior SVG
+        run: |
+          xvfb-run -a python smart-anatomy-master-v1/tools/project_muscle_meshes.py \
+            --kind male \
+            --atlas work/source/male/atlas.json \
+            --chunks work/source/male/chunks \
+            --out work/generated/trapezius \
+            --view back \
+            --concept-id FMA33586 --concept-id FMA33587 \
+            --concept-id FMA33584 --concept-id FMA33585 \
+            --concept-id FMA33581 --concept-id FMA33583
+      - name: Record source and limitations
+        run: |
+          cat > work/generated/trapezius/SOURCE-NOTICE.md <<'EOF'
+          # Trapezius posterior SVG — source and limitations
+
+          Source geometry: BodyParts3D 4.0, Database Center for Life Science (DBCLS).
+          License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+          Source manifest: https://github.com/mostischmidbauer/human-atlas/blob/main/public/models/atlas.json
+          Adapted by selecting six independently identified right/left meshes and projecting their visible posterior surfaces into SVG.
+          The SVG is a surface projection, not a fiber map, clinical scan, or full anatomical layer model.
+          Female trapezius geometry is not included in this artifact. The available female donor-muscle manifest covers lower-body muscles, not the upper back.
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-trapezius-posterior-svg
+          path: |
+            work/generated/trapezius/
+            work/reports/trapezius-mesh-validation.json
+          if-no-files-found: error
+          retention-days: 30
