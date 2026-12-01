@@ -62,7 +62,13 @@ def validate_atlas(atlas_path: Path, chunks_dir: Path, kind: str,
         _issue(report, "Manifest must contain 'parts' and 'chunks' arrays.")
         return report
 
-    parts = selected_parts(atlas, kind, concept_ids)
+    try:
+        parts = selected_parts(atlas, kind, concept_ids)
+    except ValueError as exc:
+        _issue(report, str(exc))
+        report["ok"] = False
+        report["summary"] = "Concept selection failed."
+        return report
     report["selectedMeshes"] = len(parts)
     if not parts:
         _issue(report, f"No meshes selected for kind={kind}.")
