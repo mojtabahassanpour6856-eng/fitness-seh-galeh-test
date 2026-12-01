@@ -8,12 +8,12 @@ class BoundaryGraphTests(unittest.TestCase):
         self.assertEqual(r["boundary_edge_count"],3)
         self.assertEqual(r["closed_loop_component_count"],1)
         self.assertEqual(r["open_chain_component_count"],0)
-    def test_two_triangles_sharing_one_edge_have_one_open_chain(self):
+    def test_two_triangles_sharing_one_edge_form_boundary_loop(self):
         v=np.array([[0,0,0],[1,0,0],[0,1,0],[0,-1,0.]])
         f=np.array([[0,1,2],[1,0,3]])
         r=boundary_graph_audit(v,f)
         self.assertEqual(r["boundary_edge_count"],4)
-        self.assertEqual(r["open_chain_component_count"],1)
+        self.assertEqual(r["closed_loop_component_count"],1)
     def test_branching_boundary_graph_is_flagged(self):
         v=np.array([[0,0,0],[1,0,0],[0,1,0],[-1,0,0],[0,-1,0.]])
         f=np.array([[0,1,2],[0,3,4]])
