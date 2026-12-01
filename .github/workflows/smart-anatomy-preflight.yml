@@ -1,0 +1,79 @@
+name: Smart Anatomy Master V1 — mesh preflight
+
+on:
+  push:
+    branches:
+      - experiment/anatomy-mesh-preflight-20261201
+    paths:
+      - "smart-anatomy-master-v1/tools/**"
+      - "smart-anatomy-master-v1/PROJECTION-PIPELINE.md"
+      - ".github/workflows/smart-anatomy-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-anatomy-preflight
+  cancel-in-progress: true
+
+jobs:
+  acquire-validate-project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/anatomy-mesh-preflight-20261201
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: smart-anatomy-master-v1/tools/requirements-projection.txt
+
+      - name: Install projection dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r smart-anatomy-master-v1/tools/requirements-projection.txt
+
+      - name: Run offline unit tests
+        working-directory: smart-anatomy-master-v1/tools
+        run: |
+          python -m unittest -v test_fetch_atlas_chunks.py test_validate_muscle_atlas.py
+
+      - name: Download selected male meshes
+        run: |
+          python smart-anatomy-master-v1/tools/fetch_atlas_chunks.py --kind male --out smart-anatomy-master-v1/source/male
+
+      - name: Download selected female meshes
+        run: |
+          python smart-anatomy-master-v1/tools/fetch_atlas_chunks.py --kind female --out smart-anatomy-master-v1/source/female
+
+      - name: Validate male binary geometry
+        run: |
+          python smart-anatomy-master-v1/tools/validate_muscle_atlas.py --kind male --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --report smart-anatomy-master-v1/reports/male-validation.json
+
+      - name: Validate female binary geometry
+        run: |
+          python smart-anatomy-master-v1/tools/validate_muscle_atlas.py --kind female --atlas smart-anatomy-master-v1/source/female/atlas-female.json --chunks smart-anatomy-master-v1/source/female --report smart-anatomy-master-v1/reports/female-validation.json
+
+      - name: Generate isolated four-view SVG candidates
+        run: |
+          python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind male --atlas smart-anatomy-master-v1/source/male/atlas.json --chunks smart-anatomy-master-v1/source/male --out smart-anatomy-master-v1/generated/male
+          python smart-anatomy-master-v1/tools/project_muscle_meshes.py --kind female --atlas smart-anatomy-master-v1/source/female/atlas-female.json --chunks smart-anatomy-master-v1/source/female --out smart-anatomy-master-v1/generated/female
+
+      - name: Upload reports and candidate SVGs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-anatomy-master-v1-preflight
+          path: |
+            smart-anatomy-master-v1/reports/
+            smart-anatomy-master-v1/generated/
+            smart-anatomy-master-v1/source/male/download-report.json
+            smart-anatomy-master-v1/source/female/download-report.json
+          if-no-files-found: warn
+          retention-days: 14
