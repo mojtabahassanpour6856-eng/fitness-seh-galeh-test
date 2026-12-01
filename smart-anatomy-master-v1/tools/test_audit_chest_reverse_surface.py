@@ -40,7 +40,7 @@ class ChestReverseSurfaceTests(unittest.TestCase):
         skin = triangle([(-2,-2,1),(2,-2,1),(0,2,1)])
         chest = triangle([(-2,-2,0),(2,-2,0),(0,2,0)])
         report = reverse_skin_distance(skin, [chest], padding=1.1)
-        self.assertEqual(report["sample_method"], "all skin vertices plus one centroid per skin polygon")
+        self.assertIn("clipped to the chest-union AABB", report["sample_method"])
         self.assertAlmostEqual(report["median"], 1.0)
         self.assertGreater(report["vertex_count"], 3)
         self.assertEqual(report["all_skin_samples"], 4)
