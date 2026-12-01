@@ -31,61 +31,78 @@ root.dataset.sehView='home';root.dataset.sehReady='true';const firstPaintGuard=d
 new MutationObserver(moveRecovery).observe(trainee,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',moveRecovery,{once:true});setTimeout(moveRecovery,900);
 
-/* TEST MIRROR ONLY: make the coach login button invoke the verified login flow directly.
-   This capture bridge prevents older inline handlers from swallowing the result. */
+/* TEST MIRROR ONLY: single delegated coach-login owner with visible diagnostics.
+   This handler is attached to document because the auth redesign moves the original
+   coachLoginBox into a new shell; delegation survives later DOM reparenting. */
 (function installCoachLoginClickBridge(){
-  if(window.__sehCoachLoginClickBridge) return;
-  const box=document.getElementById('coachLoginBox');
-  if(!box) {
-    console.error('[coach-login-bridge] coachLoginBox missing; bridge not installed');
-    return;
-  }
-  window.__sehCoachLoginClickBridge={installedAt:new Date().toISOString(),calls:0,lastError:null};
-  function showBridgeError(message){
-    const e=document.getElementById('authError');
-    if(e){
-      e.textContent='خطای ورود مربی: '+String(message||'خطای نامشخص');
-      e.style.setProperty('display','block','important');
-      e.style.setProperty('visibility','visible','important');
-      e.style.setProperty('opacity','1','important');
-      e.style.setProperty('white-space','pre-wrap','important');
+  if(window.__sehCoachLoginClickBridge && window.__sehCoachLoginClickBridge.version===2) return;
+  const state=window.__sehCoachLoginClickBridge={version:2,installedAt:new Date().toISOString(),calls:0,lastError:null,lastState:'installed'};
+  function notice(message,kind){
+    let node=document.getElementById('sehCoachLoginRuntimeNotice');
+    if(!node){
+      node=document.createElement('div');node.id='sehCoachLoginRuntimeNotice';
+      node.setAttribute('role','status');node.setAttribute('aria-live','polite');
+      node.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:2147483647;display:block;padding:13px 15px;border-radius:12px;font: bold 13px/1.9 Tahoma,Arial,sans-serif;direction:rtl;text-align:right;box-shadow:0 8px 28px #0008;max-width:560px;margin:0 auto;';
+      document.body.appendChild(node);
     }
+    node.textContent=String(message||'خطای نامشخص');
+    node.style.background=kind==='error'?'#4a1717':'#162b3b';
+    node.style.color=kind==='error'?'#fff':'#ffe08a';
+    node.style.border='1px solid '+(kind==='error'?'#d65b5b':'#b88b25');
+    node.style.display='block';
+    return node;
   }
-  function invoke(event){
+  function successVisible(){
+    const screen=document.getElementById('authScreen');
+    const bar=document.getElementById('authUserBar');
+    const label=document.getElementById('authUserText');
+    return !!(screen && screen.style.display==='none' && bar &&
+      getComputedStyle(bar).display!=='none' && /مربی/.test(label&&label.textContent||''));
+  }
+  async function invoke(event){
     const raw=event.target;
     const target=raw&&raw.nodeType===1?raw:raw&&raw.parentElement;
-    const button=target&&target.closest?target.closest('button,input[type="submit"]'):null;
-    if(!button) return;
-    const label=String(button.innerText||button.value||button.getAttribute('aria-label')||'').trim();
-    const isSubmit=button.matches('button[type="submit"],input[type="submit"]');
-    if(!isSubmit&&!/ورود/.test(label)) return;
+    const button=target&&target.closest?target.closest('#coachLoginBox button, #coachLoginBox input[type="submit"]'):null;
+    const isCoachSubmit=event.type==='submit' && target && target.closest && target.closest('#coachLoginBox');
+    if(!button&&!isCoachSubmit)return;
+    if(event.type==='click' && button && button.disabled)return;
     event.preventDefault();
     event.stopPropagation();
-    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-    if(window.__sehCoachLoginBridgeBusy) return;
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    if(window.__sehCoachLoginBridgeBusy)return;
     window.__sehCoachLoginBridgeBusy=true;
-    window.__sehCoachLoginClickBridge.calls++;
-    window.__sehCoachLoginClickBridge.lastCallAt=new Date().toISOString();
-    const run=window.loginApp;
-    if(typeof run!=='function'){
-      const message='تابع ورود مربی در صفحه بارگذاری نشده است (loginApp).';
-      window.__sehCoachLoginClickBridge.lastError=message;
-      showBridgeError(message);
-      window.__sehCoachLoginBridgeBusy=false;
-      return;
-    }
-    Promise.resolve().then(()=>run()).catch(error=>{
+    state.calls++;state.lastCallAt=new Date().toISOString();state.lastState='started';
+    const box=document.getElementById('coachLoginBox');
+    const submit=button|| (box&&box.querySelector('button'));
+    const oldText=submit&&(submit.innerText||submit.textContent);
+    if(submit){submit.disabled=true;submit.textContent='⏳ در حال ورود…';}
+    notice('دکمه ورود دریافت شد؛ در حال بررسی حساب مربی…','info');
+    try{
+      const run=window.loginApp;
+      if(typeof run!=='function')throw new Error('تابع ورود مربی در صفحه بارگذاری نشده است (loginApp).');
+      const result=await run();
+      await new Promise(resolve=>setTimeout(resolve,250));
+      if(result===false)throw new Error('تابع ورود، عملیات را کامل نکرد. لطفاً پیام داخل فرم را بررسی کنید.');
+      if(!successVisible()){
+        const inner=document.getElementById('authError');
+        const detail=inner&&inner.textContent.trim();
+        throw new Error(detail||'درخواست ورود اجرا شد اما پنل مربی فعال نشد. برای جلوگیری از نمایش صفحه خالی، وضعیت ورود متوقف شد.');
+      }
+      state.lastState='success';
+      const n=document.getElementById('sehCoachLoginRuntimeNotice');if(n)n.remove();
+    }catch(error){
       const message=String(error&&error.message||error||'خطای نامشخص');
-      window.__sehCoachLoginClickBridge.lastError=message;
-      console.error('[coach-login-bridge] loginApp rejected:',error);
-      showBridgeError(message);
-    }).finally(()=>{
+      state.lastError=message;state.lastState='error';
+      console.error('[coach-login-bridge-v2]',error);
+      notice('ورود مربی کامل نشد: '+message,'error');
+    }finally{
+      if(submit){submit.disabled=false;submit.textContent=oldText||'🔐 ورود مربی';}
       window.__sehCoachLoginBridgeBusy=false;
-    });
+    }
   }
-  box.addEventListener('click',invoke,true);
-  box.addEventListener('submit',invoke,true);
-  console.info('[coach-login-bridge] installed on coachLoginBox');
+  document.addEventListener('click',invoke,true);
+  document.addEventListener('submit',invoke,true);
+  console.info('[coach-login-bridge-v2] delegated document capture installed');
 })();
 return true;
 }
