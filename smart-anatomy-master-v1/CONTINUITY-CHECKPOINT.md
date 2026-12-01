@@ -44,3 +44,23 @@ If a ChatGPT conversation closes, open a new chat and paste the **Resume prompt*
 
 ## Resume prompt (copy all text below into a new ChatGPT chat)
 Continue the user's Smart Anatomy Master V1 project from the continuity checkpoint in the GitHub test repository. Read this checkpoint first: smart-anatomy-master-v1/CONTINUITY-CHECKPOINT.md in branch experiment/anatomy-mesh-preflight-20261201 of mojtabahassanpour6856-eng/fitness-seh-galeh-test. Do not restart or switch projects. Preserve the existing four-view 2D preview at https://mojtabahassanpour6856-eng.github.io/fitness-seh-galeh-test/smart-anatomy-master-v1/ and never change smart-anatomy-master-v1/index.html (expected SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa) or production/live data without explicit approval. Ignore 3D/old prototypes. First verify GitHub Actions run and artifacts for the current branch; be honest if unavailable. Then continue validating real atlas binaries, SVG geometry, side pairing, silhouette bounds, overlap and female-source coverage. Make real incremental commits on the test branch, and always return the same preview link.
+
+## New evidence and work — 2026-12-01 (real workflow artifact review)
+- GitHub Actions run #4: run ID 46645366743, commit 6d073210c40a2bf476502a916e482df3bd868b55, completed SUCCESS. Job acquire-validate-project succeeded. Artifact smart-anatomy-master-v1-preflight was downloaded and inspected locally (artifact ID 15487412093; SHA-256 digest recorded by GitHub).
+- Real source chunks were downloaded in that run: male 10 chunks / 41,198,928 bytes; female 2 chunks / 6,122,012 bytes.
+- Real binary validator report: male 402/402 checked meshes, 677,942 vertices, 656,120 triangles, passed=true, errors=0, 17 duplicate-index-triangle warnings. Female 76/76 checked meshes, 145,847 vertices, 291,390 triangles, passed=true, errors=0, 1 duplicate-index-triangle warning. These are binary-integrity passes, not anatomical/visual certification.
+- Four real candidate SVGs were generated and inspected from that artifact. Path counts: male front 265, male back 209, female front 72, female back 55. Female front/back visible path counts are lower than 76 because of view occlusion/visibility. Coordinate bounds in all four files remained within the 1024x1536 viewBox.
+- Critical review finding: male 402-entry muscular selection is broader than a bodybuilding target catalog; visible candidate names include ocular/head muscles, foot muscles and pelvic-floor/anal sphincter structures. Do not feed all 402 paths into the coach-facing selection UI as if they were target training muscles. Next work must build a source-ID/concept-ID review crosswalk for fitness-relevant muscles and mark non-target structures explicitly; no name-only auto-approval.
+- Female limitation confirmed: the source produces only pelvis/lower-limb donor-muscle geometry, not a complete female muscular body. Do not describe the female four-view as complete until a licensed upper-body source is found.
+- Added tools:
+  - tools/audit_projected_svg.py — checks SVG parseability, viewBox, source IDs, duplicate IDs, out-of-frame coordinates and tiny subpaths (structural checks only).
+  - tools/test_audit_projected_svg.py — tests valid geometry, out-of-frame rejection and missing source IDs.
+  - Workflow now runs these tests and emits reports/svg-geometry-audit.json after projection.
+- A later workflow run (#10, ID 46649207414) was observed pending at last poll; previous runs #5-#9 included cancellation due to rapid successive pushes. Do not call them successful.
+- Current page index.html remains protected; expected blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
+
+## Immediate next actions
+1. Poll latest Actions run after commit 4536b3d and inspect its job logs/artifact. Confirm the new SVG audit step passes.
+2. Review SVG geometry visually and build an explicit fitness muscle crosswalk based on source concept IDs; exclude or separately classify non-training anatomy.
+3. Research and verify a separately licensed female upper-body atlas before claiming complete female coverage.
+4. Keep preview index.html untouched until the user approves an integration step.
