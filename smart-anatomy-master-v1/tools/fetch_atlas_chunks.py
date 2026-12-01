@@ -47,6 +47,8 @@ def fetch(url: str, timeout: int = 120) -> bytes:
 
 
 def selected_parts(atlas: dict, kind: str, include_integumentary: bool = False) -> list[dict]:
+    if include_integumentary and kind != "male":
+        raise ValueError("Integumentary surface acquisition is supported only for male atlas.")
     cfg = SOURCES[kind]
     parts = atlas.get("parts")
     chunks = atlas.get("chunks")
