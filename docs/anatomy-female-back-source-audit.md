@@ -95,3 +95,20 @@ Cross-check references:
 - BodyParts3D 4.0 source catalog: https://github.com/leosalim/body3d/blob/3d84bd389d91508e8c91a72283bbb1d761354eb8/docs/catalog.md
 - Independent FMA/FJ mapping table: https://github.com/ahmedmootx-sys/maganis-app/blob/6bcc832d84ce8c2dd743dcae331fcefce9bdbcd2/docs/atlas-name-check.md
 - BodyParts3D transverse-part index: https://anatomio.org/en/human/male/trunk/structures/left-trapezius-transverse-part/
+
+
+## Independent mesh-catalog corroboration — 2026-12-02
+
+A second independent BodyParts3D-based anatomy catalogue (Soma / CypherAli) explicitly groups the six trapezius mesh names as one three-part trapezius structure:
+
+- FJ1520 + FJ1520M — ascending part (right / left)
+- FJ1554 + FJ1554M — transverse part (right / left)
+- FJ1521 + FJ1521M — descending part (right / left)
+
+The catalogue's back-scene metadata lists these exact six mesh names together under “Trapezius (three parts)”. This independently corroborates the source-ID family and the three-part grouping; it does **not** establish that the female-fitted Journal of Biohacking GLB contains those same IDs or that its vertices can be projected directly into our female SVG.
+
+### Current decision
+
+No SVG path, coordinates, source-side metadata or selection behavior was changed in this step. The active four-view preview remains visually unchanged. The next valid integration gate is still binary inspection of the female fitted GLB (or an equivalent verifiable female-fitted mesh manifest) and spatial validation of all six parts. Do not use the Soma scene's geometry or coordinate bounds as female-fit geometry.
+
+Independent catalogue reference: https://github.com/CypherAli/Soma_App/blob/main/assets/offline/scenes/vung-lung.soma
