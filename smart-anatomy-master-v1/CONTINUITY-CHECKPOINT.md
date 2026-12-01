@@ -283,3 +283,13 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Detailed report: `smart-anatomy-master-v1/CHEST-SKIN-DISTANCE-3D-RUN43-20261201.md`, commit `2e21ff57b86542d12a9b17b0ca015b2aece4f2b5`.
 - Next gate: bidirectional/local surface-distance sampling, independently verify skin winding/normals, 3D triangle contact/intersection, per-component metrics for every fragment, and diagnostic QA heatmaps. Preserve all fragments.
 - Re-fetch protected `smart-anatomy-master-v1/index.html` after this checkpoint update; required blob SHA remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+
+
+## Connected-component chest-to-skin audit — 2026-12-01
+- Added `tools/audit_chest_component_distance.py` to enumerate topologically connected components in each of the six pectoralis meshes and report per-component unsigned vertex-to-FJ2810-triangle distance statistics. All components are retained; no filtering, merging, deletion, coloring, or preview integration.
+- Added `tools/test_audit_chest_component_distance.py` with synthetic disconnected-component and empty-mesh tests; wired both test module and audit step into `.github/workflows/smart-anatomy-preflight.yml`.
+- First run #46 (ID 46665113846; commit 0e49bc4e) failed during unit tests. Log diagnosis: VTK's per-region extraction output duplicated all six vertices for each of two regions (accounting 12 instead of 6). No atlas download or geometry audit ran in that failed execution.
+- Corrected the implementation in commit `e31dcc657d0ff8dc6bfd07b2a768a765e527d429`: now uses the connectivity filter's point and cell RegionId arrays directly, and enforces exact accounting of all source points and polygons across components.
+- Verification run #47 (ID 46665377601; commit e31dcc657d0ff8dc6bfd07b2a768a765e527d429) was observed in progress at checkpoint update; dependency installation was still running and unit tests/audit step had not yet executed. Do not claim pass until this run completes and logs/artifact are inspected.
+- Protected preview `smart-anatomy-master-v1/index.html` must remain SHA `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; re-verify before any later integration.
+- Next: inspect run #47 outcome. If tests pass, inspect component report artifact and per-component distributions for all six meshes. Then proceed to normals/intersection QA only as separate diagnostic gates.
