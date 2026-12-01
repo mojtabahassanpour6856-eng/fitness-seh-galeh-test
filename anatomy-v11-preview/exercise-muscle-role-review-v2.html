@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f0df">
+<title>مرحله ۱۲ | بازبینی نقش عضلات V11</title>
+<style>
+:root{--paper:#f7f0df;--card:#fffdf7;--gold:#98752d;--line:#ddc995;--ink:#302819;--muted:#756b58;--red:#e53935;--orange:#f39a2f;--yellow:#f4d03f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{background:linear-gradient(110deg,#fffdf7,#efe2c1);border-bottom:1px solid var(--line);padding:14px 18px}
+main{max-width:1280px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0;color:#76591e}h2{font-size:15px;margin:0 0 8px;color:#76591e}
+.sub{font-size:12px;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{font-size:11px;background:#fff8e8;border:1px solid var(--line);padding:4px 9px;border-radius:20px;color:#76591e}
+.legend,.movement-list{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:#fffdf7;border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:12px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #7775}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.move{border:1px solid var(--line);background:#fffdf7;color:var(--ink);border-radius:11px;padding:8px 11px;font-size:12px}
+.move[aria-pressed=true]{background:#efe2c1;border-color:#98752d;box-shadow:inset 0 0 0 1px #c7a85d;font-weight:bold}
+.note{background:#fff8e8;border:1px solid #e6d5ad;border-right:4px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:12px;margin:10px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.view{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:8px;min-width:0;box-shadow:0 4px 14px #6045150d}
+.view h2{text-align:center;font-size:13px;margin:2px 0}
+.frame{width:100%;height:440px;border:0;display:block;background:white;border-radius:10px}
+.status{margin-top:12px;padding:10px;border-radius:10px;background:#fffdf7;border:1px solid var(--line);font-size:12px}
+@media(max-width:720px){main{padding:10px}.grid{grid-template-columns:1fr}.frame{height:470px}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header><main class="top"><div><h1>مرحله ۱۲ — بازبینی نقش عضلات در آناتومی V11</h1><div class="sub">همان هندسه V11 موجود؛ چهار نما به‌صورت هم‌زمان · فقط پیش‌نمایش آزمایشی</div></div><span class="badge">بدون تغییر نسخه اصلی یا اطلاعات شاگردان</span></main></header>
+<main>
+<section>
+<h2>انتخاب حرکت آزمایشی</h2>
+<div class="movement-list" id="moves">
+<button class="move" data-move="bench" aria-pressed="true">۱. پرس سینه هالتر</button>
+<button class="move" data-move="lat" aria-pressed="false">۲. لت سیم‌کش</button>
+<button class="move" data-move="lateral" aria-pressed="false">۳. نشر جانب</button>
+<button class="move" data-move="squat" aria-pressed="false">۴. اسکوات</button>
+<button class="move" data-move="incline" aria-pressed="false">۵. پرس بالاسینه دمبل</button>
+<button class="move" data-move="decline" aria-pressed="false">۶. پرس زیرسینه هالتر</button>
+<button class="move" data-move="crunch" aria-pressed="false">۷. کرانچ شکم</button>
+</div>
+<div class="legend">
+<span><i class="dot" style="background:var(--red)"></i>قرمز: عضله اصلی</span>
+<span><i class="dot" style="background:var(--orange)"></i>نارنجی: کمکی قابل‌توجه</span>
+<span><i class="dot" style="background:var(--yellow)"></i>زرد: کمکی خفیف</span>
+<span><i class="dot" style="background:#fff"></i>سفید: بدون درگیری مؤثر</span>
+</div>
+<div class="note" id="explain">چهار حرکت نخست همان آزمایش تأییدشده قبلی هستند. سه حرکت بعدی فقط نقش زردی را که در گزارش مرحله یازدهم ثبت شده نشان می‌دهند؛ نقش‌های دیگر آن سه حرکت در این بازبینی حدس زده نمی‌شوند.</div>
+</section>
+<section class="grid">
+<div class="view"><h2>آقایان · نمای جلو</h2><iframe class="frame" title="آناتومی آقایان از جلو" data-sex="male" data-view="front" src="./index.html?stage12=male-front"></iframe></div>
+<div class="view"><h2>آقایان · نمای پشت</h2><iframe class="frame" title="آناتومی آقایان از پشت" data-sex="male" data-view="back" src="./index.html?stage12=male-back"></iframe></div>
+<div class="view"><h2>خانم‌ها · نمای جلو</h2><iframe class="frame" title="آناتومی خانم‌ها از جلو" data-sex="female" data-view="front" src="./index.html?stage12=female-front"></iframe></div>
+<div class="view"><h2>خانم‌ها · نمای پشت</h2><iframe class="frame" title="آناتومی خانم‌ها از پشت" data-sex="female" data-view="back" src="./index.html?stage12=female-back"></iframe></div>
+</section>
+<div class="status" id="status" role="status" aria-live="polite">در حال بارگذاری چهار نمای آناتومی V11…</div>
+</main>
+<script>
+const maps={
+ bench:{primary:["CHEST_STERNOCOSTAL_MID"],secondary:["CHEST_STERNOCOSTAL_LOWER","TRICEPS"],tertiary:["CHEST_CLAVICULAR","SHOULDERS_FRONT"],complete:true,desc:"پرس سینه هالتر: سینه میانی قرمز؛ زیرسینه و سه‌سر نارنجی؛ بالاسینه و دلتوئید قدامی زرد."},
+ lat:{primary:["LATS"],secondary:["BICEPS"],tertiary:["FOREARMS","TRAPEZIUS"],complete:true,desc:"لت سیم‌کش: پشتی بزرگ قرمز؛ دوسربازویی نارنجی؛ ساعد و ذوزنقه‌ای زرد."},
+ lateral:{primary:["SHOULDERS_SIDE"],secondary:[],tertiary:["TRAPEZIUS"],complete:true,desc:"نشر جانب: دلتوئید میانی قرمز؛ ذوزنقه‌ای زرد؛ سایر نواحی سفید."},
+ squat:{primary:["QUADS","GLUTES"],secondary:["ADDUCTORS"],tertiary:["BACK_LOWER","CORE"],complete:true,desc:"اسکوات: چهارسر و سرینی قرمز؛ نزدیک‌کننده‌ها نارنجی؛ راست‌کننده‌های کمر و راست شکمی زرد."},
+ incline:{primary:[],secondary:[],tertiary:["CHEST_STERNOCOSTAL_LOWER"],complete:false,desc:"پرس بالاسینه دمبل: فقط نقش زردِ ثبت‌شده برای بخش پایینی سینه نمایش داده شده؛ نقش‌های دیگر در این بازبینی تکمیل نشده‌اند."},
+ decline:{primary:[],secondary:[],tertiary:["CHEST_CLAVICULAR"],complete:false,desc:"پرس زیرسینه هالتر: فقط نقش زردِ ثبت‌شده برای بخش ترقوه‌ای سینه نمایش داده شده؛ نقش‌های دیگر در این بازبینی تکمیل نشده‌اند."},
+ crunch:{primary:[],secondary:[],tertiary:["OBLIQUES"],complete:false,desc:"کرانچ شکم: فقط نقش زردِ ثبت‌شده برای عضلات مایل شکمی نمایش داده شده؛ نقش‌های دیگر در این بازبینی تکمیل نشده‌اند."}
+};
+const frames=[...document.querySelectorAll("iframe.frame")];
+const css=`
+html,body{background:#fff!important;margin:0!important}
+header,.toolbar,.layers,.quick-groups,.exercise-panel,aside.selection-card{display:none!important}
+main.wrap{padding:0!important;margin:0!important;max-width:none!important}
+.layout{display:block!important}
+.figure-card{min-height:0!important;padding:4px!important;border:0!important;box-shadow:none!important;background:#fff!important}
+.figure-head{display:none!important}
+.figure{width:100%!important;max-height:none!important;margin:0!important}
+#bodySvg{width:100%!important;height:auto!important;max-height:420px!important}
+#bodySvg .muscle{fill:#fff!important;stroke:#888!important;stroke-width:1.5!important;filter:none!important}
+#bodySvg .muscle.role-primary{fill:#e53935!important;stroke:#a51f1c!important;stroke-width:2!important}
+#bodySvg .muscle.role-secondary{fill:#f39a2f!important;stroke:#b66b16!important;stroke-width:1.9!important}
+#bodySvg .muscle.role-tertiary{fill:#f4d03f!important;stroke:#b18c13!important;stroke-width:1.8!important}
+#bodySvg .muscle.role-neutral{fill:#fff!important;stroke:#aaa!important}
+`;
+function paint(frame,move){
+ const doc=frame.contentDocument;if(!doc)return false;
+ const sex=frame.dataset.sex,view=frame.dataset.view;
+ const sexSelect=doc.getElementById("sex"),viewSelect=doc.getElementById("view");
+ if(!sexSelect||!viewSelect)return false;
+ if(sexSelect.value!==sex){sexSelect.value=sex;sexSelect.dispatchEvent(new Event("change"))}
+ if(viewSelect.value!==view){viewSelect.value=view;viewSelect.dispatchEvent(new Event("change"))}
+ let style=doc.getElementById("stage12-colors");
+ if(!style){style=doc.createElement("style");style.id="stage12-colors";doc.head.appendChild(style)}
+ style.textContent=css;
+ const map=maps[move];
+ const paths=doc.querySelectorAll("#bodySvg .muscle");
+ if(!paths.length)return false;
+ paths.forEach(p=>{
+  p.classList.remove("role-primary","role-secondary","role-tertiary","role-neutral");
+  const g=p.dataset.group||"";
+  const role=map.primary.includes(g)?"role-primary":map.secondary.includes(g)?"role-secondary":map.tertiary.includes(g)?"role-tertiary":"role-neutral";
+  p.classList.add(role);
+ });
+ return true;
+}
+let active="bench";
+function update(){
+ const map=maps[active];
+ frames.forEach(f=>paint(f,active));
+ document.querySelectorAll("[data-move]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.move===active)));
+ document.getElementById("explain").textContent=map.desc+(map.complete?"":" توجه: این حرکت در این صفحه فقط با همان نقش تکمیلی ثبت‌شده نمایش داده می‌شود و نگاشت کامل آن ادعا نمی‌شود.");
+ document.getElementById("status").textContent="حرکت انتخاب‌شده: "+document.querySelector('[data-move="'+active+'"]').textContent+" · چهار نمای V11 از فایل اصلی همین پیش‌نمایش بارگذاری می‌شوند.";
+}
+document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.move;update()}));
+frames.forEach(f=>f.addEventListener("load",()=>{paint(f,active);if(frames.every(x=>x.contentDocument&&x.contentDocument.querySelector("#bodySvg .muscle")))document.getElementById("status").textContent="چهار نمای V11 بارگذاری شدند. رنگ‌ها با انتخاب حرکت تغییر می‌کنند.";}));
+setInterval(()=>frames.forEach(f=>paint(f,active)),900);
+update();
+</script>
+</body></html>
