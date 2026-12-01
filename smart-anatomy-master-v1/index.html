@@ -47,7 +47,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 const groups={
 front:{leftTitle:'سینه، شانه و بازو',rightTitle:'شکم و اندام تحتانی',center:'نمای جلو · جایگاه آناتومی',left:[['بالاسینه','سینه'],['میان‌سینه','سینه'],['زیرسینه','سینه'],['سرشانه قدامی','سرشانه'],['سرشانه جانبی','سرشانه'],['دوسر بازویی (جلو بازو)','بازو'],['براکیالیس','بازو'],['خم‌کننده‌های ساعد','ساعد'],['بازکننده‌های ساعد','ساعد'],['بالابرنده کتف','پشت']],right:[['راست شکمی','شکم'],['مورب خارجی شکم','شکم'],['مورب داخلی شکم','شکم'],['عرضی شکم','شکم'],['چهارسر ران','ران'],['نزدیک‌کننده‌های ران','ران'],['خیاطه','ران'],['درشت‌نی قدامی (جلوساق)','ساق'],['خم‌کننده‌های ران (ایلیوپسواس)','ران']]},
 back:{leftTitle:'پشت، شانه و بازو',rightTitle:'کمر، باسن و پشت پا',center:'نمای پشت · جایگاه آناتومی',left:[['ذوزنقه‌ای فوقانی (کول)','پشت'],['ذوزنقه‌ای میانی','پشت'],['ذوزنقه‌ای تحتانی','پشت'],['پشتی بزرگ (زیر بغل)','پشت'],['متوازی‌الأضلاع','پشت'],['سرشانه خلفی','سرشانه'],['سه‌سر بازویی (پشت بازو)','بازو'],['بازکننده‌های ساعد','ساعد'],['بالابرنده کتف','پشت']],right:[['راست‌کننده‌های ستون فقرات','کمر'],['مربع کمری','کمر'],['سرینی بزرگ','باسن'],['سرینی میانی','باسن'],['سرینی کوچک','باسن'],['همسترینگ','پشت ران'],['دوقلوی ساق','ساق'],['نعلی ساق','ساق']]}};
-const catalog=[
+let catalog=[
 {id:'incline-db',name:'پرس بالاسینه دمبل',equip:'دمبل و نیمکت شیب‌دار',icon:'🏋️',primary:['بالاسینه'],secondary:['سرشانه قدامی','سه‌سر بازویی (پشت بازو)'],level:'متوسط'},
 {id:'incline-bb',name:'پرس بالاسینه هالتر',equip:'هالتر و نیمکت شیب‌دار',icon:'🏋️',primary:['بالاسینه'],secondary:['سرشانه قدامی','سه‌سر بازویی (پشت بازو)'],level:'متوسط'},
 {id:'cable-high',name:'کراس اور از پایین به بالا',equip:'کابل',icon:'〰️',primary:['بالاسینه'],secondary:['سرشانه قدامی'],level:'متوسط'},
@@ -271,13 +271,14 @@ async function connectLiveExerciseBank(){
   if(!shared.length&&!personal.length){setStatus('بانک واقعی خالی یا غیرقابل‌دسترسی است؛ کاتالوگ نمونه حفظ شد.');return}
   const curatedByName=new Map();
   curatedCatalog.forEach(item=>{const key=normalizeExerciseName(item.name);if(key&&!curatedByName.has(key))curatedByName.set(key,item)});
-  const mapped=[];
+  const mapped=[];let unmappedRows=0;
   const addRows=(rows,source)=>{
    rows.forEach(row=>{
     const name=String(row.name||'').trim();if(!name)return;
     const exact=curatedByName.get(normalizeExerciseName(name));
     const raw=source==='بانک اختصاصی مربی'?(row.target_muscle||row.category):(row.muscle_group||row.category);
     const targets=exact?[...exact.primary]:coarseMuscleTargets(raw);
+    if(!targets.length){unmappedRows++;return;}
     const secondary=exact?[...exact.secondary]:[];
     const item={
      id:(source==='بانک عمومی'?'public-':'trainer-')+String(row.id),
@@ -300,14 +301,14 @@ async function connectLiveExerciseBank(){
   };
   addRows(shared,'بانک عمومی');addRows(personal,'بانک اختصاصی مربی');
   if(!mapped.length){setStatus('رکورد قابل‌نمایشی پیدا نشد؛ کاتالوگ نمونه حفظ شد.');return}
-  const selectedNames=[...chosenExercises.values()].map(x=>normalizeExerciseName(x.name));
+  const previousDraft=[...chosenExercises.values()].map(x=>({name:normalizeExerciseName(x.name),settings:exerciseSettings.get(x.id)||null}));
   catalog=mapped;
   chosenExercises.clear();exerciseSettings.clear();editingId=null;
-  selectedNames.forEach(name=>{const matches=catalog.filter(x=>normalizeExerciseName(x.name)===name);if(matches.length===1)chosenExercises.set(matches[0].id,matches[0])});
+  previousDraft.forEach(old=>{const matches=catalog.filter(x=>normalizeExerciseName(x.name)===old.name);if(matches.length===1){chosenExercises.set(matches[0].id,matches[0]);if(old.settings)exerciseSettings.set(matches[0].id,old.settings)}});
   rebuildLiveFilters();persistDraft();renderAll();runCatalogAudit();
   const exactCount=mapped.filter(x=>!x.pattern.startsWith('نگاشت گروهی')).length;
   const duplicateNames=mapped.length-new Set(mapped.map(x=>normalizeExerciseName(x.name))).size;
-  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد با نگاشت قبلی تطبیق خورد، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد. هیچ رکوردی نوشته یا ویرایش نشد.');
+  setStatus('اتصال فقط‌خواندنی موفق شد: '+fa(shared.length)+' حرکت عمومی و '+fa(personal.length)+' حرکت اختصاصی مربی؛ '+fa(exactCount)+' مورد با نگاشت قبلی تطبیق خورد، '+fa(mapped.length-exactCount)+' مورد فقط نگاشت گروهی دارند و '+fa(duplicateNames)+' نام تکراری شناسایی شد؛ '+fa(unmappedRows)+' حرکت به‌دلیل نداشتن گروه عضلانی قابل‌نگاشت کنار گذاشته شد. هیچ رکوردی نوشته یا ویرایش نشد.');
  }catch(error){setStatus('اتصال انجام نشد: '+(error&&error.message?error.message:String(error))+'؛ کاتالوگ نمونه باقی ماند. هیچ داده‌ای تغییر نکرد.')}
 }
 
