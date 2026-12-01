@@ -300,3 +300,11 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Replaced the VTK extraction/label approach with a source-topology union-find implementation in commit `f251aa32ff40f3fa4c04334cafca159a6741a9d0`. It builds components from polygon shared-point connectivity, retains unreferenced points as singleton components, computes per-component distances using original source coordinates, and asserts exact point and polygon accounting.
 - Run #48 (ID 46665555951; same commit) is now in progress. At last poll, system-library installation was running; unit tests and the component audit had not yet run. Do not claim the correction is validated until run #48 completes and logs/artifacts are inspected.
 - Protected preview SHA was rechecked after these commits and remains `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+
+
+## Run #48 partial verification — 2026-12-01
+- Run #48 (ID 46665555951; commit f251aa32ff40f3fa4c04334cafca159a6741a9d0) has passed all 31 offline unit tests, including both connected-component tests.
+- The new real-data step `Audit connected components of all six chest meshes against skin` completed SUCCESS using the actual downloaded male atlas and FJ2810 skin. This is the first successful execution of the per-component audit on the real six chest source meshes.
+- At the latest poll the overall run remained IN_PROGRESS because isolated four-view SVG generation was still running; artifact upload and final run conclusion were pending. Do not report the whole run as completed until it finishes.
+- The component report is expected at `reports/chest-component-skin-distance-3d.json` in the run artifact. Inspect its actual values after upload before drawing conclusions.
+- Protected preview SHA rechecked: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa` (unchanged).
