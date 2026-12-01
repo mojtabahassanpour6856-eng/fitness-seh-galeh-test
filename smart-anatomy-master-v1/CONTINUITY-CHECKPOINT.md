@@ -73,3 +73,14 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - A Sketchfab female muscle model and the CheRa female muscle drawing model are CC BY 4.0 leads, but their public descriptions do not establish professional anatomical validation. Treat them as illustrative candidates only, not an accepted scientific atlas, until mesh metadata, topology, anatomical review, and source attribution are verified.
 - Current decision: no new female upper-body geometry imported. Keep the gap explicit; never fabricate it from male meshes.
 - Latest Actions run #13: ID 46649700114, commit 4536b3d9, was in progress at last poll. Offline unit tests (including new SVG audit tests) completed successfully; male source download was in progress. Inspect final job and artifact before reporting a complete run.
+
+
+## Real Artifact audit follow-up — 2026-12-01
+- Run #13 (ID 46649700114; commit 4536b3d98638ae3909a060caef1e0d7191501d32) has now been verified complete: all 14 job steps succeeded.
+- Artifact ID 15489991957 was downloaded and inspected. Binary validation: male 402/402, 677,942 vertices, 656,120 triangles, 0 fatal errors, 17 duplicate-index warnings; female 76/76, 145,847 vertices, 291,390 triangles, 0 fatal errors, 1 duplicate-index warning.
+- SVG audit: male front/back 265/209 paths; female front/back 72/55. All 4 SVGs have 1024x1536 viewBox, unique source IDs, no missing/duplicate IDs, and no points outside viewBox. Tiny subpaths: 7/4/1/0 respectively. Structural PASS is not anatomical/visual approval.
+- Actual inventory artifact exposes concrete classification failures: male ocular obliques mapped to abdomen; biceps femoris mapped to arm; foot lumbricals unclassified; some adductor oblique heads mapped to abdomen. Female biceps femoris records mapped to arm and all 76 female side candidates unresolved because concept IDs encode laterality differently.
+- Male inventory: 402 entries; 294 unclassified; side candidates 190 left, 183 right, 29 unresolved; 176 candidate pairs, none approved. Female: 76 entries; region hints 4 arm, 14 gluteal/hip, 12 lower-leg, 10 thigh, 36 unclassified; 76 side unresolved; zero pairs.
+- Detailed report committed: `smart-anatomy-master-v1/REGISTRY-ARTIFACT-AUDIT-20261201.md`, commit 12c9f732d7546ab374edf54466daa8ba23a7c21d.
+- The protected preview page was re-fetched after the audit and remains SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
+- Next: build explicit source-ID/concept-ID crosswalk and regression tests from these real problematic records; parse female laterality from the concept ID format; keep all pairs pending geometric validation. Do not edit the gallery or present candidate paths as approved anatomy.
