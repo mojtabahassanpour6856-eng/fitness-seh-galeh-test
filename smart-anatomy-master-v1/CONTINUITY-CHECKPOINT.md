@@ -134,3 +134,16 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - GitHub Actions run #22 (ID 46655058958) was observed in progress for this commit; do not report the new test as passed until the run completes and the offline unit-test step is successful.
 - Run #22 URL: https://github.com/mojtabahassanpour6856-eng/fitness-seh-galeh-test/actions/runs/46655058958
 - The protected preview index.html remains unchanged at blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
+
+
+## Actions run 22 — artifact verified — 2026-12-01
+- Run #22 (ID 46655058958; commit 22efe13b3b8295ef5317b0741bb0823be3cd2007) completed SUCCESS. All 14 substantive steps succeeded, including the offline unit-test step containing the new HRA Semitendinosus/Semitendonosus regression.
+- Artifact ID 15491833139, digest sha256:16cb55a3377691957da35a4f1bfa5a96a16ab00d744e0e3356f75cf60c647c1e, was downloaded and inspected.
+- Male regenerated inventory: 402 entries; 190 left / 183 right / 29 unresolved; 176 name-normalized pair candidates. Region hints include 16 ocular, 30 foot, 18 hand, 16 pelvic-floor and 156 unclassified records. These are broad atlas entries, not a curated fitness registry.
+- Female regenerated inventory: 76 entries; 38 left / 38 right; 36 name-normalized pair candidates. All 36 remain candidates only. The semitendinosus display-name match despite the right concept ID spelling "Semitendonosus" is still pending source-concept and geometry review. Two biceps-femoris long/short head pairs remain unmatched.
+- Binary validation: male 402/402, 677,942 vertices, 656,120 triangles, zero fatal errors and 17 duplicate-index warnings; female 76/76, 145,847 vertices, 291,390 triangles, zero fatal errors and 1 duplicate-index warning.
+- SVG audit: male front/back 265/209 paths; female front/back 72/55; all four structurally pass with unique source IDs, no missing/duplicate IDs, no out-of-viewBox points and no unsupported path commands. Tiny subpaths: 7/4/1/0. This does not certify anatomical correctness, silhouette containment, visual quality or bilateral geometry.
+- Detailed report: smart-anatomy-master-v1/REGISTRY-ACTIONS-RUN22-ARTIFACT-AUDIT-20261201.md, commit 9edb749cc79d11c6f707dc2c8179c13487083c83.
+- Every muscle and pair remains candidate_only; none approved for coloring or exercise linking. Female upper-body coverage remains absent.
+- The active preview page was re-fetched after the report commit and remains blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
+- Next: build a complete source-ID/concept-ID review queue with explicit fitness-target / non-target / unresolved decisions, then inspect candidate geometry against actual body silhouette, front/back visibility and bilateral correspondence. Do not rely on region_hint heuristics; do not modify the preview.
