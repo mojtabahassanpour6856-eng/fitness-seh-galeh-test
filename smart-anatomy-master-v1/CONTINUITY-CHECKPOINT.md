@@ -207,3 +207,14 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - A push-triggered Actions run for commit `2fa6f41470c8a56dfa272a916fcfff901950775c` must be verified before claiming these new tests or metrics passed. After success, download the new artifact and inspect all component spatial distributions, especially the 341–346 sternocostal components.
 - Keep all six pectoralis candidates blocked from coloring and exercise linking.
 - Protected preview SHA last verified after the preceding checkpoint: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; verify again after this commit.
+
+
+## Component spatial review — Actions run 27 — 2026-12-01
+- Run #27 (ID 46658867675; commit 2fa6f41470c8a56dfa272a916fcfff901950775c) completed SUCCESS. All 15 substantive job steps succeeded, including offline tests, real source downloads, six-mesh chest audit, four-view SVG generation, SVG structural audit and artifact upload.
+- Artifact ID 15493122468 was downloaded and inspected directly. The new `component_details` arrays are present for all six pectoralis meshes.
+- Area concentration: clavicular dominant component 97.07% per side; sternocostal 93.43% right / 93.42% left; abdominal 99.06% / 99.07%. The two largest components account for approximately 98.84%, 99.20%, and 99.48% respectively. Many remaining components are tiny, but none were deleted or merged.
+- Dominant component centroids and bilateral gross bounds/area ratios are recorded in `CHEST-COMPONENT-SPATIAL-REVIEW-RUN27-20261201.md`. These centroids are vertex averages, not anatomical attachment points.
+- All six meshes remain candidate_only. No coloring, exercise linking, component filtering, or preview integration is approved. Next gate: silhouette containment/overlap, surface/contour correspondence, and human visual review.
+- The four-view candidate SVGs remain artifact-only QA assets.
+- Protected `smart-anatomy-master-v1/index.html` SHA re-fetched after run 27: `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`; expected `0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa`.
+- Reference preview remains https://mojtabahassanpour6856-eng.github.io/fitness-seh-galeh-test/smart-anatomy-master-v1/ .
