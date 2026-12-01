@@ -96,7 +96,7 @@ def near_match_audit(vertices, boundary_edges, component_ids=None, tolerances=TO
           "edge_ambiguous_examples":edge_ambiguous[:example_limit]
         })
     return {"boundary_vertex_count":len(ids),"tolerance_reports":reports,
-            "interpretation":"Read-only proximity candidates only. Reciprocal unique nearest-neighbour matching is required for confirmation; ambiguous matches are excluded. Edge endpoints are checked in either orientation. A near match is not proof of an anatomical seam; no coordinates, indices, faces, or components are changed."}
+            "interpretation":"Read-only proximity candidates only. Reciprocal unique nearest-neighbour matching is required for confirmation; ambiguous matches are excluded. Edge endpoints are checked in either orientation. Component relation is computed from original polygon shared-point connectivity, with unreferenced points retained as singleton components. Cross-component proximity is not proof of an anatomical seam; no coordinates, indices, faces, or components are changed."}
 
 def boundary_edges_from_faces(faces):
     counts=defaultdict(int)
@@ -104,6 +104,33 @@ def boundary_edges_from_faces(faces):
         a,b,c=map(int,tri)
         for x,y in ((a,b),(b,c),(c,a)): counts[tuple(sorted((x,y)))]+=1
     return np.asarray([edge for edge,n in counts.items() if n==1],dtype=np.int64).reshape((-1,2))
+
+def point_component_ids(vertex_count, faces):
+    """Return deterministic point-connected component labels without modifying source indices."""
+    f=np.asarray(faces,dtype=np.int64)
+    if vertex_count < 0: raise ValueError("vertex_count must be non-negative")
+    if f.ndim!=2 or f.shape[1]!=3: raise ValueError("faces must be Mx3 triangles")
+    if len(f) and (f.min()<0 or f.max()>=vertex_count): raise ValueError("face index out of range")
+    parent=list(range(vertex_count)); rank=[0]*vertex_count
+    def find(x):
+        while parent[x]!=x:
+            parent[x]=parent[parent[x]]; x=parent[x]
+        return x
+    def union(a,b):
+        ra,rb=find(a),find(b)
+        if ra==rb:return
+        if rank[ra]<rank[rb]:ra,rb=rb,ra
+        parent[rb]=ra
+        if rank[ra]==rank[rb]:rank[ra]+=1
+    for a,b,c in f:
+        union(int(a),int(b)); union(int(a),int(c))
+    roots=[find(i) for i in range(vertex_count)]
+    first_index={}
+    for point_id,root in enumerate(roots):
+        if root not in first_index:first_index[root]=point_id
+    ordered={root:index for index,root in enumerate(sorted(first_index,key=first_index.get))}
+    return np.asarray([ordered[root] for root in roots],dtype=np.int64)
+
 
 def run(atlas,chunks_dir):
     by_id={str(p.get("id")):p for p in atlas.get("parts",[])}
@@ -118,8 +145,9 @@ def run(atlas,chunks_dir):
     for mid in ids:
         part=by_id[mid]; mesh=load_mesh(part,chunks[int(part["chunk"])])
         vertices,faces=mesh_arrays(mesh); edges=boundary_edges_from_faces(faces)
-        reports[mid]={"source_name":part.get("name",mid),"near_matches":near_match_audit(vertices,edges)}
-    return {"schema_version":"1.0.0","tolerances":list(TOLERANCES),"meshes":reports,
+        component_ids=point_component_ids(len(vertices),faces)
+        reports[mid]={"source_name":part.get("name",mid),"connected_component_count":int(len(np.unique(component_ids))),"near_matches":near_match_audit(vertices,edges,component_ids=component_ids)}
+    return {"schema_version":"1.1.0","tolerances":list(TOLERANCES),"meshes":reports,
             "preservation":"Diagnostic only; no source geometry is modified."}
 
 def main():

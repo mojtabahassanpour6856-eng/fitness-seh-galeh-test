@@ -50,6 +50,31 @@ class NearMatchTests(unittest.TestCase):
             report["tolerance_reports"][0]["ambiguous_vertex_candidates"], 0
         )
 
+
+    def test_component_ids_distinguish_close_disconnected_surfaces(self):
+        from audit_boundary_near_matches import point_component_ids
+        vertices = np.array([
+            [0, 0, 0], [1, 0, 0], [0, 1, 0],
+            [0, 0, 0.00005], [1, 0, 0.00005], [0, 1, 0.00005],
+        ], dtype=float)
+        faces = np.array([[0, 1, 2], [3, 4, 5]], dtype=int)
+        labels = point_component_ids(len(vertices), faces)
+        self.assertEqual(len(set(labels.tolist())), 2)
+        edges = np.array([[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]])
+        row = near_match_audit(vertices, edges, component_ids=labels, tolerances=(1e-4,))["tolerance_reports"][0]
+        self.assertEqual(row["cross_component_pairs"], 3)
+        self.assertEqual(row["same_component_pairs"], 0)
+        self.assertEqual(row["unknown_component_pairs"], 0)
+
+    def test_component_ids_retain_unreferenced_vertices_as_singletons(self):
+        from audit_boundary_near_matches import point_component_ids
+        labels = point_component_ids(5, np.array([[0, 1, 2]], dtype=int))
+        self.assertEqual(len(set(labels.tolist())), 3)
+        self.assertEqual(labels[0], labels[1])
+        self.assertEqual(labels[1], labels[2])
+        self.assertNotEqual(labels[3], labels[4])
+        self.assertNotEqual(labels[0], labels[3])
+
     def test_invalid_input_is_rejected(self):
         with self.assertRaises(ValueError):
             near_match_audit(np.array([[np.nan, 0, 0]]), np.empty((0, 2), int))
