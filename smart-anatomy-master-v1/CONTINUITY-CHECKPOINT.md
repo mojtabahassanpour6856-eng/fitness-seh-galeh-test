@@ -147,3 +147,14 @@ Continue the user's Smart Anatomy Master V1 project from the continuity checkpoi
 - Every muscle and pair remains candidate_only; none approved for coloring or exercise linking. Female upper-body coverage remains absent.
 - The active preview page was re-fetched after the report commit and remains blob SHA 0d7d1ceae530ab992d16d26f04e5de6e5d50a5aa.
 - Next: build a complete source-ID/concept-ID review queue with explicit fitness-target / non-target / unresolved decisions, then inspect candidate geometry against actual body silhouette, front/back visibility and bilateral correspondence. Do not rely on region_hint heuristics; do not modify the preview.
+
+
+## Chest registry review queue — 2026-12-01
+- Re-verified push-triggered Actions run #22 (ID 46655058958): conclusion SUCCESS; all 14 substantive job steps succeeded, including offline tests, both atlas downloads, inventory generation, binary validation, four-view SVG generation, SVG audit and artifact upload.
+- Downloaded and inspected actual artifact 15491833139 (sha256:16cb55a3377691957da35a4f1bfa5a96a16ab00d744e0e3356f75cf60c647c1e), including the male/female CSV inventories and four SVG outputs.
+- Added `registry/chest-review-queue-v1.json` (commit 247dc74567b8ded393979faaa9628b355bfd72d5) from exact run-22 source records: 22 chest/thoracic entries, comprising 6 pectoralis-major subdivision candidates, 4 supporting candidates (pectoralis minor and serratus anterior), and 12 unresolved records.
+- Queue preserves exact mesh IDs, concept IDs, source labels and provisional triage. All 22 entries remain `candidate_only`; zero approved. No side pair is accepted based on names or bounds alone.
+- Important source-data issue: the left/right intercostal mesh records reuse the same FMA concept ID within each pair (FMA9756, FMA9758, FMA9757); their side semantics must be resolved from source manifest/documentation and geometry before pairing.
+- Female chest/torso/shoulder/arm coverage remains absent in HRA female v1.10. No male geometry copied.
+- This is a data-only review queue; no SVG, preview HTML, production code, live student data or Supabase was modified.
+- Next: use actual source binaries and the four candidate SVGs to inspect the six pectoralis-major meshes first (surface placement, front/back visibility, silhouette containment, component count, overlap and bilateral geometric correspondence). Then proceed to deltoid heads. Keep all candidates blocked from coloring/exercise linking until review evidence supports approval.
