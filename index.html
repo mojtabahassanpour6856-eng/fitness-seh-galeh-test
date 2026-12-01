@@ -13089,7 +13089,7 @@ body.workout-output.workout-compact{
         throw new Error('این حساب نقش شاگرد دارد؛ مسیر ورود شاگرد هنوز آماده نیست.');
       }
       document.body.classList.remove('locked');
-      var screen=document.getElementById('authScreen');if(screen)screen.style.display='none';
+      var screen=document.getElementById('authScreen');if(screen){screen.style.setProperty('display','none','important');screen.style.setProperty('visibility','hidden','important');}
       var bar=document.getElementById('authUserBar');if(bar)bar.style.display='block';
       var userText=document.getElementById('authUserText');if(userText)userText.textContent=(profile.full_name||user.email||email)+' | مربی';
       document.querySelectorAll('.nav button').forEach(function(b){b.style.display='block';});
@@ -15952,7 +15952,7 @@ window.sehNutritionBuilderBridge={
       try{authProfile=profile;}catch(_){}
       window.authProfile=profile;
       document.body.classList.remove('locked');
-      var screen=document.getElementById('authScreen');if(screen)screen.style.display='none';
+      var screen=document.getElementById('authScreen');if(screen){screen.style.setProperty('display','none','important');screen.style.setProperty('visibility','hidden','important');}
       var bar=document.getElementById('authUserBar');if(bar)bar.style.display='block';
       var userText=document.getElementById('authUserText');if(userText)userText.textContent=(profile.full_name||user.email||email)+' | مربی';
       document.querySelectorAll('.nav button').forEach(function(b){b.style.display='block';});
