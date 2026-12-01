@@ -616,10 +616,20 @@ async function connectLiveExerciseBank(){
   };
   addRows(shared,'بانک عمومی');addRows(personal,'بانک اختصاصی مربی');
   if(!mapped.length){setStatus('رکورد قابل‌نمایشی پیدا نشد؛ کاتالوگ نمونه حفظ شد.');return}
-  const previousDraft=[...chosenExercises.values()].map(x=>({name:normalizeExerciseName(x.name),settings:exerciseSettings.get(x.id)||null}));
+  const previousDraft=[...chosenExercises.entries()].map(([id,item])=>({id,item,settings:exerciseSettings.get(id)||null}));
+  let savedDraft=null;
+  try{savedDraft=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){savedDraft=null}
   catalog=mapped;
   chosenExercises.clear();exerciseSettings.clear();editingId=null;
-  previousDraft.forEach(old=>{const matches=catalog.filter(x=>normalizeExerciseName(x.name)===old.name);if(matches.length===1){chosenExercises.set(matches[0].id,matches[0]);if(old.settings)exerciseSettings.set(matches[0].id,old.settings)}});
+  const savedEntries=[...previousDraft,...((savedDraft&&Array.isArray(savedDraft.chosenExercises))?savedDraft.chosenExercises.map(([id,item])=>({id,item,settings:(savedDraft.exerciseSettings||[]).find(([key])=>key===id)?.[1]||null})):[])];
+  const restoredIds=new Set();
+  savedEntries.forEach(saved=>{
+   const oldItem=saved.item||{},oldId=String(saved.id||oldItem.id||'');
+   let matches=catalog.filter(x=>x.id===oldId);
+   if(!matches.length&&oldItem.sourceId!=null&&oldItem.source)matches=catalog.filter(x=>String(x.sourceId)===String(oldItem.sourceId)&&x.source===oldItem.source);
+   if(!matches.length){const name=normalizeExerciseName(oldItem.name||'');if(name)matches=catalog.filter(x=>normalizeExerciseName(x.name)===name)}
+   if(matches.length===1&&!restoredIds.has(matches[0].id)){const target=matches[0];chosenExercises.set(target.id,target);restoredIds.add(target.id);if(saved.settings)exerciseSettings.set(target.id,saved.settings)}
+  });
   rebuildLiveFilters();persistDraft();renderAll();runCatalogAudit();
   const exactCount=mapped.filter(x=>x.mappingLevel==='curated'||x.mappingLevel==='audited').length;
   const auditedLegCount=mapped.filter(x=>x.mappingLevel==='audited'&&x.sourceId).length;
