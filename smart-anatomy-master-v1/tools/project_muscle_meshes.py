@@ -167,6 +167,7 @@ def main() -> None:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--kind", choices=("male", "female"), required=True)
     parser.add_argument("--concept-id", action="append", dest="concept_ids", help="Project only this atlas conceptId; repeat for multiple structures.")
+    parser.add_argument("--view", choices=("front", "back", "both"), default="both", help="Which orthographic view(s) to generate.")
     args = parser.parse_args()
 
     atlas = json.loads(args.atlas.read_text(encoding="utf-8"))
@@ -205,7 +206,8 @@ def main() -> None:
         chunks[chunk_index] = data
 
     results = []
-    for side in ("front", "back"):
+    sides = ("front", "back") if args.view == "both" else (args.view,)
+    for side in sides:
         results.append(project_view(parts, chunks, frame_parts, side,
                                     args.out / f"{args.kind}-{side}.svg",
                                     source_label))
