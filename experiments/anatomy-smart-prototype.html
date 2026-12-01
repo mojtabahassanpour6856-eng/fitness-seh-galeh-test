@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f7f0df">
 <title>نمونه آزمایشی آناتومی هوشمند | فیتنس سه‌قلعه</title>
 <style>
-:root{--paper:#f7f0df;--card:#fffdf7;--gold:#98752d;--line:#ddc995;--ink:#302819;--muted:#756b58;--primary:#d94b45;--secondary:#3389b7}
+:root{--paper:#f7f0df;--card:#fffdf7;--gold:#98752d;--line:#ddc995;--ink:#302819;--muted:#756b58;--primary:#d94b45;--secondary:#f39a38;--tertiary:#f2cf45}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
 header{background:linear-gradient(110deg,#fffdf7,#efe2c1);border-bottom:1px solid var(--line);padding:16px 20px}
 .wrap{max-width:1180px;margin:auto;padding:16px}.brand{color:#76591e;font-weight:800;font-size:20px}.subtitle{font-size:12px;color:var(--muted)}
@@ -24,7 +24,7 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 .muscle{fill:#c9c1b2;stroke:#746b5b;stroke-width:1.4;stroke-linejoin:round;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:fill .12s,stroke .12s,opacity .12s}
 .muscle:hover,.muscle:focus-visible{stroke:#4c3c20;stroke-width:3}.muscle:focus-visible{outline:none;filter:drop-shadow(0 0 2px #98752d)}
 .muscle.primary{fill:var(--primary);stroke:#9f2e2b;stroke-width:2}
-.muscle.secondary{fill:var(--secondary);stroke:#155d86;stroke-width:2}
+.muscle.secondary{fill:var(--secondary);stroke:#a85b13;stroke-width:2}\n.muscle.tertiary{fill:var(--tertiary);stroke:#9b7b08;stroke-width:2}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle}
 .info{font-size:13px;color:var(--muted)}
@@ -46,17 +46,17 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 <label>نما <select id="view"><option value="front">نمای جلو</option><option value="back">نمای پشت</option></select></label>
 <span class="info">حالت رنگ‌آمیزی:</span>
 <button class="role" data-role="primary" aria-pressed="true">عضله اصلی</button>
-<button class="role" data-role="secondary" aria-pressed="false">عضله کمکی</button>
+<button class="role" data-role="secondary" aria-pressed="false">عضله کمکی پررنگ</button>\n<button class="role" data-role="tertiary" aria-pressed="false">عضله کمکی خفیف</button>
 <button class="reset" id="clear">پاک‌کردن انتخاب‌ها</button>
 </div>
 <div class="layers" aria-label="لایه‌های آناتومی"><strong>لایه نمایش:</strong><button class="layer-chip active" type="button" aria-pressed="true">سطحی · فعال</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">میانی · در حال تکمیل</button><button class="layer-chip" type="button" disabled title="پس از افزودن هندسه معتبر فعال می‌شود">عمقی · در حال تکمیل</button><span class="layer-note">فعلاً فقط مسیرهای سطحی موجودند؛ لایه‌های دیگر عمداً غیرفعال‌اند.</span></div><div class="layout">
 <section class="card figure-card">
 <div class="figure-head"><h2 id="figureTitle">نمای جلوی بدن آقا</h2><span class="badge" id="count">۰ عضله انتخاب‌شده</span></div>
 <div class="figure"><svg id="bodySvg" viewBox="0 0 1024 1536" role="group" aria-label="نقشه تعاملی عضلات بدن"></svg></div>
-<div class="legend"><span><i class="dot" style="background:#d94b45"></i>عضله اصلی</span><span><i class="dot" style="background:#3389b7"></i>عضله کمکی</span><span><i class="dot" style="background:#c9c1b2"></i>انتخاب‌نشده</span></div>
+<div class="legend"><span><i class="dot" style="background:#d94b45"></i>عضله اصلی</span><span><i class="dot" style="background:#f39a38"></i>عضله کمکی پررنگ</span><span><i class="dot" style="background:#f2cf45"></i>عضله کمکی خفیف</span><span><i class="dot" style="background:#c9c1b2"></i>انتخاب‌نشده</span></div>
 </section>
 <aside class="card">
-<h2>عضلات انتخاب‌شده</h2><p class="info">روی هر ناحیه عضلانی لمس کن. می‌توانی چند عضله را هم‌زمان انتخاب و نقش اصلی یا کمکی آن‌ها را مشخص کنی.</p>
+<h2>عضلات انتخاب‌شده</h2><p class="info">روی هر ناحیه عضلانی لمس کن. می‌توانی چند عضله را هم‌زمان انتخاب و نقش اصلی، کمکی پررنگ یا کمکی خفیف آن‌ها را مشخص کنی.</p>
 <div id="selected" class="list"><div class="empty">هنوز عضله‌ای انتخاب نشده است.</div></div>
 <div class="notice">این نسخه، نمونه اولیه تعاملی بر پایه مسیرهای برداری عضلات سطحی است. لایه عضلات عمقی، بازبینی تخصصی مرزبندی‌ها و ارزیابی نهایی دقت آناتومیک هنوز انجام نشده‌اند؛ بنابراین این نسخه برای آموزش یا تشخیص پزشکی نیست.</div>
 </aside>
@@ -114,7 +114,7 @@ function renderSelected(){
   const index=d.muscles.findIndex((x,i)=>keyFor(x,i)===key);
   if(index<0)return "";
   const m=d.muscles[index];
-  return '<div class="item"><span>'+esc(LABELS[m.group]||m.group)+' <small>(بخش '+(index+1)+' · '+esc(m.id||m.group)+')</small></span><span><i class="dot" style="background:'+(role==="primary"?"#d94b45":"#3389b7")+'"></i><button data-remove="'+esc(key)+'" aria-label="حذف انتخاب">×</button></span></div>';
+  return '<div class="item"><span>'+esc(LABELS[m.group]||m.group)+' <small>(بخش '+(index+1)+' · '+esc(m.id||m.group)+')</small></span><span><i class="dot" style="background:'+(role==="primary"?"#d94b45":role==="secondary"?"#f39a38":"#f2cf45")+'"></i><button data-remove="'+esc(key)+'" aria-label="حذف انتخاب">×</button></span></div>';
  }).join("");
  selected.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{delete selectedMap()[b.dataset.remove];draw()}));
 }
