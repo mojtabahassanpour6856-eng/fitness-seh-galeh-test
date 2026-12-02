@@ -579,6 +579,13 @@ function runGeometryAudit(){
    }
   });
   nearestBoundaries.sort((a,b)=>a.distance-b.distance);
+  const mirrorContourAudit=posteriorGroups.map(group=>{
+   const left=sampledContours.LEFT[group]||[],right=(sampledContours.RIGHT[group]||[]).map(p=>[1024-p[0],p[1]]);
+   if(!left.length||!right.length)return {group,left:left.length,right:right.length,mean:null,p95:null,max:null};
+   const distances=(from,to)=>from.map(p=>{let best=Infinity;for(const q of to){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best)best=d;}return best;});
+   const all=[...distances(left,right),...distances(right,left)].sort((a,b)=>a-b);
+   return {group,left:left.length,right:right.length,mean:all.reduce((a,b)=>a+b,0)/all.length,p95:all[Math.min(all.length-1,Math.floor(all.length*.95))],max:all[all.length-1]};
+  });
   const overlaps=[];
   ["LEFT","RIGHT"].forEach(side=>{
    const entries=Object.entries(bySide[side]);
@@ -588,10 +595,10 @@ function runGeometryAudit(){
     if(ratio>=0.18)overlaps.push({side,a:ga,b:gb,ratio});
    }
   });
-  posteriorBoundsAudit[view]={bySide,overlaps,nearestBoundaries};
+  posteriorBoundsAudit[view]={bySide,overlaps,nearestBoundaries,mirrorContourAudit};
  });
  measureSvg.remove();
- const posteriorBoundsText="محدوده‌های هندسی و هم‌پوشانی کادرهای مستطیلی پشت (کادرها با getBBox و فاصله مرزها با نمونه‌برداری getPointAtLength در مرورگر؛ فاصله تقریبی و نه اثبات تداخل کانتورها): "+Object.entries(posteriorBoundsAudit).map(([view,data])=>view+"؛ "+["LEFT","RIGHT"].map(side=>side+" "+Object.entries(data.bySide[side]).map(([g,b])=>g+" X"+b.x.toFixed(0)+"–"+b.right.toFixed(0)+"/Y"+b.y.toFixed(0)+"–"+b.bottom.toFixed(0)).join("، ")).join("؛ ")+"؛ نزدیک‌ترین فاصله تقریبی مرز مسیرها: "+(data.nearestBoundaries.slice(0,5).map(o=>o.side+" "+o.a+"↔"+o.b+" ("+o.distance.toFixed(1)+" واحد)").join("، ")||"قابل محاسبه نیست")+"؛ کادرهای هم‌پوشان قابل بازبینی: "+(data.overlaps.map(o=>o.side+" "+o.a+"↔"+o.b+" ("+Math.round(o.ratio*100)+"٪ از کادر کوچک‌تر)").join("، ")||"موردی بالاتر از آستانه ۱۸٪ نیست")).join(" || ")+". هم‌پوشانی کادرها به‌تنهایی نشانه برخورد مرز عضلات نیست؛ برای اثبات آن باید خود کانتورها و شکل ظاهری در مرورگر بررسی شوند.";
+ const posteriorBoundsText="محدوده‌های هندسی و هم‌پوشانی کادرهای مستطیلی پشت (کادرها با getBBox و فاصله مرزها با نمونه‌برداری getPointAtLength در مرورگر؛ فاصله تقریبی و نه اثبات تداخل کانتورها؛ اختلاف تقارن نیز فقط شاخص تطبیق شکل چپ/راست است و عدم تقارن می‌تواند طبیعی یا ناشی از طراحی داده باشد): "+Object.entries(posteriorBoundsAudit).map(([view,data])=>view+"؛ "+["LEFT","RIGHT"].map(side=>side+" "+Object.entries(data.bySide[side]).map(([g,b])=>g+" X"+b.x.toFixed(0)+"–"+b.right.toFixed(0)+"/Y"+b.y.toFixed(0)+"–"+b.bottom.toFixed(0)).join("، ")).join("؛ ")+"؛ نزدیک‌ترین فاصله تقریبی مرز مسیرها: "+(data.nearestBoundaries.slice(0,5).map(o=>o.side+" "+o.a+"↔"+o.b+" ("+o.distance.toFixed(1)+" واحد)").join("، ")||"قابل محاسبه نیست")+"؛ اختلاف تقارن کانتور چپ/راست پس از آینه‌سازی: "+data.mirrorContourAudit.map(o=>o.group+" "+(o.mean===null?"داده ناکافی":"میانگین "+o.mean.toFixed(1)+"، صدک ۹۵ "+o.p95.toFixed(1)+"، بیشینه "+o.max.toFixed(1)+" واحد")).join("، ")+"؛ کادرهای هم‌پوشان قابل بازبینی: "+(data.overlaps.map(o=>o.side+" "+o.a+"↔"+o.b+" ("+Math.round(o.ratio*100)+"٪ از کادر کوچک‌تر)").join("، ")||"موردی بالاتر از آستانه ۱۸٪ نیست")).join(" || ")+". هم‌پوشانی کادرها به‌تنهایی نشانه برخورد مرز عضلات نیست؛ برای اثبات آن باید خود کانتورها و شکل ظاهری در مرورگر بررسی شوند.";
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete&&chestGeometryVerified?"سه ناحیه سینه با برش‌های مستقل SVG تأیید شد":chestComplete?"برش‌های مستقل سینه نیازمند بازبینی‌اند":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه · "+fa(bilateralIssues.length)+" گروه نیازمند بررسی دوطرفه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
