@@ -150,6 +150,8 @@ function renderAnatomyGallery(){
  document.getElementById("anatomyGallery").innerHTML=controls+figures;
 }
 function paintAnatomy(){
+ const manualByCanonical=new Map();
+ selectedMuscles.forEach(value=>{if(value&&value.view&&value.name)manualByCanonical.set(value.view+'|'+value.name,value)});
  const chosenPrimary=new Set(),chosenSecondary=new Set(),chosenTertiary=new Set();
  chosenExercises.forEach(exercise=>{
   (exercise.primary||[]).forEach(name=>chosenPrimary.add(name));
@@ -161,7 +163,7 @@ function paintAnatomy(){
   // Resolve by the canonical view/name pair as well as the map key. This keeps
   // every SVG fragment (including both female trapezius sides and clipped thirds)
   // synchronized when a muscle is selected from its card.
-  const manual=selectedMuscles.get(key)||[...selectedMuscles.values()].find(x=>x.view===el.dataset.muscleView&&x.name===el.dataset.muscleName);
+  const manual=manualByCanonical.get(el.dataset.muscleView+'|'+el.dataset.muscleName)||selectedMuscles.get(key)||null;
   const role=manual?manual.role:chosenPrimary.has(el.dataset.muscleName)?"primary":chosenSecondary.has(el.dataset.muscleName)?"secondary":chosenTertiary.has(el.dataset.muscleName)?"tertiary":null;
   el.classList.toggle("anatomy-primary",role==="primary");
   el.classList.toggle("anatomy-secondary",role==="secondary");
@@ -359,7 +361,7 @@ const curatedCatalog=catalog.slice();
 const storageKey='smart-anatomy-master-v1-draft';
 const MUSCLE_ROLE_ORDER=['primary','secondary','tertiary'];
 const MUSCLE_ROLE_LABEL={primary:'اصلی',secondary:'کمکی پررنگ',tertiary:'کمکی خفیف'};
-function cycleMuscleRole(key,name,logicalView){const current=selectedMuscles.get(key);const next=!current?'primary':current.role==='primary'?'secondary':current.role==='secondary'?'tertiary':null;if(next)selectedMuscles.set(key,{name,view:logicalView,role:next});else selectedMuscles.delete(key)}
+function cycleMuscleRole(key,name,logicalView){const matches=[...selectedMuscles.entries()].filter(([storedKey,value])=>value&&value.view===logicalView&&value.name===name);const current=selectedMuscles.get(key)||matches.map(([,value])=>value).at(-1)||null;const next=!current?'primary':current.role==='primary'?'secondary':current.role==='secondary'?'tertiary':null;matches.forEach(([storedKey])=>selectedMuscles.delete(storedKey));if(next)selectedMuscles.set(logicalView+'|'+name,{name,view:logicalView,role:next})}
 function persistDraft(){try{localStorage.setItem(storageKey,JSON.stringify({view,anatomySex,anatomySide,selectedMuscles:[...selectedMuscles.entries()],chosenExercises:[...chosenExercises.entries()],exerciseSettings:[...exerciseSettings.entries()]}))}catch(e){console.warn('ذخیره محلی انجام نشد',e)}}
 function restoreDraft(){try{const raw=localStorage.getItem(storageKey);if(!raw)return;const d=JSON.parse(raw);if(d.view==='front'||d.view==='back')view=d.view;if(d.anatomySex==='male'||d.anatomySex==='female')anatomySex=d.anatomySex;if(d.anatomySide==='front'||d.anatomySide==='back')anatomySide=d.anatomySide;else anatomySide=view;view=anatomySide;(d.selectedMuscles||[]).forEach(([k,v])=>selectedMuscles.set(k,{...v,role:MUSCLE_ROLE_ORDER.includes(v&&v.role)?v.role:'primary'}));(d.chosenExercises||[]).forEach(([k,v])=>{if(catalog.some(x=>x.id===k))chosenExercises.set(k,catalog.find(x=>x.id===k))});(d.exerciseSettings||[]).forEach(([k,v])=>{if(chosenExercises.has(k))exerciseSettings.set(k,v)})}catch(e){console.warn('پیش‌نویس ذخیره‌شده قابل بازیابی نبود',e)}}
 function populateFilters(){const patterns=[...new Set(catalog.map(x=>x.pattern))].sort((a,b)=>a.localeCompare(b,'fa'));const equipments=[...new Set(catalog.map(x=>x.equipmentType))].sort((a,b)=>a.localeCompare(b,'fa'));patterns.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;document.getElementById('patternFilter').append(o)});equipments.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;document.getElementById('equipmentFilter').append(o)})}
