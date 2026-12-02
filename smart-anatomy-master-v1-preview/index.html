@@ -80,6 +80,32 @@ const V11_GROUP_TO_NAME={
  RHOMBOIDS:"متوازی‌الأضلاع",LATS:"پشتی بزرگ (زیر بغل)",BACK_LOWER:"راست‌کننده‌های ستون فقرات (فیله کمر)",GLUTES:"سرینی بزرگ",HAMSTRINGS:"همسترینگ"
 };
 const V11_GROUP_TO_VIEW={TRAPEZIUS:"back",CHEST_CLAVICULAR:"front",CHEST_STERNOCOSTAL_MID:"front",CHEST_STERNOCOSTAL_LOWER:"front",SHOULDERS_FRONT:"front",SHOULDERS_SIDE:"front",BICEPS:"front",TRICEPS:"back",OBLIQUES:"front",CORE:"front",ABDUCTORS:"back",QUADS:"front",CALVES:"back",ADDUCTORS:"front",SHOULDERS_REAR:"back",RHOMBOIDS:"back",LATS:"back",BACK_LOWER:"back",GLUTES:"back",HAMSTRINGS:"back"};
+function forearmClipDefs(sex,side,muscles){
+ const defs=[];
+ muscles.forEach(m=>{
+  const boxes=V11_forearmContourMetrics(m.d).filter(Boolean).map(x=>x.bbox);
+  if(!boxes.length)return;
+  const minX=Math.min(...boxes.map(b=>b[0])),minY=Math.min(...boxes.map(b=>b[1]));
+  const maxX=Math.max(...boxes.map(b=>b[2])),maxY=Math.max(...boxes.map(b=>b[3]));
+  const w=maxX-minX,h=maxY-minY;if(w<8||h<20)return;
+  const lateralId="forearm-"+sex+"-"+side+"-"+m.id+"-lateral";
+  const medialId="forearm-"+sex+"-"+side+"-"+m.id+"-medial";
+  const top=side==="LEFT"?minX+w*.43:maxX-w*.43;
+  const bottom=side==="LEFT"?minX+w*.53:maxX-w*.53;
+  const pad=8, y1=minY-pad,y2=maxY+pad;
+  let lateral,medial;
+  if(side==="LEFT"){
+   lateral="M"+(minX-pad)+" "+y1+" L"+top+" "+y1+" L"+bottom+" "+y2+" L"+(minX-pad)+" "+y2+" Z";
+   medial="M"+top+" "+y1+" L"+(maxX+pad)+" "+y1+" L"+(maxX+pad)+" "+y2+" L"+bottom+" "+y2+" Z";
+  }else{
+   lateral="M"+top+" "+y1+" L"+(maxX+pad)+" "+y1+" L"+(maxX+pad)+" "+y2+" L"+bottom+" "+y2+" Z";
+   medial="M"+(minX-pad)+" "+y1+" L"+top+" "+y1+" L"+bottom+" "+y2+" L"+(minX-pad)+" "+y2+" Z";
+  }
+  defs.push('<clipPath id="'+lateralId+'" clipPathUnits="userSpaceOnUse"><path d="'+lateral+'"></path></clipPath>');
+  defs.push('<clipPath id="'+medialId+'" clipPathUnits="userSpaceOnUse"><path d="'+medial+'"></path></clipPath>');
+ });
+ return '<defs>'+defs.join('')+'</defs>';
+}
 function chestClipDefs(sex){
  const male={
   left:["M361.9 320.9 L509 320.9 L509 368 C470 372 418 386 361.9 398 Z","M361.9 398 C418 386 470 372 509 368 L509 421 C465 426 411 434 361.9 439 Z","M361.9 439 C411 434 465 426 509 421 L509 459.4 C461 462.4 409 456.4 361.9 459.4 Z"],
@@ -136,6 +162,7 @@ function renderAnatomyFigure(sex,side){
  let out='<svg viewBox="0 0 1024 1536" role="img" aria-label="'+(sex==="male"?"بدن مرد":"بدن زن")+' '+(side==="front"?"نمای جلو":"نمای پشت")+'">';
  d.outline.forEach(p=>{out+='<path class="outline" d="'+p.d+'"></path>';});
  out+=(side==="front"?chestClipDefs(sex):trapeziusClipDefs(sex)+calfClipDefs(sex)+hamstringClipDefs(sex));
+ out+=forearmClipDefs(sex,side,d.muscles.filter(m=>m.group==="FOREARMS"));
  d.muscles.forEach(m=>{
   const group=m.group, logicalView=(group==="FOREARMS"||group==="CALVES")?side:(V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back"));
   const sourceId=m.id||"",sourceSide=(sourceId.match(/_(LEFT|RIGHT)$/)||[])[1]||"UNCLASSIFIED";
@@ -165,7 +192,17 @@ function renderAnatomyFigure(sex,side){
    });
    return;
   }
-  const muscleName=group==="FOREARMS"?(side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد"):group==="CALVES"?"درشت‌نی قدامی (جلوساق)":group==="ABDUCTORS"?"سرینی میانی (کناره باسن)":(V11_GROUP_TO_NAME[group]||group);
+  if(group==="FOREARMS"&&(sourceSide==="LEFT"||sourceSide==="RIGHT")){
+   const lateralName="بازویی‌زندزبرین (براکیورادیالیس)";
+   const medialName=side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد";
+   const lateralClip="forearm-"+sex+"-"+side+"-"+sourceId+"-lateral";
+   const medialClip="forearm-"+sex+"-"+side+"-"+sourceId+"-medial";
+   [[lateralName,lateralClip],[medialName,medialClip]].forEach(([muscleName,clipId])=>{
+    out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="'+logicalView+'|'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="FOREARMS" data-forearm-region="'+(muscleName===lateralName?"lateral":"medial")+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · ناحیه متناظر دو ساعد با هم انتخاب می‌شود" clip-path="url(#'+clipId+')" d="'+m.d+'"></path>';
+   });
+   return;
+  }
+  const muscleName=group==="CALVES"?"درشت‌نی قدامی (جلوساق)":group==="ABDUCTORS"?"سرینی میانی (کناره باسن)":(V11_GROUP_TO_NAME[group]||group);
   const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
   out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="'+logicalView+'|'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
  });
