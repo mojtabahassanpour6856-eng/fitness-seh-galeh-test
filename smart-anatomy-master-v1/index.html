@@ -117,13 +117,20 @@ function trapeziusClipDefs(sex){
  });
  return defs+"</defs>";
 }
+function calfClipDefs(sex){
+ const yUpper=1230,yLower=1230;
+ return '<defs>'+
+  '<clipPath id="calf-'+sex+'-upper" clipPathUnits="userSpaceOnUse"><rect x="180" y="1000" width="660" height="'+(yUpper-1000)+'"></rect></clipPath>'+
+  '<clipPath id="calf-'+sex+'-lower" clipPathUnits="userSpaceOnUse"><rect x="180" y="'+yLower+'" width="660" height="230"></rect></clipPath>'+
+ '</defs>';
+}
 function renderAnatomyFigure(sex,side){
  const d=V11_DATA[sex+"-"+side];
  let out='<svg viewBox="0 0 1024 1536" role="img" aria-label="'+(sex==="male"?"بدن مرد":"بدن زن")+' '+(side==="front"?"نمای جلو":"نمای پشت")+'">';
  d.outline.forEach(p=>{out+='<path class="outline" d="'+p.d+'"></path>';});
- out+=(side==="front"?chestClipDefs(sex):trapeziusClipDefs(sex));
+ out+=(side==="front"?chestClipDefs(sex):trapeziusClipDefs(sex)+calfClipDefs(sex));
  d.muscles.forEach(m=>{
-  const group=m.group, logicalView=V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back");
+  const group=m.group, logicalView=(group==="FOREARMS"||group==="CALVES")?side:(V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back"));
   const sourceId=m.id||"",sourceSide=(sourceId.match(/_(LEFT|RIGHT)$/)||[])[1]||"UNCLASSIFIED";
   if(group==="TRAPEZIUS"&&side==="back"&&(sourceSide==="LEFT"||sourceSide==="RIGHT")){
    const parts=[
@@ -137,7 +144,14 @@ function renderAnatomyFigure(sex,side){
    });
    return;
   }
-  const muscleName=group==="FOREARMS"?(side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد"):(V11_GROUP_TO_NAME[group]||group);
+  if(group==="CALVES"&&side==="back"&&(sourceSide==="LEFT"||sourceSide==="RIGHT")){
+   [["upper","دوقلوی ساق"],["lower","نعلی ساق"]].forEach(([part,muscleName])=>{
+    const clipId="calf-"+sex+"-"+part;
+    out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="back|'+muscleName+'" data-muscle-view="back" data-anatomy-sex="'+sex+'" data-group="CALVES" data-muscle-part="'+part+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · ناحیه متناظر دو سمت با هم انتخاب می‌شود" clip-path="url(#'+clipId+')" d="'+m.d+'"></path>';
+   });
+   return;
+  }
+  const muscleName=group==="FOREARMS"?(side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد"):group==="CALVES"?"درشت‌نی قدامی (جلوساق)":(V11_GROUP_TO_NAME[group]||group);
   const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
   out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="'+logicalView+'|'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
  });
@@ -370,9 +384,10 @@ function renderMuscles(){
  renderAnatomyGallery();
  const d=groups[view],geometryViewByName=new Map();
  Object.entries(V11_DATA).forEach(([entryKey,entry])=>entry.muscles.forEach(m=>{
-  const logical=m.group==='FOREARMS'?(entryKey.endsWith('-front')?'front':'back'):(V11_GROUP_TO_VIEW[m.group]||(entryKey.endsWith('-front')?'front':'back'));
-  const name=m.group==='FOREARMS'?(logical==='front'?'خم‌کننده‌های ساعد':'بازکننده‌های ساعد'):(V11_GROUP_TO_NAME[m.group]||m.group);
-  const names=m.group==='TRAPEZIUS'&&logical==='back'?['ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی']:[name];
+  const side=entryKey.endsWith('-front')?'front':'back';
+  const logical=m.group==='FOREARMS'||m.group==='CALVES'?side:(V11_GROUP_TO_VIEW[m.group]||side);
+  const name=m.group==='FOREARMS'?(logical==='front'?'خم‌کننده‌های ساعد':'بازکننده‌های ساعد'):m.group==='CALVES'?(logical==='front'?'درشت‌نی قدامی (جلوساق)':'دوقلوی ساق'):(V11_GROUP_TO_NAME[m.group]||m.group);
+  const names=m.group==='TRAPEZIUS'&&logical==='back'?['ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی']:m.group==='CALVES'&&logical==='back'?['دوقلوی ساق','نعلی ساق']:[name];
   names.forEach(label=>{if(!geometryViewByName.has(label))geometryViewByName.set(label,new Set());geometryViewByName.get(label).add(logical)});
  }));
  document.getElementById('leftTitle').textContent=d.leftTitle;
