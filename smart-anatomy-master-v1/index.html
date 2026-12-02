@@ -137,7 +137,7 @@ function renderAnatomyFigure(sex,side){
    });
    return;
   }
-  const muscleName=V11_GROUP_TO_NAME[group]||group;
+  const muscleName=group==="FOREARMS"?(side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد"):(V11_GROUP_TO_NAME[group]||group);
   const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
   out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="'+logicalView+'|'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
  });
@@ -369,8 +369,9 @@ let view='front',filter='all',editingId=null,anatomySex='male',anatomySide='fron
 function renderMuscles(){
  renderAnatomyGallery();
  const d=groups[view],geometryViewByName=new Map();
- Object.values(V11_DATA).forEach(entry=>entry.muscles.forEach(m=>{
-  const name=V11_GROUP_TO_NAME[m.group]||m.group,logical=V11_GROUP_TO_VIEW[m.group]||(view==='front'?'front':'back');
+ Object.entries(V11_DATA).forEach(([entryKey,entry])=>entry.muscles.forEach(m=>{
+  const logical=m.group==='FOREARMS'?(entryKey.endsWith('-front')?'front':'back'):(V11_GROUP_TO_VIEW[m.group]||(entryKey.endsWith('-front')?'front':'back'));
+  const name=m.group==='FOREARMS'?(logical==='front'?'خم‌کننده‌های ساعد':'بازکننده‌های ساعد'):(V11_GROUP_TO_NAME[m.group]||m.group);
   const names=m.group==='TRAPEZIUS'&&logical==='back'?['ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی']:[name];
   names.forEach(label=>{if(!geometryViewByName.has(label))geometryViewByName.set(label,new Set());geometryViewByName.get(label).add(logical)});
  }));
