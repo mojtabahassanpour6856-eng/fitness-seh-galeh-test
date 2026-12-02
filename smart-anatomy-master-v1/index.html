@@ -77,7 +77,7 @@ const V11_GROUP_TO_NAME={
  SHOULDERS_FRONT:"سرشانه قدامی",SHOULDERS_SIDE:"سرشانه جانبی",SHOULDERS_REAR:"سرشانه خلفی",BICEPS:"دوسر بازویی (جلو بازو)",
  TRICEPS:"سه‌سر بازویی (پشت بازو)",FOREARMS:"ساعد (کل؛ تفکیک‌نشده)",OBLIQUES:"مورب خارجی شکم",CORE:"راست شکمی",
  ABDUCTORS:"سرینی میانی",QUADS:"چهارسر ران",CALVES:"دوقلوی ساق",ADDUCTORS:"نزدیک‌کننده‌های ران",
- RHOMBOIDS:"متوازی‌الأضلاع",LATS:"پشتی بزرگ (زیر بغل)",BACK_LOWER:"راست‌کننده‌های ستون فقرات",GLUTES:"سرینی بزرگ",HAMSTRINGS:"همسترینگ"
+ RHOMBOIDS:"متوازی‌الأضلاع",LATS:"پشتی بزرگ (زیر بغل)",BACK_LOWER:"راست‌کننده‌های ستون فقرات (فیله کمر)",GLUTES:"سرینی بزرگ",HAMSTRINGS:"همسترینگ"
 };
 const V11_GROUP_TO_VIEW={TRAPEZIUS:"back",CHEST_CLAVICULAR:"front",CHEST_STERNOCOSTAL_MID:"front",CHEST_STERNOCOSTAL_LOWER:"front",SHOULDERS_FRONT:"front",SHOULDERS_SIDE:"front",BICEPS:"front",TRICEPS:"back",OBLIQUES:"front",CORE:"front",ABDUCTORS:"back",QUADS:"front",CALVES:"back",ADDUCTORS:"front",SHOULDERS_REAR:"back",RHOMBOIDS:"back",LATS:"back",BACK_LOWER:"back",GLUTES:"back",HAMSTRINGS:"back"};
 function chestClipDefs(sex){
@@ -440,7 +440,8 @@ function renderBank(){
  const names=[...selectedMuscles.values()].map(x=>x.name),q=document.getElementById('exerciseSearch').value.trim().toLowerCase();
  const hamstringNames=['دوسر رانی (سر خارجی)','نیم‌وتری و نیم‌غشایی (سر داخلی)'];
  const gluteNames=['سرینی میانی (کناره باسن)'];
- const matchesSelected=name=>names.includes(name)||(name==='همسترینگ'&&names.some(x=>hamstringNames.includes(x)))||(name==='سرینی میانی'&&names.some(x=>gluteNames.includes(x)));
+ const erectorNames=['راست‌کننده‌های ستون فقرات (فیله کمر)'];
+ const matchesSelected=name=>names.includes(name)||(name==='همسترینگ'&&names.some(x=>hamstringNames.includes(x)))||(name==='سرینی میانی'&&names.some(x=>gluteNames.includes(x)))||(name==='راست‌کننده‌های ستون فقرات'&&names.some(x=>erectorNames.includes(x)));
  const relevant=catalog.filter(e=>[...(e.primary||[]),...(e.secondary||[]),...(e.tertiary||[])].some(matchesSelected));
  const pattern=document.getElementById('patternFilter').value,equipment=document.getElementById('equipmentFilter').value,level=document.getElementById('levelFilter').value;
  const visible=relevant.filter(e=>(filter==='all'||(e.mappingLevel!=='group'&&e.primary.some(matchesSelected)))&&(!pattern||e.pattern===pattern)&&(!equipment||e.equipmentType===equipment)&&(!level||e.level===level)&&(!q||(e.name+' '+e.equip+' '+e.level+' '+e.pattern+' '+e.equipmentType).toLowerCase().includes(q)));
