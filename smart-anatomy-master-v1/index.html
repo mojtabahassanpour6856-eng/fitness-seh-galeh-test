@@ -121,7 +121,7 @@ function renderAnatomyFigure(sex,side){
  const d=V11_DATA[sex+"-"+side];
  let out='<svg viewBox="0 0 1024 1536" role="img" aria-label="'+(sex==="male"?"بدن مرد":"بدن زن")+' '+(side==="front"?"نمای جلو":"نمای پشت")+'">';
  d.outline.forEach(p=>{out+='<path class="outline" d="'+p.d+'"></path>';});
- out+=chestClipDefs(sex)+trapeziusClipDefs(sex);
+ out+=(side==="front"?chestClipDefs(sex):trapeziusClipDefs(sex));
  d.muscles.forEach(m=>{
   const group=m.group, logicalView=V11_GROUP_TO_VIEW[group]||(side==="front"?"front":"back");
   const sourceId=m.id||"",sourceSide=(sourceId.match(/_(LEFT|RIGHT)$/)||[])[1]||"UNCLASSIFIED";
