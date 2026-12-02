@@ -165,7 +165,7 @@ function renderAnatomyFigure(sex,side){
    });
    return;
   }
-  const muscleName=group==="FOREARMS"?(side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد"):group==="CALVES"?"درشت‌نی قدامی (جلوساق)":(V11_GROUP_TO_NAME[group]||group);
+  const muscleName=group==="FOREARMS"?(side==="front"?"خم‌کننده‌های ساعد":"بازکننده‌های ساعد"):group==="CALVES"?"درشت‌نی قدامی (جلوساق)":group==="ABDUCTORS"?"سرینی میانی (کناره باسن)":(V11_GROUP_TO_NAME[group]||group);
   const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
   out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="'+logicalView+'|'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
  });
@@ -399,8 +399,8 @@ function renderMuscles(){
  const d=groups[view],geometryViewByName=new Map();
  Object.entries(V11_DATA).forEach(([entryKey,entry])=>entry.muscles.forEach(m=>{
   const side=entryKey.endsWith('-front')?'front':'back';
-  const logical=m.group==='FOREARMS'||m.group==='CALVES'?side:(V11_GROUP_TO_VIEW[m.group]||side);
-  const name=m.group==='FOREARMS'?(logical==='front'?'خم‌کننده‌های ساعد':'بازکننده‌های ساعد'):m.group==='CALVES'?(logical==='front'?'درشت‌نی قدامی (جلوساق)':'دوقلوی ساق'):(V11_GROUP_TO_NAME[m.group]||m.group);
+  const logical=m.group==='FOREARMS'||m.group==='CALVES'||m.group==='ABDUCTORS'?side:(V11_GROUP_TO_VIEW[m.group]||side);
+  const name=m.group==='FOREARMS'?(logical==='front'?'خم‌کننده‌های ساعد':'بازکننده‌های ساعد'):m.group==='CALVES'?(logical==='front'?'درشت‌نی قدامی (جلوساق)':'دوقلوی ساق'):m.group==='ABDUCTORS'?'سرینی میانی (کناره باسن)':(V11_GROUP_TO_NAME[m.group]||m.group);
   const names=m.group==='TRAPEZIUS'&&logical==='back'?['ذوزنقه‌ای فوقانی (کول)','ذوزنقه‌ای میانی','ذوزنقه‌ای تحتانی']:m.group==='CALVES'&&logical==='back'?['دوقلوی ساق','نعلی ساق']:m.group==='HAMSTRINGS'&&logical==='back'?['دوسر رانی (سر خارجی)','نیم‌وتری و نیم‌غشایی (سر داخلی)']:[name];
   names.forEach(label=>{if(!geometryViewByName.has(label))geometryViewByName.set(label,new Set());geometryViewByName.get(label).add(logical)});
  }));
@@ -439,7 +439,8 @@ function renderMuscles(){
 function renderBank(){
  const names=[...selectedMuscles.values()].map(x=>x.name),q=document.getElementById('exerciseSearch').value.trim().toLowerCase();
  const hamstringNames=['دوسر رانی (سر خارجی)','نیم‌وتری و نیم‌غشایی (سر داخلی)'];
- const matchesSelected=name=>names.includes(name)||(name==='همسترینگ'&&names.some(x=>hamstringNames.includes(x)));
+ const gluteNames=['سرینی میانی (کناره باسن)'];
+ const matchesSelected=name=>names.includes(name)||(name==='همسترینگ'&&names.some(x=>hamstringNames.includes(x)))||(name==='سرینی میانی'&&names.some(x=>gluteNames.includes(x)));
  const relevant=catalog.filter(e=>[...(e.primary||[]),...(e.secondary||[]),...(e.tertiary||[])].some(matchesSelected));
  const pattern=document.getElementById('patternFilter').value,equipment=document.getElementById('equipmentFilter').value,level=document.getElementById('levelFilter').value;
  const visible=relevant.filter(e=>(filter==='all'||(e.mappingLevel!=='group'&&e.primary.some(matchesSelected)))&&(!pattern||e.pattern===pattern)&&(!equipment||e.equipmentType===equipment)&&(!level||e.level===level)&&(!q||(e.name+' '+e.equip+' '+e.level+' '+e.pattern+' '+e.equipmentType).toLowerCase().includes(q)));
