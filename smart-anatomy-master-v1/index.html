@@ -394,6 +394,12 @@ function persistDraft(){try{localStorage.setItem(storageKey,JSON.stringify({view
 function restoreDraft(){try{const raw=localStorage.getItem(storageKey);if(!raw)return;const d=JSON.parse(raw);if(d.view==='front'||d.view==='back')view=d.view;if(d.anatomySex==='male'||d.anatomySex==='female')anatomySex=d.anatomySex;if(d.anatomySide==='front'||d.anatomySide==='back')anatomySide=d.anatomySide;else anatomySide=view;view=anatomySide;(d.selectedMuscles||[]).forEach(([k,v])=>selectedMuscles.set(k,{...v,role:MUSCLE_ROLE_ORDER.includes(v&&v.role)?v.role:'primary'}));(d.chosenExercises||[]).forEach(([k,v])=>{if(catalog.some(x=>x.id===k))chosenExercises.set(k,catalog.find(x=>x.id===k))});(d.exerciseSettings||[]).forEach(([k,v])=>{if(chosenExercises.has(k))exerciseSettings.set(k,v)})}catch(e){console.warn('پیش‌نویس ذخیره‌شده قابل بازیابی نبود',e)}}
 function populateFilters(){const patterns=[...new Set(catalog.map(x=>x.pattern))].sort((a,b)=>a.localeCompare(b,'fa'));const equipments=[...new Set(catalog.map(x=>x.equipmentType))].sort((a,b)=>a.localeCompare(b,'fa'));patterns.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;document.getElementById('patternFilter').append(o)});equipments.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;document.getElementById('equipmentFilter').append(o)})}
 let view='front',filter='all',editingId=null,anatomySex='male',anatomySide='front';const selectedMuscles=new Map(),chosenExercises=new Map(),exerciseSettings=new Map();const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+// مرجع واحد وضعیت هندسه: این عضلات تا زمان ساخت مسیر مستقل نباید انتخاب‌پذیر یا دارای هندسه تأییدشده نشان داده شوند.
+const V11_PENDING_GEOMETRY=new Set([
+ 'براکیالیس','بازویی‌زندزبرین (براکیورادیالیس)','خم‌کننده‌های ساعد','بازکننده‌های ساعد',
+ 'بالابرنده کتف','مورب داخلی شکم','عرضی شکم','خیاطه','درشت‌نی قدامی (جلوساق)',
+ 'خم‌کننده‌های ران (ایلیوپسواس)','سرینی کوچک','مربع کمری','نعلی ساق'
+]);
 function renderMuscles(){
  renderAnatomyGallery();
  const d=groups[view],geometryViewByName=new Map();
@@ -412,14 +418,15 @@ function renderMuscles(){
  [['leftList',d.left,'leftCount'],['rightList',d.right,'rightCount']].forEach(([id,items,cid])=>{
   const el=document.getElementById(id);el.innerHTML='';
   items.forEach(([name,group])=>{
-   const supported=geometryViewByName.get(name),hasGeometry=!!supported,geometryView=hasGeometry?(supported.has(view)?view:[...supported][0]):view,isOtherView=hasGeometry&&!supported.has(view),key=geometryView+'|'+name,selected=selectedMuscles.get(key),role=selected&&MUSCLE_ROLE_ORDER.includes(selected.role)?selected.role:null,b=document.createElement('button');
+   const supported=geometryViewByName.get(name),isPending=V11_PENDING_GEOMETRY.has(name),hasGeometry=!!supported&&!isPending,geometryView=hasGeometry?(supported.has(view)?view:[...supported][0]):view,isOtherView=hasGeometry&&!supported.has(view),key=geometryView+'|'+name,selected=selectedMuscles.get(key),role=selected&&MUSCLE_ROLE_ORDER.includes(selected.role)?selected.role:null,b=document.createElement('button');
    b.className='muscle'+(role?' selected role-'+role:'')+(!hasGeometry?' geometry-pending':'')+(isOtherView?' geometry-other-view':'');
    b.title=!hasGeometry?'هندسه مستقل این عضله هنوز تکمیل نشده':isOtherView?'هندسه قابل انتخاب این عضله در نمای '+(geometryView==='front'?'جلو':'پشت')+' قرار دارد':'هندسه عضله در آناتومی موجود است؛ برای تغییر نقش رنگی دوباره لمس کن';
+   b.disabled=!hasGeometry;b.setAttribute('aria-disabled',String(!hasGeometry));
    b.innerHTML='<strong></strong><small></small><span class="muscle-role"></span><span class="tick">✓ انتخاب شده</span>';
    b.querySelector('strong').textContent=name;
    b.querySelector('small').textContent=group+(!hasGeometry?' · هندسه در حال تکمیل':isOtherView?' · هندسه در نمای '+(geometryView==='front'?'جلو':'پشت'):'');
    b.querySelector('.muscle-role').textContent=role?MUSCLE_ROLE_LABEL[role]+' · برای تغییر نقش لمس کن':'بدون نقش';
-   b.addEventListener('click',()=>{cycleMuscleRole(key,name,geometryView);persistDraft();renderAll()});
+   b.addEventListener('click',()=>{if(!hasGeometry)return;cycleMuscleRole(key,name,geometryView);persistDraft();renderAll()});
    el.appendChild(b);
   });
   document.getElementById(cid).textContent=fa(items.length)+' عضله';
@@ -657,8 +664,8 @@ function runCatalogAudit(){
  const geometryBySide={front:new Set(),back:new Set()};
  Object.entries(V11_DATA).forEach(([key,entry])=>entry.muscles.forEach(m=>{const side=key.endsWith('-front')?'front':'back';geometryBySide[side].add(V11_GROUP_TO_NAME[m.group]||m.group)}));
  const cardsBySide={front:new Set([...groups.front.left,...groups.front.right].map(x=>x[0])),back:new Set([...groups.back.left,...groups.back.right].map(x=>x[0]))};
- const sideCoverage=Object.fromEntries(['front','back'].map(side=>[side,{total:cardsBySide[side].size,covered:[...cardsBySide[side]].filter(name=>geometryBySide[side].has(name)).length,pending:[...cardsBySide[side]].filter(name=>!geometryBySide[side].has(name))}]));
- const geometryPending=[...muscleNames].filter(name=>!geometryNames.has(name));
+ const sideCoverage=Object.fromEntries(['front','back'].map(side=>[side,{total:cardsBySide[side].size,covered:[...cardsBySide[side]].filter(name=>geometryBySide[side].has(name)&&!V11_PENDING_GEOMETRY.has(name)).length,pending:[...cardsBySide[side]].filter(name=>V11_PENDING_GEOMETRY.has(name)||!geometryBySide[side].has(name))}]));
+ const geometryPending=[...muscleNames].filter(name=>V11_PENDING_GEOMETRY.has(name)||!geometryNames.has(name));
  const ids=new Set(),problems=[];
  catalog.forEach(e=>{
   if(ids.has(e.id))problems.push('شناسه تکراری: '+e.id);ids.add(e.id);
