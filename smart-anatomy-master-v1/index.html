@@ -554,6 +554,31 @@ function runGeometryAudit(){
     if(boxes.length)bySide[side][group]={x:Math.min(...boxes.map(b=>b.x)),y:Math.min(...boxes.map(b=>b.y)),right:Math.max(...boxes.map(b=>b.right)),bottom:Math.max(...boxes.map(b=>b.bottom)),parts:boxes.length};
    });
   });
+  const sampledContours={LEFT:{},RIGHT:{}};
+  ["LEFT","RIGHT"].forEach(side=>{
+   posteriorGroups.forEach(group=>{
+    const points=[];
+    data.muscles.filter(m=>m.group===group&&(m.id||"").endsWith("_"+side)).forEach(m=>{
+     const path=document.createElementNS(svgNS,"path");path.setAttribute("d",m.d||"");measureSvg.appendChild(path);
+     try{
+      const total=path.getTotalLength(),steps=Math.max(24,Math.min(160,Math.ceil(total/5)));
+      for(let k=0;k<=steps;k++){const p=path.getPointAtLength(total*k/steps);points.push([p.x,p.y]);}
+     }catch(e){}
+     path.remove();
+    });
+    if(points.length)sampledContours[side][group]=points;
+   });
+  });
+  const nearestBoundaries=[];
+  ["LEFT","RIGHT"].forEach(side=>{
+   const entries=Object.entries(sampledContours[side]);
+   for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
+    const [ga,a]=entries[i],[gb,b]=entries[j];let best=Infinity,pa=null,pb=null;
+    for(const p of a)for(const q of b){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best){best=d;pa=p;pb=q;}}
+    if(Number.isFinite(best))nearestBoundaries.push({side,a:ga,b:gb,distance:best,pointA:pa,pointB:pb});
+   }
+  });
+  nearestBoundaries.sort((a,b)=>a.distance-b.distance);
   const overlaps=[];
   ["LEFT","RIGHT"].forEach(side=>{
    const entries=Object.entries(bySide[side]);
@@ -563,10 +588,10 @@ function runGeometryAudit(){
     if(ratio>=0.18)overlaps.push({side,a:ga,b:gb,ratio});
    }
   });
-  posteriorBoundsAudit[view]={bySide,overlaps};
+  posteriorBoundsAudit[view]={bySide,overlaps,nearestBoundaries};
  });
  measureSvg.remove();
- const posteriorBoundsText="محدوده‌های هندسی و هم‌پوشانی کادرهای مستطیلی پشت (محاسبه با getBBox مرورگر؛ صرفاً غربالگری و نه تداخل واقعی کانتور): "+Object.entries(posteriorBoundsAudit).map(([view,data])=>view+"؛ "+["LEFT","RIGHT"].map(side=>side+" "+Object.entries(data.bySide[side]).map(([g,b])=>g+" X"+b.x.toFixed(0)+"–"+b.right.toFixed(0)+"/Y"+b.y.toFixed(0)+"–"+b.bottom.toFixed(0)).join("، ")).join("؛ ")+"؛ کادرهای هم‌پوشان قابل بازبینی: "+(data.overlaps.map(o=>o.side+" "+o.a+"↔"+o.b+" ("+Math.round(o.ratio*100)+"٪ از کادر کوچک‌تر)").join("، ")||"موردی بالاتر از آستانه ۱۸٪ نیست")).join(" || ")+". هم‌پوشانی کادرها به‌تنهایی نشانه برخورد مرز عضلات نیست؛ برای اثبات آن باید خود کانتورها و شکل ظاهری در مرورگر بررسی شوند.";
+ const posteriorBoundsText="محدوده‌های هندسی و هم‌پوشانی کادرهای مستطیلی پشت (کادرها با getBBox و فاصله مرزها با نمونه‌برداری getPointAtLength در مرورگر؛ فاصله تقریبی و نه اثبات تداخل کانتورها): "+Object.entries(posteriorBoundsAudit).map(([view,data])=>view+"؛ "+["LEFT","RIGHT"].map(side=>side+" "+Object.entries(data.bySide[side]).map(([g,b])=>g+" X"+b.x.toFixed(0)+"–"+b.right.toFixed(0)+"/Y"+b.y.toFixed(0)+"–"+b.bottom.toFixed(0)).join("، ")).join("؛ ")+"؛ نزدیک‌ترین فاصله تقریبی مرز مسیرها: "+(data.nearestBoundaries.slice(0,5).map(o=>o.side+" "+o.a+"↔"+o.b+" ("+o.distance.toFixed(1)+" واحد)").join("، ")||"قابل محاسبه نیست")+"؛ کادرهای هم‌پوشان قابل بازبینی: "+(data.overlaps.map(o=>o.side+" "+o.a+"↔"+o.b+" ("+Math.round(o.ratio*100)+"٪ از کادر کوچک‌تر)").join("، ")||"موردی بالاتر از آستانه ۱۸٪ نیست")).join(" || ")+". هم‌پوشانی کادرها به‌تنهایی نشانه برخورد مرز عضلات نیست؛ برای اثبات آن باید خود کانتورها و شکل ظاهری در مرورگر بررسی شوند.";
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete&&chestGeometryVerified?"سه ناحیه سینه با برش‌های مستقل SVG تأیید شد":chestComplete?"برش‌های مستقل سینه نیازمند بازبینی‌اند":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه · "+fa(bilateralIssues.length)+" گروه نیازمند بررسی دوطرفه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
