@@ -522,12 +522,16 @@ function runGeometryAudit(){
   const muscles=V11_DATA[view].muscles;
   const groups=Object.fromEntries(posteriorGroups.map(group=>{
    const items=muscles.filter(m=>m.group===group),left=items.filter(m=>(m.id||"").endsWith("_LEFT")),right=items.filter(m=>(m.id||"").endsWith("_RIGHT"));
-   const malformed=items.filter(m=>!m.id||!m.d||!/[Zz]/.test(m.d)||!/(LEFT|RIGHT)$/.test(m.id)||m.side!==(m.id||"").replace(/^.*_/,""));
-   return [group,{count:items.length,left:left.length,right:right.length,malformed:malformed.map(m=>m.id||"بدون شناسه"),valid:items.length>0&&left.length>0&&right.length>0&&malformed.length===0}];
+   const malformed=items.filter(m=>{
+    const suffix=(m.id||"").match(/_(LEFT|RIGHT)$/)?.[1];
+    return !suffix||!m.d||!/[Zz]/.test(m.d)||!["CENTER",suffix].includes(m.side);
+   });
+   const centerMetadata=items.filter(m=>m.side==="CENTER").length;
+   return [group,{count:items.length,left:left.length,right:right.length,centerMetadata,malformed:malformed.map(m=>m.id||"بدون شناسه"),valid:items.length>0&&left.length>0&&right.length>0&&malformed.length===0}];
   }));
   return [view,{groups,valid:Object.values(groups).every(x=>x.valid)}];
  }));
- const posteriorJunctionText="ممیزی پیوستگی ساختاری عضلات پشت (کول، دلتوئید خلفی، متوازی‌الأضلاع، زیر بغل و کمر): "+Object.entries(posteriorJunctionAudit).map(([view,x])=>view+"؛ "+Object.entries(x.groups).map(([g,v])=>g+" "+fa(v.count)+" مسیر (چپ "+fa(v.left)+"، راست "+fa(v.right)+")"+(v.valid?" ✓":" نیازمند بررسی"+(v.malformed.length?"؛ "+v.malformed.join("، "):""))).join(" | ")).join(" || ")+". این کنترل فقط وجود مسیرهای بسته، شناسه‌های دوطرفه و تطبیق side را می‌سنجد؛ هم‌پوشانی یا صحت مرز بصری بین عضلات را اثبات نمی‌کند.";
+ const posteriorJunctionText="ممیزی پیوستگی ساختاری عضلات پشت (کول، دلتوئید خلفی، متوازی‌الأضلاع، زیر بغل و کمر): "+Object.entries(posteriorJunctionAudit).map(([view,x])=>view+"؛ "+Object.entries(x.groups).map(([g,v])=>g+" "+fa(v.count)+" مسیر (چپ "+fa(v.left)+"، راست "+fa(v.right)+"؛ metadata مرکزی "+fa(v.centerMetadata)+")"+(v.valid?" ✓":" نیازمند بررسی"+(v.malformed.length?"؛ "+v.malformed.join("، "):""))).join(" | ")).join(" || ")+". این کنترل سمت واقعی را از پسوند شناسه LEFT/RIGHT می‌خواند، metadata برابر CENTER را به‌عنوان برچسب خنثی و مجاز می‌پذیرد (چون renderAnatomyFigure نیز سمت را از شناسه استخراج می‌کند)، و مسیر بسته را بررسی می‌کند؛ هم‌پوشانی یا صحت مرز بصری بین عضلات را اثبات نمی‌کند.";
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete&&chestGeometryVerified?"سه ناحیه سینه با برش‌های مستقل SVG تأیید شد":chestComplete?"برش‌های مستقل سینه نیازمند بازبینی‌اند":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه · "+fa(bilateralIssues.length)+" گروه نیازمند بررسی دوطرفه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
