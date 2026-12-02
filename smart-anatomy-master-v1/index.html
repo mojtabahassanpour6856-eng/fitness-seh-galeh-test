@@ -532,14 +532,49 @@ function runGeometryAudit(){
   return [view,{groups,valid:Object.values(groups).every(x=>x.valid)}];
  }));
  const posteriorJunctionText="ممیزی پیوستگی ساختاری عضلات پشت (کول، دلتوئید خلفی، متوازی‌الأضلاع، زیر بغل و کمر): "+Object.entries(posteriorJunctionAudit).map(([view,x])=>view+"؛ "+Object.entries(x.groups).map(([g,v])=>g+" "+fa(v.count)+" مسیر (چپ "+fa(v.left)+"، راست "+fa(v.right)+"؛ metadata مرکزی "+fa(v.centerMetadata)+")"+(v.valid?" ✓":" نیازمند بررسی"+(v.malformed.length?"؛ "+v.malformed.join("، "):""))).join(" | ")).join(" || ")+". این کنترل سمت واقعی را از پسوند شناسه LEFT/RIGHT می‌خواند، metadata برابر CENTER را به‌عنوان برچسب خنثی و مجاز می‌پذیرد (چون renderAnatomyFigure نیز سمت را از شناسه استخراج می‌کند)، و مسیر بسته را بررسی می‌کند؛ هم‌پوشانی یا صحت مرز بصری بین عضلات را اثبات نمی‌کند.";
+ const posteriorBoundsAudit={};
+ const svgNS="http://www.w3.org/2000/svg";
+ const measureSvg=document.createElementNS(svgNS,"svg");
+ measureSvg.setAttribute("viewBox","0 0 1024 1536");
+ measureSvg.setAttribute("width","1");measureSvg.setAttribute("height","1");
+ measureSvg.style.cssText="position:fixed;left:-10000px;top:-10000px;visibility:hidden;pointer-events:none";
+ document.body.appendChild(measureSvg);
+ ["male-back","female-back"].forEach(view=>{
+  const data=V11_DATA[view],bySide={LEFT:{},RIGHT:{}};
+  ["LEFT","RIGHT"].forEach(side=>{
+   posteriorGroups.forEach(group=>{
+    const items=data.muscles.filter(m=>m.group===group&&(m.id||"").endsWith("_"+side));
+    if(!items.length)return;
+    const boxes=[];
+    items.forEach(m=>{
+     const path=document.createElementNS(svgNS,"path");path.setAttribute("d",m.d||"");measureSvg.appendChild(path);
+     try{const b=path.getBBox();if(Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.width>=0&&b.height>=0)boxes.push({x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height});}catch(e){}
+     path.remove();
+    });
+    if(boxes.length)bySide[side][group]={x:Math.min(...boxes.map(b=>b.x)),y:Math.min(...boxes.map(b=>b.y)),right:Math.max(...boxes.map(b=>b.right)),bottom:Math.max(...boxes.map(b=>b.bottom)),parts:boxes.length};
+   });
+  });
+  const overlaps=[];
+  ["LEFT","RIGHT"].forEach(side=>{
+   const entries=Object.entries(bySide[side]);
+   for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
+    const [ga,a]=entries[i],[gb,b]=entries[j],w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
+    const intersection=w*h,areaA=(a.right-a.x)*(a.bottom-a.y),areaB=(b.right-b.x)*(b.bottom-b.y),ratio=intersection/Math.max(1,Math.min(areaA,areaB));
+    if(ratio>=0.18)overlaps.push({side,a:ga,b:gb,ratio});
+   }
+  });
+  posteriorBoundsAudit[view]={bySide,overlaps};
+ });
+ measureSvg.remove();
+ const posteriorBoundsText="محدوده‌های هندسی و هم‌پوشانی کادرهای مستطیلی پشت (محاسبه با getBBox مرورگر؛ صرفاً غربالگری و نه تداخل واقعی کانتور): "+Object.entries(posteriorBoundsAudit).map(([view,data])=>view+"؛ "+["LEFT","RIGHT"].map(side=>side+" "+Object.entries(data.bySide[side]).map(([g,b])=>g+" X"+b.x.toFixed(0)+"–"+b.right.toFixed(0)+"/Y"+b.y.toFixed(0)+"–"+b.bottom.toFixed(0)).join("، ")).join("؛ ")+"؛ کادرهای هم‌پوشان قابل بازبینی: "+(data.overlaps.map(o=>o.side+" "+o.a+"↔"+o.b+" ("+Math.round(o.ratio*100)+"٪ از کادر کوچک‌تر)").join("، ")||"موردی بالاتر از آستانه ۱۸٪ نیست")).join(" || ")+". هم‌پوشانی کادرها به‌تنهایی نشانه برخورد مرز عضلات نیست؛ برای اثبات آن باید خود کانتورها و شکل ظاهری در مرورگر بررسی شوند.";
  const summary=document.getElementById("geometryAuditSummary"),details=document.getElementById("geometryAuditDetails");
  if(summary)summary.textContent=fa(views.length)+" نمای قابل انتخاب · "+fa(pathCount)+" مسیر عضلانی · "+(chestComplete&&chestGeometryVerified?"سه ناحیه سینه با برش‌های مستقل SVG تأیید شد":chestComplete?"برش‌های مستقل سینه نیازمند بازبینی‌اند":"تقسیم سه‌گانه سینه نیازمند بازبینی است")+" · "+fa(repeated.length)+" شناسه چندقطعه‌ای · "+fa(missing.length)+" مسیر بدون شناسه · "+fa(bilateralIssues.length)+" گروه نیازمند بررسی دوطرفه";
  const repeatedText=repeated.map(x=>x.view+" / "+x.id+" ["+x.indices.map(i=>fa(i)).join("، ")+"]").join("؛ ")||"ندارد";
  const duplicateGeometryText=duplicateGeometry.map(x=>x.view+" / مسیرهای "+x.indices.map(i=>fa(i)).join(" و ")).join("؛ ")||"هیچ مسیر کاملاً یکسانی پیدا نشد";
  const missingText=missing.map(x=>x.view+" / "+x.group+" / مسیر "+fa(x.index)).join("؛ ")||"ندارد";
  const bilateralText=bilateralIssues.map(x=>x.view+" / "+x.group+" (چپ "+fa(x.left)+"، راست "+fa(x.right)+"، نامشخص "+fa(x.unknown)+")").join("؛ ")||"تمام گروه‌های دارای شناسه، مسیر چپ و راست دارند";
- if(details)details.textContent=posteriorJunctionText+" "+trapeziusPartitionText+" شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: مسیر پایه هر سه بخش مشترک است، اما هر بخش با clipPath مستقل بریده می‌شود؛ شش برش برای هر جنس تعریف شده و شناسه‌های برش در هر سمت مستقل‌اند. اعتبار تعریف برش‌ها: "+(chestClipDefsValid?"تأیید":"نیازمند اصلاح")+". پیوستگی مرزهای مشترک: "+(chestSeamsValid?"هر ۸ مرز پیوسته‌اند":"نیازمند بازبینی")+". استقلال برش‌ها: مرد "+(chestGeometryDistinct["male-front"]?"تأیید":"رد شد")+"، زن "+(chestGeometryDistinct["female-front"]?"تأیید":"رد شد")+". گستره مختصاتی مسیرهای ذوزنقه‌ای (فقط محدوده هندسی، نه مرزبندی عضله): "+Object.entries(trapeziusGeometry).map(([view,items])=>view+" = "+items.map(x=>x.id+" #"+fa(x.index+1)+"؛ X "+fa(x.x[0].toFixed(0))+"–"+fa(x.x[1].toFixed(0))+"، Y "+fa(x.y[0].toFixed(0))+"–"+fa(x.y[1].toFixed(0))).join(" / ")).join("؛ ")+". "+coarseSummary+" "+trapeziusMirrorText+" "+forearmAuditText+" نقشه علمیِ تفکیک ساعد (برنامه بازسازی، نه هندسه فعال): "+V11_FOREARM_ANATOMY_PLAN.map(x=>x.name+" / "+x.latin+"؛ عضلات: "+x.members.join("، ")+"؛ وضعیت: "+x.status).join(" | ")+". هیچ‌یک از این سه گروه هنوز مسیر مستقل و قابل انتخاب ندارد. تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست. تطبیق دقیق داده مسیرها (رشته d) برای کشف هندسه کاملاً تکراری: "+duplicateGeometryText+". مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
- return {views:views.length,pathCount,missing,repeated,duplicateGeometry,bilateralIssues,groupStats,chestByView,chestComplete,chestGeometryDistinct,chestClipDefsValid,chestSeamAudit,chestSeamsValid,chestGeometryVerified,trapeziusGeometry,trapeziusPartitionAudit,posteriorJunctionAudit,coarseGeometry,forearmAudit,forearmSideMismatch,forearmOneToOneAudit};
+ if(details)details.textContent=posteriorJunctionText+" "+posteriorBoundsText+" "+trapeziusPartitionText+" شناسه‌های چندقطعه‌ای (ممکن است قطعات یک عضله باشند): "+repeatedText+". مسیرهای بدون شناسه: "+missingText+". بررسی پوشش دوطرفه: "+bilateralText+". سینه: مسیر پایه هر سه بخش مشترک است، اما هر بخش با clipPath مستقل بریده می‌شود؛ شش برش برای هر جنس تعریف شده و شناسه‌های برش در هر سمت مستقل‌اند. اعتبار تعریف برش‌ها: "+(chestClipDefsValid?"تأیید":"نیازمند اصلاح")+". پیوستگی مرزهای مشترک: "+(chestSeamsValid?"هر ۸ مرز پیوسته‌اند":"نیازمند بازبینی")+". استقلال برش‌ها: مرد "+(chestGeometryDistinct["male-front"]?"تأیید":"رد شد")+"، زن "+(chestGeometryDistinct["female-front"]?"تأیید":"رد شد")+". گستره مختصاتی مسیرهای ذوزنقه‌ای (فقط محدوده هندسی، نه مرزبندی عضله): "+Object.entries(trapeziusGeometry).map(([view,items])=>view+" = "+items.map(x=>x.id+" #"+fa(x.index+1)+"؛ X "+fa(x.x[0].toFixed(0))+"–"+fa(x.x[1].toFixed(0))+"، Y "+fa(x.y[0].toFixed(0))+"–"+fa(x.y[1].toFixed(0))).join(" / ")).join("؛ ")+". "+coarseSummary+" "+trapeziusMirrorText+" "+forearmAuditText+" نقشه علمیِ تفکیک ساعد (برنامه بازسازی، نه هندسه فعال): "+V11_FOREARM_ANATOMY_PLAN.map(x=>x.name+" / "+x.latin+"؛ عضلات: "+x.members.join("، ")+"؛ وضعیت: "+x.status).join(" | ")+". هیچ‌یک از این سه گروه هنوز مسیر مستقل و قابل انتخاب ندارد. تکرار شناسه به‌تنهایی به معنی هندسه تکراری نیست. تطبیق دقیق داده مسیرها (رشته d) برای کشف هندسه کاملاً تکراری: "+duplicateGeometryText+". مسیرهای فاقد شناسه نیز بدون تعیین سمت به‌صورت حدسی برچسب‌گذاری نمی‌شوند.";
+ return {views:views.length,pathCount,missing,repeated,duplicateGeometry,bilateralIssues,groupStats,chestByView,chestComplete,chestGeometryDistinct,chestClipDefsValid,chestSeamAudit,chestSeamsValid,chestGeometryVerified,trapeziusGeometry,trapeziusPartitionAudit,posteriorJunctionAudit,posteriorBoundsAudit,coarseGeometry,forearmAudit,forearmSideMismatch,forearmOneToOneAudit};
 }
 function runCatalogAudit(){
  const muscleNames=new Set(Object.values(groups).flatMap(g=>[...g.left,...g.right].map(x=>x[0])));
