@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v27';
+const SHELL_CACHE_NAME = 'seh-shell-v28';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
@@ -13,6 +13,7 @@ const SHELL_ASSETS = [
   'icon.svg',
   'vendor/supabase-2.119.0.js',
   'coach-nutrition-builder.html',
+  'coach-nutrition-builder-v2.html',
   'top-genesis-pdf-app-embed.js',
   'top-genesis-pdf-test.html',
   'top-genesis-pdf-parser.js',
