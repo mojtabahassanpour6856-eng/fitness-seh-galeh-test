@@ -133,13 +133,13 @@ function renderAnatomyFigure(sex,side){
    ];
    parts.forEach(([part,muscleName])=>{
     const clipId="trapezius-"+sex+"-"+sourceSide.toLowerCase()+"-"+part;
-    out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-view="back" data-anatomy-sex="'+sex+'" data-group="TRAPEZIUS" data-muscle-part="'+part+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب، قطعات متناظر و سمت مقابل را فعال می‌کند" clip-path="url(#'+clipId+')" d="'+m.d+'"></path>';
+    out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="back|'+muscleName+'" data-muscle-view="back" data-anatomy-sex="'+sex+'" data-group="TRAPEZIUS" data-muscle-part="'+part+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب، قطعات متناظر و سمت مقابل را فعال می‌کند" clip-path="url(#'+clipId+')" d="'+m.d+'"></path>';
    });
    return;
   }
   const muscleName=V11_GROUP_TO_NAME[group]||group;
   const clip=m.clipId?' clip-path="url(#'+m.clipId+')"':"";
-  out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
+  out+='<path class="muscle anatomy-region" data-muscle-name="'+muscleName+'" data-muscle-key="'+logicalView+'|'+muscleName+'" data-muscle-view="'+logicalView+'" data-anatomy-sex="'+sex+'" data-group="'+group+'" data-source-id="'+sourceId+'" data-source-side="'+sourceSide+'" tabindex="0" role="button" aria-label="'+muscleName+'" title="'+muscleName+' · انتخاب این گروه، قطعات و دو سمت آن را با هم رنگ می‌کند"'+clip+' d="'+m.d+'"></path>';
  });
  return out+'</svg>';
 }
@@ -157,7 +157,7 @@ function paintAnatomy(){
   (exercise.tertiary||[]).forEach(name=>chosenTertiary.add(name));
  });
  document.querySelectorAll(".anatomy-region").forEach(el=>{
-  const key=el.dataset.muscleView+"|"+el.dataset.muscleName;
+  const key=el.dataset.muscleKey||el.dataset.muscleView+"|"+el.dataset.muscleName;
   // Resolve by the canonical view/name pair as well as the map key. This keeps
   // every SVG fragment (including both female trapezius sides and clipped thirds)
   // synchronized when a muscle is selected from its card.
@@ -179,7 +179,7 @@ document.getElementById("anatomyGallery").addEventListener("click",e=>{
  }
  const el=e.target.closest(".anatomy-region"); if(!el)return;
  anatomySex=el.dataset.anatomySex||anatomySex;anatomySide=el.dataset.muscleView||anatomySide;view=anatomySide;
- const name=el.dataset.muscleName, logicalView=el.dataset.muscleView, key=logicalView+"|"+name;
+ const name=el.dataset.muscleName, logicalView=el.dataset.muscleView, key=el.dataset.muscleKey||logicalView+"|"+name;
  cycleMuscleRole(key,name,logicalView);
  persistDraft();renderAll();
 });
