@@ -13,6 +13,8 @@ const rows = Array.from({length:9},(_,i)=>`<tr data-row="${i+1}">
  const browser=await chromium.launch({headless:true});
  try {
   const page=await browser.newPage();
+  page.on('pageerror',e=>console.error('BROWSER_PAGE_ERROR',e.stack||e.message));
+  page.on('console',m=>{if(m.type()==='error')console.error('BROWSER_CONSOLE_ERROR',m.text());});
   await page.setContent(`<!doctype html><html><body><div class="workout-nine-table-wrap"><table id="workoutNineTable"><tbody>${rows}</tbody></table></div><button id="sehAddSessionMovementsBtn"></button><script>
    window.currentClient={id:'fixture-trainee'};
    window.currentWorkoutPlanId='fixture-plan';
@@ -42,4 +44,4 @@ const rows = Array.from({length:9},(_,i)=>`<tr data-row="${i+1}">
   if(got.exercise!=='bench'||got.sets!=='4'||got.reps!=='15'||got.rest!=='90') throw new Error('Session 1 draft did not restore: '+JSON.stringify(got));
   console.log('PASS: session-specific movement values restore; empty rows default to 3/10/60; blank edits do not leak across sessions.');
  } finally { await browser.close(); }
-})().catch(e=>{console.error(e);process.exit(1);});
+})().catch(e=>{const detail=e&&e.stack?e.stack:String(e);console.error(detail);fs.writeFileSync('planner-e2e-error.txt',detail);process.exit(1);});
