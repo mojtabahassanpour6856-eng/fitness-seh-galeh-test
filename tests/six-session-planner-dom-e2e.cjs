@@ -50,7 +50,7 @@ const rows = Array.from({length:9},(_,i)=>`<tr data-row="${i+1}">
   const restoredTouchValue=await page.locator('#workoutNineTable tbody tr').first().locator('.w9-reps').inputValue();
   if(restoredTouchValue!=='16') throw new Error('Visible touch choice 16 was not captured; restored '+restoredTouchValue);
   // Restore the original baseline so the independent-draft assertion below remains valid.
-  await page.locator('#workoutNineTable tbody tr').first().locator('.w9-reps').evaluate(input=>{input.value='15';input.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#workoutNineTable tbody tr').first().locator('.w9-reps').evaluate(input=>{input.value='15';input.dispatchEvent(new Event('input',{bubbles:true}));const choice=input.parentElement.querySelector('.seh-touch-choice-select');if(choice)choice.value='15';});
   await page.locator('[data-session-index="1"]').click();
   const empty=page.locator('#workoutNineTable tbody tr').first();
   for (const [field,expected] of [['.w9-sets','3'],['.w9-reps','10'],['.w9-rest','60']]) {
