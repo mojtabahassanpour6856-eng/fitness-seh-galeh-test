@@ -15184,6 +15184,7 @@ window.sehResetTurnstile=function(){};
  const names=['جلسه اول','جلسه دوم','جلسه سوم','جلسه چهارم','جلسه پنجم','جلسه ششم'];
  const drafts=Array.from({length:6},()=>null);
  let active=0, clientKey=null, hydrating=false, saveInFlight=false, legacyUnassignedRows=false, legacyUnassignedCount=0, legacyPreviewOnly=false;
+ const ambiguousSessionLayouts=new Set();
  const exerciseLabels={};
  const $=id=>document.getElementById(id);
  const same=(a,b)=>String(a??'')===String(b??'');
@@ -15477,15 +15478,30 @@ window.sehResetTurnstile=function(){};
        }catch(e){console.warn('نام بعضی حرکات ذخیره‌شده دریافت نشد',e);}
      }
      if(!same(currentClient?.id,traineeId)||!same(currentWorkoutPlanId,planId))return;
+     ambiguousSessionLayouts.clear();
      for(let day=0;day<6;day++){
        let dayRows=rows.filter(r=>String(r.training_day||'')===names[day]);if(day===0&&legacyPreviewOnly)dayRows=unassignedRows;
        const groups=rowGroups(dayRows);
-       drafts[day]=groups.map(group=>{
+       const makeDraft=group=>{
          const first=group[0],grouped=['superset','triset','giant'].includes(first.training_system);
          const exerciseIds=group.map(x=>String(x.exercise_id));
          return {exercise:grouped?'':exerciseIds[0]||'',checked:grouped?exerciseIds:[],system:first.training_system||'normal',rest:String(first.rest_seconds??60),reps:String(first.reps??10),sets:String(first.sets??3)};
+       };
+       const slots=Array(9).fill(null);
+       let layoutIsExact=true;
+       groups.forEach(group=>{
+         const order=Number(group[0]?.sort_order);
+         const rowIndex=(order/10)-1;
+         if(!Number.isInteger(order)||order<10||order%10!==0||rowIndex>=100||slots[rowIndex]!==null)layoutIsExact=false;
        });
-       if(drafts[day].length<9)drafts[day]=drafts[day].concat(Array.from({length:9-drafts[day].length},()=>null));
+       if(layoutIsExact){
+         groups.forEach(group=>{slots[(Number(group[0].sort_order)/10)-1]=makeDraft(group);});
+         drafts[day]=slots;
+       }else{
+         ambiguousSessionLayouts.add(day);
+         drafts[day]=groups.map(makeDraft);
+         if(drafts[day].length<9)drafts[day]=drafts[day].concat(Array.from({length:9-drafts[day].length},()=>null));
+       }
      }
      renderTabs();
      return true;
@@ -15501,6 +15517,7 @@ window.sehResetTurnstile=function(){};
    checkClient();
    const sessionIndex=active;
    const sessionName=names[sessionIndex];
+   if(ambiguousSessionLayouts.has(sessionIndex))throw new Error('ترتیب قدیمی حرکات این جلسه با ردیف‌های جدول قابل تطبیق قطعی نیست؛ برای جلوگیری از جابه‌جایی حرکت‌ها، ذخیره متوقف شد.');
    capture();ensureDay();
    const traineeId=typeof currentClient!=='undefined'&&currentClient&&currentClient.id!=null?String(currentClient.id):'';
    if(!traineeId)return alert('اول شاگرد را انتخاب کنید.');
