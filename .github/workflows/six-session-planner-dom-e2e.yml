@@ -24,3 +24,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run six-session DOM interaction tests
         run: node tests/six-session-planner-dom-e2e.cjs
+
+      - name: Upload DOM test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-dom-e2e-diagnostics
+          path: planner-e2e-error.txt
+          if-no-files-found: ignore
