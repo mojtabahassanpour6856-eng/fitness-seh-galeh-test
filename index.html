@@ -15267,14 +15267,21 @@ window.sehResetTurnstile=function(){};
  }
  function capture(){
    const t=table();if(!t)return;
-   drafts[active]=Array.from(t.querySelectorAll('tbody tr')).map(tr=>({
-     exercise:tr.querySelector('.w9-exercise')?.value||'',
-     checked:Array.from(tr.querySelectorAll('.w9-exercise-check:checked')).map(x=>x.value),
-     system:tr.querySelector('.w9-system')?.value||'normal',
-     rest:getField(tr,'w9-rest')||'60',
-     reps:getField(tr,'w9-reps')||'10',
-     sets:getField(tr,'w9-sets')||'3'
-   }));
+   // Save prescriptions only for rows that actually contain a selected movement.
+   // Empty rows must always return to the independent 3 x 10 / 60s defaults
+   // instead of carrying edited values into another session.
+   drafts[active]=Array.from(t.querySelectorAll('tbody tr')).map(tr=>{
+     const exercise=tr.querySelector('.w9-exercise')?.value||'';
+     const checked=Array.from(tr.querySelectorAll('.w9-exercise-check:checked')).map(x=>x.value);
+     if(!exercise&&!checked.length)return null;
+     return {
+       exercise,checked,
+       system:tr.querySelector('.w9-system')?.value||'normal',
+       rest:getField(tr,'w9-rest')||'60',
+       reps:getField(tr,'w9-reps')||'10',
+       sets:getField(tr,'w9-sets')||'3'
+     };
+   });
  }
  function ensureDay(){
    let day=$('workoutDay');
@@ -15348,8 +15355,11 @@ window.sehResetTurnstile=function(){};
    const data=drafts[active];ensureTableRows(Math.max(9,data?data.length:9));
    const rows=Array.from(t.querySelectorAll('tbody tr'));
    rows.forEach((tr,i)=>{
+     // Hard-reset every physical row before applying this session's own snapshot.
+     // This prevents stale DOM values / touch-select proxies from leaking across tabs.
+     resetRow(tr);
      const r=data&&data[i];
-     if(!r){resetRow(tr);return;}
+     if(!r)return;
      const ids=['superset','triset','giant'].includes(r.system)?(r.checked||[]):(r.exercise?[r.exercise]:[]);
      ids.forEach(id=>ensureRowExercise(tr,id));
      const sys=tr.querySelector('.w9-system');if(sys){sys.value=r.system||'normal';sys.dispatchEvent(new Event('change',{bubbles:true}));}
