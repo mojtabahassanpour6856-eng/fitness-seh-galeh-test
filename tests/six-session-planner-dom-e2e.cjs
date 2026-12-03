@@ -31,6 +31,24 @@ const rows = Array.from({length:9},(_,i)=>`<tr data-row="${i+1}">
   await row.locator('.w9-reps').fill('15');
   await row.locator('.w9-rest').fill('90');
   await row.locator('.w9-reps').dispatchEvent('input');
+
+  // Reproduce the reported Android touch-picker mismatch: the visible choice
+  // says 16 while the hidden source input still says 10 (no change event fired).
+  const visibleChoice=await row.locator('.w9-reps').evaluate(input=>{
+   const select=document.createElement('select');
+   select.className='seh-touch-choice-select';
+   select.setAttribute('aria-label','انتخاب تعداد تکرار');
+   for(const value of ['10','16']){const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option);}
+   input.value='10';
+   input.insertAdjacentElement('afterend',select);
+   select.value='16';
+   return {source:input.value,visible:select.value};
+  });
+  if(visibleChoice.source!=='10'||visibleChoice.visible!=='16') throw new Error('Touch-picker mismatch fixture was not created');
+  await page.locator('[data-session-index="1"]').click();
+  await page.locator('[data-session-index="0"]').click();
+  const restoredTouchValue=await page.locator('#workoutNineTable tbody tr').first().locator('.w9-reps').inputValue();
+  if(restoredTouchValue!=='16') throw new Error('Visible touch choice 16 was not captured; restored '+restoredTouchValue);
   await page.locator('[data-session-index="1"]').click();
   const empty=page.locator('#workoutNineTable tbody tr').first();
   for (const [field,expected] of [['.w9-sets','3'],['.w9-reps','10'],['.w9-rest','60']]) {
