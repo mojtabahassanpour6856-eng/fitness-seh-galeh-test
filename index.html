@@ -16026,6 +16026,23 @@ window.sehNutritionBuilderBridge={
 })();
 </script>
 
+
+<script id="seh-reps-diag-independent">
+(function(){
+ function mount(){
+  var t=document.getElementById('workoutNineTable')||document.querySelector('.workout-nine-table-wrap table');
+  if(!t)return false;
+  var p=document.getElementById('sehWorkoutRepsDiagIndependent');
+  if(!p){p=document.createElement('section');p.id='sehWorkoutRepsDiagIndependent';p.style.cssText='display:block!important;visibility:visible!important;position:relative!important;z-index:99999!important;background:#fff0a8!important;color:#352600!important;border:3px solid #9b7415!important;border-radius:12px!important;padding:14px!important;margin:14px 0!important;font:14px/2 sans-serif!important;direction:rtl!important;text-align:right!important;min-height:54px!important';t.parentNode.insertBefore(p,t);}
+  var lines=Array.from(t.querySelectorAll('tbody tr')).slice(0,12).map(function(tr,i){var x=tr.querySelector('.w9-reps');var q=Array.from(tr.querySelectorAll('select')).find(function(z){return (z.getAttribute('aria-label')||'').indexOf('تکرار')>=0;});var m=tr.querySelector('.w9-exercise');return 'ردیف '+(i+1)+' | حرکت: '+((m&&m.value)||'خالی')+' | ورودی: '+((x&&x.value)||'—')+' | منو: '+((q&&q.value)||'—');});
+  p.innerHTML='<b>عیب‌یابی تکرار ـ پنل مستقل</b><div>مقادیر ردیف‌های جدول در همین لحظه:</div><div style="white-space:pre-wrap">'+lines.join('\n')+'</div>';
+  return true;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+ new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(mount,1000);
+})();
+</script>
 </body></html>
 
 <script id="seh-session-accessor-terminal-override-v2">
