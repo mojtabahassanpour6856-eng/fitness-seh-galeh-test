@@ -15431,7 +15431,11 @@ window.sehResetTurnstile=function(){};
    if(!diag){
      diag=document.createElement('pre');diag.id='sehWorkoutRepsDiag';
      diag.style.cssText='white-space:pre-wrap;direction:rtl;text-align:right;background:#fff7df;color:#49370d;border:1px solid #c9a64e;border-radius:10px;padding:10px;margin:10px 0;font:12px/1.9 sans-serif;max-height:260px;overflow:auto';
-     const cards=$('sehWorkoutSessionCards');if(cards)cards.insertAdjacentElement('afterend',diag);
+     const cards=$('sehWorkoutSessionCards');
+     if(cards)cards.insertAdjacentElement('afterend',diag);
+     else if(table())table().insertAdjacentElement('beforebegin',diag);
+     else if($('sehAddSessionMovementsBtn'))$('sehAddSessionMovementsBtn').insertAdjacentElement('afterend',diag);
+     else document.body.appendChild(diag);
    }
    window.__sehWorkoutRepsDiag('بلافاصله پس از بازنشانی');
    [50,250,700].forEach(ms=>setTimeout(()=>window.__sehWorkoutRepsDiag(ms+' میلی‌ثانیه بعد'),ms));
