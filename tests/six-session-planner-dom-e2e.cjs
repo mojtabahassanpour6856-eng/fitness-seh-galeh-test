@@ -23,7 +23,7 @@ const rows = Array.from({length:9},(_,i)=>`<tr data-row="${i+1}">
    window.sbGet=async()=>[];
    window.sbWrite=async()=>[];
    window.loadWorkoutForClient=async()=>{};
-  </script><script>${planner.replace(/<\\/script/gi,'<\\\\/script')}</script></body></html>`);
+  </script><script>\${planner}</script></body></html>\`);
   await page.waitForSelector('#sehWorkoutSessionCards button[data-session-index="1"]');
   const row=page.locator('#workoutNineTable tbody tr').first();
   await row.locator('.w9-exercise').selectOption('bench');
