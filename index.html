@@ -15395,6 +15395,24 @@ window.sehResetTurnstile=function(){};
      setField(tr,'w9-rest',r.rest||'60');setField(tr,'w9-reps',r.reps||'10');setField(tr,'w9-sets',r.sets||'3');
      if(window.__sehRefreshNinePicker)window.__sehRefreshNinePicker(tr);
    });
+   // Final authoritative pass: after all system/picker events have run, force
+   // genuinely empty rows back to the session defaults in both source inputs
+   // and their visible touch-choice controls. This prevents a stale reps
+   // dropdown value from surviving a tab switch when no movement is selected.
+   rows.forEach((tr,i)=>{
+     if(data&&data[i])return;
+     [['w9-sets','3'],['w9-reps','10'],['w9-rest','60']].forEach(([cls,value])=>{
+       const input=tr.querySelector('.'+cls);
+       if(input)input.value=value;
+       const choice=touchChoiceFor(tr,cls);
+       if(choice){
+         if(!Array.from(choice.options).some(option=>option.value===value)){
+           const option=document.createElement('option');option.value=value;option.textContent=value;choice.appendChild(option);
+         }
+         choice.value=value;
+       }
+     });
+   });
    ensureDay();
  }
  function updateButton(){const b=$('sehAddSessionMovementsBtn');if(b)b.textContent='＋ ذخیره تغییرات '+names[active]+' در برنامه تمرینی';}
