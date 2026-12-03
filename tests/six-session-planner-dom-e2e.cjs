@@ -1,7 +1,9 @@
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const html = fs.readFileSync('index.html', 'utf8');
-const match = html.match(/<script id="seh-six-session-workout-planner">([\\s\\S]*?)<\\/script>/);
+const start = html.indexOf('<script id="seh-six-session-workout-planner">');
+const end = html.indexOf('</script>', start);
+const match = start >= 0 && end > start ? [null, html.slice(start + '<script id="seh-six-session-workout-planner">'.length, end)] : null;
 if (!match) throw new Error('Six-session planner script not found in index.html');
 const planner = match[1];
 const rows = Array.from({length:9},(_,i)=>`<tr data-row="${i+1}">
