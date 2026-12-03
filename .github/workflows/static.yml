@@ -21,13 +21,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Upload uniquely named TEST Pages artifact
+      - name: Upload one standard Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          name: fitness-seh-galeh-test-pages
           path: '.'
-      - name: Deploy TEST Pages artifact
+      - name: Deploy Pages artifact
         id: deployment
         uses: actions/deploy-pages@v5
-        with:
-          artifact_name: fitness-seh-galeh-test-pages
