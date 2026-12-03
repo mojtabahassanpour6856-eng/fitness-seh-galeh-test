@@ -15414,6 +15414,27 @@ window.sehResetTurnstile=function(){};
      });
    });
    ensureDay();
+   // TEMP DIAGNOSTIC: observe whether another handler overwrites empty-row reps after restore.
+   window.__sehWorkoutRepsDiag=function(phase){
+     const host=document.getElementById('sehWorkoutRepsDiag');
+     if(!host)return;
+     const snapshot=Array.from(table()?.querySelectorAll('tbody tr')||[]).slice(0,9).map((tr,i)=>{
+       const input=tr.querySelector('.w9-reps');
+       const select=touchChoiceFor(tr,'w9-reps');
+       const movement=tr.querySelector('.w9-exercise')?.value||'';
+       const checked=tr.querySelectorAll('.w9-exercise-check:checked').length;
+       return 'ردیف '+(i+1)+': حرکت='+(movement||'خالی')+', تکرار ورودی='+(input?.value??'—')+', منو='+(select?.value??'ندارد')+', گروه='+checked;
+     });
+     host.textContent='عیب‌یابی موقت تکرار | '+names[active]+' | '+phase+'\\n'+snapshot.join('\\n');
+   };
+   let diag=document.getElementById('sehWorkoutRepsDiag');
+   if(!diag){
+     diag=document.createElement('pre');diag.id='sehWorkoutRepsDiag';
+     diag.style.cssText='white-space:pre-wrap;direction:rtl;text-align:right;background:#fff7df;color:#49370d;border:1px solid #c9a64e;border-radius:10px;padding:10px;margin:10px 0;font:12px/1.9 sans-serif;max-height:260px;overflow:auto';
+     const cards=$('sehWorkoutSessionCards');if(cards)cards.insertAdjacentElement('afterend',diag);
+   }
+   window.__sehWorkoutRepsDiag('بلافاصله پس از بازنشانی');
+   [50,250,700].forEach(ms=>setTimeout(()=>window.__sehWorkoutRepsDiag(ms+' میلی‌ثانیه بعد'),ms));
  }
  function updateButton(){const b=$('sehAddSessionMovementsBtn');if(b)b.textContent='＋ ذخیره تغییرات '+names[active]+' در برنامه تمرینی';}
  function rowGroups(rows){
