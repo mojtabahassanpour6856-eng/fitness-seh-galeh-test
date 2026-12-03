@@ -13536,7 +13536,7 @@ window.sehResetTurnstile=function(){};
 (function(){
  const specs=[
   {selector:'#workoutSets,.w9-sets',values:[2,3,4,5,6,7],fallback:'3',label:'انتخاب تعداد ست'},
-  {selector:'#workoutReps,.w9-reps',values:[6,8,10,12,16,20,60],fallback:'12',label:'انتخاب تعداد تکرار'},
+  {selector:'#workoutReps,.w9-reps',values:[6,8,10,12,16,20,60],fallback:'10',label:'انتخاب تعداد تکرار'},
   {selector:'#workoutRest,.w9-rest',values:[30,45,60,75,90],fallback:'60',label:'انتخاب استراحت به ثانیه',suffix:' ثانیه'}
  ];
  function add(input,spec){
@@ -13553,7 +13553,12 @@ window.sehResetTurnstile=function(){};
    select.appendChild(option);
   });
   const current=String(input.value||'').trim();
-  select.value=spec.values.some(v=>String(v)===current)?current:spec.fallback;
+  // Preserve any existing source value, including valid custom prescriptions.
+  // Only apply the default when the source is genuinely empty.
+  if(current&&!spec.values.some(v=>String(v)===current)){
+   const option=document.createElement('option');option.value=current;option.textContent=current+(spec.suffix||'');select.appendChild(option);
+  }
+  select.value=current||spec.fallback;
   input.value=select.value;
   input.classList.add('seh-touch-choice-hidden-source');
   select.addEventListener('change',()=>{
