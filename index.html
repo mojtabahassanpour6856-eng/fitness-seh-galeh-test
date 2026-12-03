@@ -15425,32 +15425,6 @@ window.sehResetTurnstile=function(){};
      });
    });
    ensureDay();
-   // TEMP DIAGNOSTIC: observe whether another handler overwrites empty-row reps after restore.
-   window.__sehWorkoutRepsDiag=function(phase){
-     const host=document.getElementById('sehWorkoutRepsDiag');
-     if(!host)return;
-     const snapshot=Array.from(table()?.querySelectorAll('tbody tr')||[]).slice(0,9).map((tr,i)=>{
-       const input=tr.querySelector('.w9-reps');
-       const select=touchChoiceFor(tr,'w9-reps');
-       const movement=tr.querySelector('.w9-exercise')?.value||'';
-       const checked=tr.querySelectorAll('.w9-exercise-check:checked').length;
-       return 'ردیف '+(i+1)+': حرکت='+(movement||'خالی')+', تکرار ورودی='+(input?.value??'—')+', منو='+(select?.value??'ندارد')+', گروه='+checked;
-     });
-     host.textContent='عیب‌یابی موقت تکرار | '+names[active]+' | '+phase+'\\n'+snapshot.join('\\n');
-   };
-   let diag=document.getElementById('sehWorkoutRepsDiag');
-   if(!diag){
-     diag=document.createElement('pre');diag.id='sehWorkoutRepsDiag';
-     diag.style.cssText='white-space:pre-wrap;direction:rtl;text-align:right;background:#fff7df;color:#49370d;border:1px solid #c9a64e;border-radius:10px;padding:10px;margin:10px 0;font:12px/1.9 sans-serif;max-height:260px;overflow:auto';
-     const cards=$('sehWorkoutSessionCards');
-     if(cards)cards.insertAdjacentElement('afterend',diag);
-     else if(table())table().insertAdjacentElement('beforebegin',diag);
-     else if($('sehAddSessionMovementsBtn'))$('sehAddSessionMovementsBtn').insertAdjacentElement('afterend',diag);
-     else document.body.appendChild(diag);
-   }
-   window.__sehWorkoutRepsDiag('بلافاصله پس از بازنشانی');
-   [50,250,700].forEach(ms=>setTimeout(()=>window.__sehWorkoutRepsDiag(ms+' میلی‌ثانیه بعد'),ms));
- }
  function updateButton(){const b=$('sehAddSessionMovementsBtn');if(b)b.textContent='＋ ذخیره تغییرات '+names[active]+' در برنامه تمرینی';}
  function rowGroups(rows){
    const map=new Map();
@@ -15649,17 +15623,6 @@ window.sehResetTurnstile=function(){};
  }
  function install(){
    const t=table();if(!t)return false;
-   // Always mount the temporary diagnostic panel during installation, not only
-   // from restore(); this makes it visible even if the session restore path has not run.
-   let diagnostic=document.getElementById('sehWorkoutRepsDiag');
-   if(!diagnostic){
-     diagnostic=document.createElement('pre');diagnostic.id='sehWorkoutRepsDiag';
-     diagnostic.style.cssText='display:block!important;visibility:visible!important;white-space:pre-wrap;direction:rtl;text-align:right;background:#fff0a8;color:#352600;border:2px solid #9b7415;border-radius:10px;padding:12px;margin:12px 0;font:13px/1.9 sans-serif;min-height:44px;max-height:300px;overflow:auto;position:relative;z-index:20';
-     diagnostic.textContent='عیب‌یابی موقت تکرار: پنل فعال است؛ منتظر ثبت وضعیت جلسه…';
-   }
-   const sessionCards=$('sehWorkoutSessionCards');
-   if(sessionCards)sessionCards.insertAdjacentElement('afterend',diagnostic);
-   else t.insertAdjacentElement('beforebegin',diagnostic);
    let box=$('sehWorkoutSessionCards');
    if(!box){box=document.createElement('div');box.id='sehWorkoutSessionCards';box.setAttribute('aria-label','انتخاب جلسه تمرینی');t.closest('.workout-nine-table-wrap')?.insertAdjacentElement('beforebegin',box);}
    checkClient();ensureDay();renderTabs();updateButton();
@@ -16072,43 +16035,7 @@ window.sehNutritionBuilderBridge={
 </script>
 
 
-<script id="seh-reps-diag-independent">
-/* Temporary diagnostic only: mount outside the horizontally scrolling table. */
-(function(){
- 'use strict';
- var timer=null;
- function mount(){
-  var t=document.getElementById('workoutNineTable');
-  var wrap=t&&t.closest('.workout-nine-table-wrap');
-  if(!t||!wrap)return false;
-  var p=document.getElementById('sehWorkoutRepsDiagIndependent');
-  if(!p){
-   p=document.createElement('section');
-   p.id='sehWorkoutRepsDiagIndependent';
-   p.style.cssText='display:block!important;visibility:visible!important;position:relative!important;z-index:99999!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important;background:#fff0a8!important;color:#352600!important;border:3px solid #9b7415!important;border-radius:12px!important;padding:14px!important;margin:14px 0!important;font:14px/2 sans-serif!important;direction:rtl!important;text-align:right!important;min-height:54px!important;white-space:normal!important';
-  }
-  /* Keep the panel outside .workout-nine-table-scroll so overflow cannot clip it. */
-  if(p.parentElement!==wrap.parentElement||p.nextElementSibling!==wrap){
-   wrap.parentElement.insertBefore(p,wrap);
-  }
-  var rows=Array.from(t.querySelectorAll('tbody tr')).slice(0,12).map(function(tr,i){
-   var x=tr.querySelector('.w9-reps');
-   var q=Array.from(tr.querySelectorAll('select')).find(function(z){return (z.getAttribute('aria-label')||'').indexOf('تکرار')>=0;});
-   var m=tr.querySelector('.w9-exercise');
-   return 'ردیف '+(i+1)+' | حرکت: '+((m&&m.value)||'خالی')+' | ورودی اصلی: '+(x?JSON.stringify(x.value):'پیدا نشد')+' | منوی نمایشی: '+(q?JSON.stringify(q.value):'پیدا نشد');
-  });
-  p.textContent='پنل عیب‌یابی موقت تکرار فعال است. اگر این کادر را می‌بینید، اسکریپت تشخیصی اجرا شده است.\n'+
-   'وضعیت فعلی جدول (۱۲ ردیف اول):\n'+rows.join('\n');
-  return true;
- }
- function start(){
-  mount();
-  if(!timer)timer=setInterval(mount,1000);
-  new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
+
 </body></html>
 
 <script id="seh-session-accessor-terminal-override-v2">
