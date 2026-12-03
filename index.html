@@ -15410,8 +15410,12 @@ window.sehResetTurnstile=function(){};
    // genuinely empty rows back to the session defaults in both source inputs
    // and their visible touch-choice controls. This prevents a stale reps
    // dropdown value from surviving a tab switch when no movement is selected.
-   rows.forEach((tr,i)=>{
-     if(data&&data[i])return;
+   rows.forEach(tr=>{
+     // Defaults belong to the active session, not to the physical table row.
+     // Only a row with a movement selected may keep values from this session's draft.
+     const hasMovement=!!(tr.querySelector('.w9-exercise')?.value||
+       tr.querySelector('.w9-exercise-check:checked'));
+     if(hasMovement)return;
      [['w9-sets','3'],['w9-reps','10'],['w9-rest','60']].forEach(([cls,value])=>{
        const input=tr.querySelector('.'+cls);
        if(input)input.value=value;
