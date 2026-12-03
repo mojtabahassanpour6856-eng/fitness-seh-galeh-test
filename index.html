@@ -15215,9 +15215,15 @@ window.sehResetTurnstile=function(){};
    reps.placeholder=preset[0];
    reps.setAttribute('aria-label',preset[1]+' ردیف '+(tr.dataset.row||''));
    sets.setAttribute('aria-label',(system==='fst7'?'تعداد ست FST-7':'تعداد ست')+' ردیف '+(tr.dataset.row||''));
-   if(userChanged && system==='fst7' && (!sets.value||sets.value==='3'))sets.value='7';
-   if(userChanged && system==='twenty_one' && (!reps.value||reps.value==='10'||reps.value==='30 ثانیه'))reps.value='7+7+7';
-   if(userChanged && system==='timed' && (!reps.value||reps.value==='10'||!/^\\d+\\s*(ثانیه)?$/.test(reps.value.trim())))reps.value='30 ثانیه';
+   if(userChanged && system==='fst7' && (!sets.value||sets.value==='3')){
+     sets.value='7';sets.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   if(userChanged && system==='twenty_one' && (!reps.value||reps.value==='10'||reps.value==='30 ثانیه')){
+     reps.value='7+7+7';reps.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   if(userChanged && system==='timed' && (!reps.value||reps.value==='10'||!/^\\d+\\s*(ثانیه)?$/.test(reps.value.trim()))){
+     reps.value='30 ثانیه';reps.dispatchEvent(new Event('input',{bubbles:true}));
+   }
    let editor=tr.querySelector('.w9-special-controls');
    if(!editor){
      editor=document.createElement('div');editor.className='w9-special-controls';editor.hidden=true;
@@ -15228,6 +15234,8 @@ window.sehResetTurnstile=function(){};
    const oldMode=editor.dataset.mode||'';
    if(mode==='none'){
      editor.hidden=true;reps.hidden=false;reps.style.display='';
+     const repsChoice=touchChoiceFor(tr,'w9-reps');if(repsChoice)repsChoice.hidden=false;
+     reps.dispatchEvent(new Event('input',{bubbles:true}));
      editor.replaceChildren();editor.dataset.mode='none';return;
    }
    const defaults=mode==='three'?['7','7','7']:(mode==='stages'?['12','10','8']:['3','1','2']);
@@ -15257,8 +15265,10 @@ window.sehResetTurnstile=function(){};
      editor.querySelectorAll('.w9-special-part').forEach((input,i)=>{if(parts[i]!=null&&parts[i]!=='')input.value=parts[i];});
    }
    editor.hidden=false;reps.hidden=true;reps.style.display='none';
+   const repsChoice=touchChoiceFor(tr,'w9-reps');if(repsChoice)repsChoice.hidden=true;
    editor.querySelectorAll('.w9-special-part').forEach((input,i)=>{input.value=parts[i]||defaults[i];});
    reps.value=mode==='three'?Array.from(editor.querySelectorAll('.w9-special-part')).map(x=>x.value||'7').join('+'):(mode==='stages'?Array.from(editor.querySelectorAll('.w9-special-part')).map(x=>x.value||'12').join('/'):Array.from(editor.querySelectorAll('.w9-special-part')).map(x=>x.value||'3').join('-'));
+   reps.dispatchEvent(new Event('input',{bubbles:true}));
  }
 
  function table(){return $('workoutNineTable');}
