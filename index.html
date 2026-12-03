@@ -15531,10 +15531,28 @@ window.sehResetTurnstile=function(){};
        throw new Error('در این برنامه حرکات قدیمی بدون برچسب جلسه وجود دارد؛ برای جلوگیری از ساختن جلسه تکراری، ذخیره متوقف شد و هیچ حرکت قدیمی حذف نشد.');
      }
      const existingGroups=rowGroups(sessionRows);
+     // Map persisted groups to their physical table row using sort_order, not
+     // the compact array position. Empty rows make those indexes different.
+     const existingByRow=new Map();
+     for(const group of existingGroups){
+       const first=group[0];
+       const order=Number(first?.sort_order);
+       if(!Number.isInteger(order)||order<10||order%10!==0){
+         throw new Error('ترتیب یکی از حرکات ذخیره‌شده قابل تشخیص نیست؛ برای جلوگیری از تطبیق اشتباه، ذخیره متوقف شد.');
+       }
+       const rowIndex=(order/10)-1;
+       if(existingByRow.has(rowIndex)){
+         throw new Error('برای یک ردیف چند گروه ذخیره‌شده پیدا شد؛ برای جلوگیری از حذف یا جایگزینی حرکت اشتباه، ذخیره متوقف شد.');
+       }
+       if(group.some(item=>Math.floor((Number(item.sort_order)||0)/10)!==rowIndex+1)){
+         throw new Error('حرکات یک گروه در ردیف‌های متفاوت ثبت شده‌اند؛ ذخیره امن متوقف شد.');
+       }
+       existingByRow.set(rowIndex,group);
+     }
      const stale=[];
      const inserts=[];
      for(let i=0;i<wanted.length;i++){
-       const r=wanted[i],oldGroup=existingGroups[r.index]||[];
+       const r=wanted[i],oldGroup=existingByRow.get(r.index)||[];
        let groupKey=null;
        if(r.groupMode)groupKey=oldGroup.length&&oldGroup[0].group_key?oldGroup[0].group_key:'W9-'+Date.now().toString(36).toUpperCase()+'-'+active+'-'+r.index;
        for(let j=0;j<r.exerciseIds.length;j++){
@@ -15550,8 +15568,8 @@ window.sehResetTurnstile=function(){};
        }
        }
      const wantedByIndex=new Map(wanted.map(r=>[r.index,r]));
-     for(let rowIndex=0;rowIndex<existingGroups.length;rowIndex++){
-       const oldGroup=existingGroups[rowIndex],desired=wantedByIndex.get(rowIndex);
+     for(const [rowIndex,oldGroup] of existingByRow){
+       const desired=wantedByIndex.get(rowIndex);
        if(!desired){stale.push(...oldGroup);continue;}
        if(oldGroup.length>desired.exerciseIds.length)stale.push(...oldGroup.slice(desired.exerciseIds.length));
      }
