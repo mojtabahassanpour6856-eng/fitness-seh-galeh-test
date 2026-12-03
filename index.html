@@ -15604,6 +15604,17 @@ window.sehResetTurnstile=function(){};
  }
  function install(){
    const t=table();if(!t)return false;
+   // Always mount the temporary diagnostic panel during installation, not only
+   // from restore(); this makes it visible even if the session restore path has not run.
+   let diagnostic=document.getElementById('sehWorkoutRepsDiag');
+   if(!diagnostic){
+     diagnostic=document.createElement('pre');diagnostic.id='sehWorkoutRepsDiag';
+     diagnostic.style.cssText='display:block!important;visibility:visible!important;white-space:pre-wrap;direction:rtl;text-align:right;background:#fff0a8;color:#352600;border:2px solid #9b7415;border-radius:10px;padding:12px;margin:12px 0;font:13px/1.9 sans-serif;min-height:44px;max-height:300px;overflow:auto;position:relative;z-index:20';
+     diagnostic.textContent='عیب‌یابی موقت تکرار: پنل فعال است؛ منتظر ثبت وضعیت جلسه…';
+   }
+   const sessionCards=$('sehWorkoutSessionCards');
+   if(sessionCards)sessionCards.insertAdjacentElement('afterend',diagnostic);
+   else t.insertAdjacentElement('beforebegin',diagnostic);
    let box=$('sehWorkoutSessionCards');
    if(!box){box=document.createElement('div');box.id='sehWorkoutSessionCards';box.setAttribute('aria-label','انتخاب جلسه تمرینی');t.closest('.workout-nine-table-wrap')?.insertAdjacentElement('beforebegin',box);}
    checkClient();ensureDay();renderTabs();updateButton();
