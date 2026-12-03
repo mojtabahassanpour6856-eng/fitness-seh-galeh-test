@@ -15278,10 +15278,17 @@ window.sehResetTurnstile=function(){};
    return tr.querySelector('.seh-touch-choice-select[aria-label="'+labels[cls]+'"]');
  }
  function getField(tr,cls){
-   // The original input is the single source of truth. The visible select is
-   // only a UI proxy and must never override the value used for saving.
    const input=tr.querySelector('.'+cls);
-   return input?String(input.value??''):'';
+   if(!input)return '';
+   // On touch devices the visible select is the control the coach actually edits.
+   // Treat its selected value as authoritative when visible, then mirror it into
+   // the hidden source input so draft capture and database writes cannot diverge.
+   const choice=touchChoiceFor(tr,cls);
+   if(choice&&!choice.hidden&&choice.value!==''){
+     if(input.value!==choice.value)input.value=choice.value;
+     return String(choice.value);
+   }
+   return String(input.value??'');
  }
  function setField(tr,cls,value){
    const input=tr.querySelector('.'+cls);if(!input)return;
