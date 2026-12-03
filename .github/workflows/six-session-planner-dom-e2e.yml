@@ -1,0 +1,26 @@
+name: Six-session workout planner DOM E2E
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/six-session-planner-dom-e2e.yml'
+      - 'tests/six-session-planner-dom-e2e.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  planner-dom-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run six-session DOM interaction tests
+        run: node tests/six-session-planner-dom-e2e.cjs
