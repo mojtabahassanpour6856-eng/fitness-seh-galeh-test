@@ -15248,20 +15248,24 @@ window.sehResetTurnstile=function(){};
  }
 
  function table(){return $('workoutNineTable');}
+ function touchChoiceFor(tr,cls){
+   const labels={ 'w9-sets':'انتخاب تعداد ست','w9-reps':'انتخاب تعداد تکرار','w9-rest':'انتخاب استراحت به ثانیه' };
+   return tr.querySelector('.seh-touch-choice-select[aria-label="'+labels[cls]+'"]');
+ }
  function getField(tr,cls){
    const input=tr.querySelector('.'+cls);if(!input)return '';
-   // Specialized editors serialize their values into the real reps input.
-   // Ignore the legacy touch-choice proxy while that editor is active; its
-   // fixed numeric options cannot represent values such as 7+7+7 or 3-1-2.
+   // Special editors keep their structured value in the source input.
    if(cls==='w9-reps'&&tr.querySelector('.w9-special-controls:not([hidden])'))return input.value;
-   const next=input.nextElementSibling;
-   return next&&next.classList.contains('seh-touch-choice-select')?next.value:input.value;
+   // The special editor may sit between the source input and its touch dropdown.
+   const choice=touchChoiceFor(tr,cls);
+   return choice?choice.value:input.value;
  }
  function setField(tr,cls,value){
    const input=tr.querySelector('.'+cls);if(!input)return;
-   input.value=String(value??'');
-   const next=input.nextElementSibling;
-   if(next&&next.classList.contains('seh-touch-choice-select')){const v=String(value??'');if(!Array.from(next.options).some(o=>o.value===v)){const option=document.createElement('option');option.value=v;option.textContent=v;next.appendChild(option);}next.value=v;}
+   const v=String(value??'');input.value=v;
+   // Synchronize the matching dropdown by semantic label, not sibling order.
+   const choice=touchChoiceFor(tr,cls);
+   if(choice){if(!Array.from(choice.options).some(o=>o.value===v)){const option=document.createElement('option');option.value=v;option.textContent=v;choice.appendChild(option);}choice.value=v;}
    input.dispatchEvent(new Event('input',{bubbles:true}));
    input.dispatchEvent(new Event('change',{bubbles:true}));
  }
