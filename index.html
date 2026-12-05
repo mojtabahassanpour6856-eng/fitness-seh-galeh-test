@@ -5063,6 +5063,11 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
     if(!/^\d{4}-\d{2}-\d{2}$/.test(startDate)||!Number.isFinite(Date.parse(startDate+'T00:00:00Z'))){alert('تاریخ شروع برنامه معتبر نیست. مقدار دریافت‌شده: «'+String(dateInput?.value||'خالی')+'». لطفاً تاریخ را از تقویم انتخاب کنید.');return;}
     if(dateInput && dateInput.value!==startDate)dateInput.value=startDate;
     const body={trainee_id:traineeId,title:(byId('workoutTitle')?.value||'').trim()||'برنامه تمرینی',plan_date:startDate,goal:(byId('workoutGoal')?.value||'').trim()||null,notes:(byId('workoutNotes')?.value||'').trim()||null};
+    // Prevent double taps from creating duplicate plans while a slow save is pending.
+    if(window.__sehWorkoutPlanSaving)return;
+    window.__sehWorkoutPlanSaving=true;
+    const saveButton=document.querySelector('button[onclick="saveWorkoutPlan()"]');
+    if(saveButton){saveButton.disabled=true;saveButton.dataset.originalText=saveButton.textContent;saveButton.textContent='در حال ذخیره برنامه…';}
     try{
       let savedId=ownedPlanId;
       let savedRow=null;
@@ -5092,6 +5097,10 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
         alert('برنامه تمرینی و تاریخ شروع با موفقیت ذخیره و از پاسخ پایگاه داده تأیید شد.');
       }
     }catch(e){alert('ذخیره برنامه تمرینی انجام نشد.\n'+(e.message||String(e)));}
+    finally{
+      window.__sehWorkoutPlanSaving=false;
+      if(saveButton){saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||'💾 ذخیره برنامه تمرینی';delete saveButton.dataset.originalText;}
+    }
   };
 
   window.addWorkoutExercise=async function(){
