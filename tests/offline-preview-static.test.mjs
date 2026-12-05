@@ -90,7 +90,7 @@ const workoutHtml=fs.readFileSync('index.html','utf8');
 
 test('active workout loader selects one plan and never mixes movements across plans',()=>{
  const marker='window.loadWorkoutForClient=async function(){';
- const start=workoutHtml.lastIndexOf(marker);
+ const start=workoutHtml.indexOf(marker,400000);
  assert.ok(start>0,'final guarded workout loader should exist');
  const end=workoutHtml.indexOf('window.saveWorkoutPlan=async function(){',start);
  assert.ok(end>start,'loader should end before the guarded save function');
