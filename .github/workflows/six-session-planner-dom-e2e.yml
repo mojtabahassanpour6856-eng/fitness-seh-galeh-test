@@ -1,7 +1,7 @@
 name: Six-session workout planner DOM E2E
 on:
   push:
-    branches: [main]
+    branches: [main, fix/workout-loader-isolation-20261205]
     paths:
       - 'index.html'
       - '.github/workflows/six-session-planner-dom-e2e.yml'
@@ -24,6 +24,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run six-session DOM interaction tests
         run: node tests/six-session-planner-dom-e2e.cjs
+      - name: Run mocked database persistence E2E
+        run: node tests/workout-session-persistence-dom-e2e.cjs
 
       - name: Upload DOM test diagnostics
         if: always()
