@@ -84,3 +84,53 @@ test('every root service-worker shell asset exists in the test repository',()=>{
  assert.ok(assets.length>=10,'full test app shell should include its supporting assets');
  for(const asset of assets) assert.ok(fs.existsSync(asset),`missing test shell asset: ${asset}`);
 });
+
+
+const workoutHtml=fs.readFileSync('index.html','utf8');
+
+test('active workout loader selects one plan and never mixes movements across plans',()=>{
+ const marker='window.loadWorkoutForClient=async function(){';
+ const start=workoutHtml.lastIndexOf(marker);
+ assert.ok(start>0,'final guarded workout loader should exist');
+ const end=workoutHtml.indexOf('window.saveWorkoutPlan=async function(){',start);
+ assert.ok(end>start,'loader should end before the guarded save function');
+ const loader=workoutHtml.slice(start,end);
+ assert.match(loader,/limit=10/);
+ assert.match(loader,/for\s*\(const candidate of plans\)/);
+ assert.match(loader,/workout_plan_id=eq\.\x27\+encodeURIComponent\(candidate\.id\)/);
+ assert.match(loader,/if\(candidateRows\.length\)\{plan=candidate;rows=candidateRows;break;\}/);
+ assert.match(loader,/workoutPlanOwnerId=traineeId/);
+ assert.match(loader,/requestId!==workoutRequestSeq/);
+ assert.doesNotMatch(loader,/Promise\.all\(/);
+});
+
+test('workout plan save blocks double taps and verifies the saved row',()=>{
+ const start=workoutHtml.lastIndexOf('window.saveWorkoutPlan=async function(){');
+ const end=workoutHtml.indexOf('window.addWorkoutExercise=async function(){',start);
+ assert.ok(start>0&&end>start,'final guarded workout save function should exist');
+ const save=workoutHtml.slice(start,end);
+ assert.match(save,/if\(window\.__sehWorkoutPlanSaving\)return/);
+ assert.match(save,/window\.__sehWorkoutPlanSaving=true/);
+ assert.match(save,/window\.__sehWorkoutPlanSaving=false/);
+ assert.match(save,/finally\s*\{/);
+ assert.match(save,/savedRow\.plan_date/);
+ assert.match(save,/savedRow\.trainee_id/);
+});
+
+test('session saves are scoped to one plan and one training day, verified before cleanup',()=>{
+ const start=workoutHtml.indexOf('async function validateAndSaveSession');
+ assert.ok(start>0,'session save routine should exist');
+ const end=workoutHtml.indexOf(' function install(){',start);
+ assert.ok(end>start,'session save routine should have a bounded end');
+ const save=workoutHtml.slice(start,end);
+ assert.match(save,/const sessionIndex=active/);
+ assert.match(save,/const sessionName=names\[sessionIndex\]/);
+ assert.match(save,/allRows\.filter\(r=>String\(r\.training_day\|\|''\)===sessionName\)/);
+ assert.match(save,/workout_plan_id=eq\.\x27\+encodeURIComponent\(planId\)/);
+ const verify=save.indexOf('const verifiedBeforeCleanup=await sbGet');
+ const cleanup=save.indexOf('for(const old of stale)');
+ assert.ok(verify>0&&cleanup>verify,'database read-back must happen before stale rows are deleted');
+ assert.match(save,/verifiedBeforeCleanup\.some/);
+ assert.match(save,/training_day=eq\.\x27\+encodeURIComponent\(sessionName\)/);
+ assert.match(save,/if\(saveInFlight\)/);
+});
