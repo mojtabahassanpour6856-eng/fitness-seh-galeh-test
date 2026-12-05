@@ -4986,15 +4986,23 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
     const requestId=++workoutRequestSeq;
     let loadStage='آماده‌سازی دریافت برنامه';
     if(!traineeId){currentWorkoutPlanId=null;workoutPlanOwnerId=null;workoutExercisesCache=[];setWorkoutMessage('ابتدا شاگرد را انتخاب کنید.');return;}
-    // Keep the last successful view during refresh; clear it only on trainee switch.
     if(!same(workoutPlanOwnerId,traineeId)){
       currentWorkoutPlanId=null;workoutPlanOwnerId=null;workoutExercisesCache=[];
     }
     try{
       loadStage='دریافت فهرست برنامه‌ها';
-      const plans=await sbGet('/trainee_workout_plans?trainee_id=eq.'+encodeURIComponent(traineeId)+'&select=*&order=plan_date.desc.nullslast,created_at.desc&limit=1');
+      const plans=await sbGet('/trainee_workout_plans?trainee_id=eq.'+encodeURIComponent(traineeId)+'&select=*&order=plan_date.desc.nullslast,created_at.desc&limit=10');
       if(requestId!==workoutRequestSeq||!same(currentTraineeId(),traineeId))return;
-      const plan=plans[0]||null;
+      let plan=plans[0]||null,rows=[];
+      // If a newer duplicate plan is empty, use the newest plan that actually
+      // has movements. Never merge rows from different plans.
+      for(const candidate of plans){
+        loadStage='دریافت حرکات برنامه '+String(candidate.id);
+        const candidateRows=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(candidate.id)+'&select=*&order=sort_order.asc,created_at.asc');
+        if(requestId!==workoutRequestSeq||!same(currentTraineeId(),traineeId))return;
+        if(candidateRows.length){plan=candidate;rows=candidateRows;break;}
+      }
+      const usedOlderPlan=!!(plan&&plans[0]&&!same(plan.id,plans[0].id));
       if(!plan){
         currentWorkoutPlanId=null;workoutPlanOwnerId=traineeId;workoutExercisesCache=[];
         if(byId('workoutTitle'))byId('workoutTitle').value='';
@@ -5004,11 +5012,6 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
         if(typeof window.renderWorkoutList==='function')window.renderWorkoutList([],{});else setWorkoutMessage('برای این شاگرد هنوز برنامه تمرینی ثبت نشده است.');
         return;
       }
-      // Read only the selected plan. Mixing rows from duplicate/older plans
-      // makes session editing target one plan while displaying rows from another.
-      loadStage='دریافت حرکات برنامه فعال';
-      const rows=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(plan.id)+'&select=*&order=sort_order.asc,created_at.asc');
-      if(requestId!==workoutRequestSeq||!same(currentTraineeId(),traineeId))return;
       const ids=[...new Set(rows.map(x=>x.exercise_id).filter(x=>x!=null))];
       let exercises=[];
       if(ids.length){
@@ -5023,6 +5026,16 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
       if(byId('workoutGoal'))byId('workoutGoal').value=plan.goal||'';
       if(byId('workoutNotes'))byId('workoutNotes').value=plan.notes||'';
       if(typeof window.renderWorkoutList==='function')window.renderWorkoutList(rows,names);
+      if(usedOlderPlan){
+        const box=byId('workoutList');
+        if(box){
+          let warning=byId('workoutLoadWarning');
+          if(!warning){warning=document.createElement('p');warning.id='workoutLoadWarning';warning.className='muted';box.prepend(warning);}
+          warning.textContent='⚠️ آخرین برنامه ثبت‌شده خالی بود؛ برای جلوگیری از ناپدیدشدن حرکات، آخرین برنامه دارای حرکت نمایش داده شد. هیچ برنامه یا حرکتی حذف یا ادغام نشده است.';
+        }
+      }else{
+        const warning=byId('workoutLoadWarning');if(warning)warning.remove();
+      }
     }catch(e){
       if(requestId===workoutRequestSeq&&same(currentTraineeId(),traineeId)){
         console.error('Load workout failed at '+loadStage+':',e);
