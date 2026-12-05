@@ -114,7 +114,7 @@ test('workout plan save blocks double taps and verifies the saved row',()=>{
  assert.match(save,/window\.__sehWorkoutPlanSaving=false/);
  assert.match(save,/finally\s*\{/);
  assert.match(save,/savedRow\.plan_date/);
- assert.match(save,/savedRow\.trainee_id/);
+ assert.match(save,/same\(x\.trainee_id,traineeId\)/);
 });
 
 test('session saves are scoped to one plan and one training day, verified before cleanup',()=>{
