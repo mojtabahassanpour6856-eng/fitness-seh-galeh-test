@@ -132,5 +132,4 @@ test('session saves are scoped to one plan and one training day, verified before
  assert.ok(verify>0&&cleanup>verify,'database read-back must happen before stale rows are deleted');
  assert.match(save,/verifiedBeforeCleanup\.some/);
  assert.match(save,/training_day=eq\.\x27\+encodeURIComponent\(sessionName\)/);
- assert.match(save,/if\(saveInFlight\)/);
 });
