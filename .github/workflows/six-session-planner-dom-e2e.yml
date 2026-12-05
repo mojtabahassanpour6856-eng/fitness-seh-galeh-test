@@ -7,6 +7,7 @@ on:
       - '.github/workflows/six-session-planner-dom-e2e.yml'
       - 'tests/six-session-planner-dom-e2e.cjs'
       - 'tests/workout-session-persistence-dom-e2e.cjs'
+      - 'tests/workout-session-persistence-dom-e2e.cjs'
       - 'tests/offline-preview-static.test.mjs'
   workflow_dispatch:
 permissions:
