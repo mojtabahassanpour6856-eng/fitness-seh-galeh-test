@@ -4984,32 +4984,37 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
   window.loadWorkoutForClient=async function(){
     const traineeId=currentTraineeId();
     const requestId=++workoutRequestSeq;
+    let loadStage='آماده‌سازی دریافت برنامه';
     if(!traineeId){currentWorkoutPlanId=null;workoutPlanOwnerId=null;workoutExercisesCache=[];setWorkoutMessage('ابتدا شاگرد را انتخاب کنید.');return;}
-    // Keep the current trainee's last successfully loaded plan visible while refreshing.
-    // Only clear state when switching to a different trainee.
+    // Keep the last successful view during refresh; clear it only on trainee switch.
     if(!same(workoutPlanOwnerId,traineeId)){
       currentWorkoutPlanId=null;workoutPlanOwnerId=null;workoutExercisesCache=[];
     }
     try{
-      const plans=await sbGet(`/trainee_workout_plans?trainee_id=eq.${encodeURIComponent(traineeId)}&select=*&order=plan_date.desc.nullslast,created_at.desc`);
+      loadStage='دریافت فهرست برنامه‌ها';
+      const plans=await sbGet('/trainee_workout_plans?trainee_id=eq.'+encodeURIComponent(traineeId)+'&select=*&order=plan_date.desc.nullslast,created_at.desc&limit=1');
       if(requestId!==workoutRequestSeq||!same(currentTraineeId(),traineeId))return;
       const plan=plans[0]||null;
       if(!plan){
         currentWorkoutPlanId=null;workoutPlanOwnerId=traineeId;workoutExercisesCache=[];
         if(byId('workoutTitle'))byId('workoutTitle').value='';
+        if(byId('workoutStartDate'))byId('workoutStartDate').value='';
         if(byId('workoutGoal'))byId('workoutGoal').value=currentClient?.goal||'';
         if(byId('workoutNotes'))byId('workoutNotes').value='';
         if(typeof window.renderWorkoutList==='function')window.renderWorkoutList([],{});else setWorkoutMessage('برای این شاگرد هنوز برنامه تمرینی ثبت نشده است.');
         return;
       }
-      // Recover exercises saved across accidental duplicate plans for this same trainee.
-      // Do not delete or rewrite any existing database rows.
-      const rowGroups=await Promise.all(plans.map(p=>sbGet(`/trainee_workout_exercises?workout_plan_id=eq.${encodeURIComponent(p.id)}&select=*&order=sort_order.asc,created_at.asc`)));
+      // Read only the selected plan. Mixing rows from duplicate/older plans
+      // makes session editing target one plan while displaying rows from another.
+      loadStage='دریافت حرکات برنامه فعال';
+      const rows=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(plan.id)+'&select=*&order=sort_order.asc,created_at.asc');
       if(requestId!==workoutRequestSeq||!same(currentTraineeId(),traineeId))return;
-      const rows=rowGroups.flat().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||String(a.created_at||'').localeCompare(String(b.created_at||''))||Number(a.id)-Number(b.id));
       const ids=[...new Set(rows.map(x=>x.exercise_id).filter(x=>x!=null))];
       let exercises=[];
-      if(ids.length)exercises=await sbGet(`/exercises?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,name`);
+      if(ids.length){
+        loadStage='دریافت نام حرکات';
+        exercises=await sbGet('/exercises?id=in.('+ids.map(encodeURIComponent).join(',')+')&select=id,name');
+      }
       if(requestId!==workoutRequestSeq||!same(currentTraineeId(),traineeId))return;
       const names=Object.fromEntries(exercises.map(x=>[String(x.id),x.name]));
       currentWorkoutPlanId=plan.id;workoutPlanOwnerId=traineeId;workoutExercisesCache=rows;
@@ -5020,16 +5025,15 @@ window.toggleExerciseFavorite=async function(id,value){try{await sbWrite(`/train
       if(typeof window.renderWorkoutList==='function')window.renderWorkoutList(rows,names);
     }catch(e){
       if(requestId===workoutRequestSeq&&same(currentTraineeId(),traineeId)){
-        console.error('Load workout failed:',e);
-        // Never replace a previously rendered workout with an empty/error panel
-        // after a transient refresh failure; the database rows are not deleted here.
+        console.error('Load workout failed at '+loadStage+':',e);
+        const detail=String(e?.message||e||'خطای نامشخص').slice(0,220);
         const box=byId('workoutList');
         if((workoutExercisesCache||[]).length && box){
           let warning=byId('workoutLoadWarning');
           if(!warning){warning=document.createElement('p');warning.id='workoutLoadWarning';warning.className='muted';box.prepend(warning);}
-          warning.textContent='⚠️ تازه‌سازی فهرست کامل نشد؛ حرکات قبلی نگه داشته شده‌اند. اتصال را بررسی کنید و دوباره تازه‌سازی کنید.';
+          warning.textContent='⚠️ تازه‌سازی در مرحله «'+loadStage+'» کامل نشد؛ فهرست قبلی حفظ شده است. '+detail;
         }else{
-          setWorkoutMessage('دریافت برنامه تمرینی انجام نشد؛ این خطا به‌تنهایی به معنی حذف حرکات نیست. اتصال و مجوزهای دیتابیس را بررسی کنید.');
+          setWorkoutMessage('دریافت برنامه در مرحله «'+loadStage+'» ناموفق بود. '+detail+'؛ اطلاعات ذخیره‌شده حذف نشده‌اند.');
         }
       }
     }
