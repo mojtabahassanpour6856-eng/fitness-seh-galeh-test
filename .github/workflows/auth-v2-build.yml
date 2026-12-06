@@ -32,7 +32,7 @@ jobs:
           cache: npm
           cache-dependency-path: auth-v2/package-lock.json
       - name: Install locked dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
       - name: TypeScript check
         run: npm run lint
       - name: Vite production build
