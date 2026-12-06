@@ -1,0 +1,118 @@
+import type {AuthServiceAdapter, CoachLoginPayload, TraineeLoginPayload} from '../types/auth';
+import {normalizeDigits, normalizeIranianMobile} from '../utils/validation';
+
+type SupabaseResult<T> = {data: T; error: {message?: string} | null};
+type AuthUser = {id: string; email?: string | null};
+type AuthWindow = Window & {
+  AUTH_SUPABASE?: {
+    auth?: {
+      setSession: (tokens: {access_token: string; refresh_token: string}) => Promise<SupabaseResult<unknown>>;
+      getSession: () => Promise<SupabaseResult<{session?: {user?: AuthUser} | null}>>;
+    };
+  };
+  sehTraineeSignInWithPassword?: (phone: string, password: string) => Promise<SupabaseResult<{user: AuthUser; session: {access_token: string; refresh_token: string}}>>;
+  finishLogin?: (user: AuthUser) => Promise<unknown> | unknown;
+  __sehCoachLoginDiagnostics?: {stage?: string; lastError?: string};
+};
+
+function host(): AuthWindow {
+  if (typeof window === 'undefined') throw new Error('محیط ورود برنامه اصلی در دسترس نیست.');
+  return window as AuthWindow;
+}
+
+function assertDashboardVisible(role: 'coach' | 'trainee') {
+  const authScreen = document.getElementById('authScreen');
+  const style = authScreen ? getComputedStyle(authScreen) : null;
+  const isHidden = !authScreen || style?.display === 'none' || authScreen.hidden;
+  if (!isHidden || document.body.classList.contains('locked')) {
+    throw new Error(role === 'coach'
+      ? 'ورود مربی تأیید شد اما انتقال به پنل کامل نشد. صفحه را تازه‌سازی کنید.'
+      : 'ورود انجام شد اما تکمیل پروفایل و انتقال به پنل شاگرد کامل نشد.');
+  }
+}
+
+async function loginTrainee({mobile, password}: TraineeLoginPayload): Promise<void> {
+  const w = host();
+  if (!w.AUTH_SUPABASE?.auth?.setSession || !w.AUTH_SUPABASE.auth.getSession) {
+    throw new Error('اتصال امن ورود آماده نیست؛ صفحه را تازه‌سازی کنید.');
+  }
+  if (typeof w.sehTraineeSignInWithPassword !== 'function' || typeof w.finishLogin !== 'function') {
+    throw new Error('سرویس ورود شاگرد در نسخه اصلی بارگذاری نشده است.');
+  }
+
+  const phone = normalizeIranianMobile(normalizeDigits(mobile));
+  const signed = await w.sehTraineeSignInWithPassword(phone, password);
+  if (signed.error) throw new Error(signed.error.message || 'شماره موبایل یا رمز عبور نادرست است.');
+  const user = signed.data?.user;
+  const session = signed.data?.session;
+  if (!user?.id || !session?.access_token || !session?.refresh_token) {
+    throw new Error('ورود انجام شد اما نشست امن شاگرد دریافت نشد.');
+  }
+
+  const saved = await w.AUTH_SUPABASE.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  });
+  if (saved.error) throw new Error(saved.error.message || 'ذخیره نشست ورود شاگرد ناموفق بود.');
+
+  const verified = await w.AUTH_SUPABASE.auth.getSession();
+  if (verified.error || verified.data?.session?.user?.id !== user.id) {
+    throw new Error('نشست ورود شاگرد تأیید نشد؛ دوباره تلاش کنید.');
+  }
+
+  await w.finishLogin(user);
+  assertDashboardVisible('trainee');
+}
+
+async function loginCoach({email, password}: CoachLoginPayload): Promise<void> {
+  const w = host();
+  const emailInput = document.getElementById('loginEmail') as HTMLInputElement | null;
+  const passwordInput = document.getElementById('loginPassword') as HTMLInputElement | null;
+  const legacyButton = document.querySelector('#coachLoginBox button') as HTMLButtonElement | null;
+  if (!emailInput || !passwordInput || !legacyButton) {
+    throw new Error('درگاه اصلی ورود مربی در صفحه پیدا نشد.');
+  }
+
+  // Route through the existing V22 click owner; do not duplicate its auth logic.
+  emailInput.value = normalizeDigits(email).trim().toLowerCase();
+  passwordInput.value = password;
+  const diagnostics = w.__sehCoachLoginDiagnostics;
+  if (diagnostics) { diagnostics.stage = 'ready'; diagnostics.lastError = undefined; }
+
+  await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('seh:coach-login-complete', onSuccess);
+      window.clearInterval(poll);
+      window.clearTimeout(timeout);
+      error ? reject(error) : resolve();
+    };
+    const onSuccess = () => finish();
+    window.addEventListener('seh:coach-login-complete', onSuccess, {once: true});
+    const poll = window.setInterval(() => {
+      if (diagnostics?.stage === 'error') {
+        finish(new Error(diagnostics.lastError || 'ورود مربی ناموفق بود.'));
+      }
+    }, 150);
+    const timeout = window.setTimeout(() => finish(new Error('پاسخ درگاه ورود مربی دریافت نشد؛ دوباره تلاش کنید.')), 25000);
+    legacyButton.click();
+  });
+  assertDashboardVisible('coach');
+}
+
+// Registration remains blocked until the real legacy membership-request contract is mapped.
+export const mirrorAuthAdapter: AuthServiceAdapter = {
+  loginTrainee,
+  loginCoach,
+  async registerTrainee() {
+    throw new Error('ثبت‌نام جدید هنوز به گردش‌کار واقعی تأیید عضویت متصل نشده است.');
+  },
+  async requestTraineeRecovery() {
+    throw new Error('برای بازیابی رمز از رابط اختصاصی بازیابی استفاده کنید.');
+  },
+  async completeTraineeRecovery() {
+    throw new Error('برای بازیابی رمز از رابط اختصاصی بازیابی استفاده کنید.');
+  },
+};
