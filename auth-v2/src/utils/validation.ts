@@ -4,3 +4,8 @@ export function validateIranianMobile(input:string):string|null{return /^09\d{9}
 export function validatePassword(input:string,min=6):string|null{return !input?'لطفاً رمز عبور را وارد کنید.':input.length<min?'رمز عبور باید حداقل '+min+' کاراکتر باشد.':null;}
 export function validateConfirmPassword(a:string,b:string):string|null{return !b?'لطفاً تکرار رمز عبور را وارد کنید.':a!==b?'رمز عبور و تکرار آن مطابقت ندارند.':null;}
 export function validateRecoveryCode(input:string):string|null{return /^\d{4}$/.test(normalizeDigits(input).replace(/\s/g,''))?null:'کد بازیابی باید دقیقاً ۴ رقم باشد.';}
+export function validateEmail(input:string):string|null{return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.trim())?null:'لطفاً ایمیل معتبر وارد کنید.';}
+export function validateFullName(input:string):string|null{const value=input.trim().replace(/\s+/g,' ');return value.length>=3&&value.length<=80?null:'نام و نام خانوادگی باید بین ۳ تا ۸۰ کاراکتر باشد.';}
+export function validateAge(input:string):string|null{const n=Number(normalizeDigits(input));return Number.isInteger(n)&&n>=12&&n<=100?null:'سن باید عددی بین ۱۲ تا ۱۰۰ باشد.';}
+export function validateHeightCm(input:string):string|null{const n=Number(normalizeDigits(input));return Number.isFinite(n)&&n>=100&&n<=250?null:'قد باید بین ۱۰۰ تا ۲۵۰ سانتی‌متر باشد.';}
+export function validateWeightKg(input:string):string|null{const n=Number(normalizeDigits(input));return Number.isFinite(n)&&n>=30&&n<=300?null:'وزن باید بین ۳۰ تا ۳۰۰ کیلوگرم باشد.';}
