@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v29';
+const SHELL_CACHE_NAME = 'seh-shell-v30';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
@@ -62,7 +62,7 @@ const SHELL_ASSET_PATHS = new Set(SHELL_ASSETS);
 const APP_SCOPE = new URL(self.registration.scope);
 const APP_ROOT_PATH = APP_SCOPE.pathname;
 const INDEX_URL = new URL('index.html', APP_SCOPE).href;
-const NAVIGATION_FALLBACK_DELAY_MS = 800;
+// Prefer the current network shell; use the cached shell only when offline.
 
 function isInAppScope(url) {
   return url.origin === APP_SCOPE.origin && url.pathname.startsWith(APP_ROOT_PATH);
@@ -121,24 +121,17 @@ self.addEventListener('activate', function (event) {
 
 async function serveNavigation(request) {
   const cachedShell = caches.open(SHELL_CACHE_NAME).then(cache => cache.match(INDEX_URL));
-  const network = fetch(request).then(async response => {
-    if (response && !response.ok) {
-      return await cachedShell || response;
-    }
+  try {
+    // Do not race a possibly stale cached HTML shell against a slow network.
+    // A cached shell is an offline fallback only, preventing old app cards/auth
+    // markup from flashing before the current Auth V2 entry initializes.
+    const response = await fetch(request, { cache: 'no-store' });
     if (response && response.ok && response.type !== 'opaque') {
       const cache = await caches.open(SHELL_CACHE_NAME);
       await cache.put(INDEX_URL, response.clone());
     }
-    return response;
-  });
-
-  const delayedCache = new Promise(resolve => {
-    setTimeout(() => resolve(null), NAVIGATION_FALLBACK_DELAY_MS);
-  }).then(async () => await cachedShell);
-
-  try {
-    const response = await Promise.race([network, delayedCache]);
-    return response || await network;
+    if (response && response.ok) return response;
+    return await cachedShell || response;
   } catch (_) {
     return await cachedShell || Response.error();
   }
