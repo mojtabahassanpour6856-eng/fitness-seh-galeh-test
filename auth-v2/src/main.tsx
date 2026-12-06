@@ -24,6 +24,10 @@ function createLegacyCoachBridge(authScreen: HTMLElement): void {
   authScreen.appendChild(bridge);
 }
 
+function stylesheetUrl(): string {
+  return new URL(authCssUrl, import.meta.url).href;
+}
+
 function mountIntoExistingAuthScreen(): boolean {
   const authScreen = document.getElementById('authScreen');
   if (!authScreen) return false;
@@ -40,7 +44,7 @@ function mountIntoExistingAuthScreen(): boolean {
   const shadow = host.attachShadow({mode:'open'});
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = authCssUrl;
+  css.href = stylesheetUrl();
   shadow.appendChild(css);
   const mountPoint = document.createElement('div');
   mountPoint.id = 'root';
@@ -59,7 +63,7 @@ function mountStandalone(): void {
   mountPoint.setAttribute('data-seh-mounted','true');
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = authCssUrl;
+  css.href = stylesheetUrl();
   document.head.appendChild(css);
   createRoot(mountPoint).render(<App />);
 }
