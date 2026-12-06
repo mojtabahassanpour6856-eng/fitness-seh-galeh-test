@@ -47,6 +47,9 @@ function mountIntoExistingAuthScreen(): boolean {
   mountPoint.style.cssText = 'min-height:100dvh;width:100%;';
   shadow.appendChild(mountPoint);
   createRoot(mountPoint).render(<App />);
+  authScreen.dataset.sehReady = 'true';
+  document.getElementById('seh-auth-first-paint-guard')?.remove();
+  authScreen.style.visibility = 'visible';
   return true;
 }
 
