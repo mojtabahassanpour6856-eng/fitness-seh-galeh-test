@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // The bundle is loaded from the existing app shell; keep asset URLs rooted at its fixed mirror path.
+    base: './auth-v2/dist/',
     plugins: [
       react(),
       tailwindcss(),
