@@ -148,6 +148,15 @@ jobs:
             await host.waitFor({ state: 'attached', timeout: 30000 });
             await host.locator('h1').filter({ hasText: 'باشگاه فیتنس سه‌قلعه' }).waitFor({ state: 'visible', timeout: 20000 });
 
+            await page.waitForFunction(() => {
+              const host = document.querySelector('#seh-auth-v2-host');
+              const root = host && host.shadowRoot;
+              const css = root && root.querySelector('link[rel="stylesheet"]');
+              const images = root ? Array.from(root.querySelectorAll('img')) : [];
+              return !!(css && css.sheet && images.length >= 2 &&
+                images.every(img => img.complete && img.naturalWidth > 0));
+            }, { timeout: 25000 });
+
             const assetState = await host.evaluate(el => {
               const root = el.shadowRoot;
               const css = root && root.querySelector('link[rel="stylesheet"]');
