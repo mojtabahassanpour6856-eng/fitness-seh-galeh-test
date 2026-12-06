@@ -2,6 +2,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import authCssUrl from './index.css?url';
 
+// Embedded Auth V2 entry: stylesheet and media resolve relative to this bundle.
 const HOST_ID = 'seh-auth-v2-host';
 const BRIDGE_ID = 'seh-auth-v2-legacy-bridge';
 type AuthHostWindow = Window & {__sehAuthRedesignConnected?: boolean};
