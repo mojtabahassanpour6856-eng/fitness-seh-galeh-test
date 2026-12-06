@@ -1,0 +1,110 @@
+name: Import Auth V2 source (test branch only)
+
+on:
+  push:
+    branches:
+      - integration/auth-v2-ui-isolated-20261206
+    paths:
+      - 'auth-v2/*.zip'
+      - '.github/workflows/auth-v2-import.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auth-v2-source-import
+  cancel-in-progress: false
+
+jobs:
+  extract-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/auth-v2-ui-isolated-20261206
+          persist-credentials: true
+
+      - name: Validate and extract uploaded archive
+        id: extract
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(find auth-v2 -maxdepth 1 -type f -iname '*.zip' -print -quit)"
+          test -n "$ZIP" || { echo "No ZIP archive found in auth-v2/" >&2; exit 1; }
+          echo "Archive: $ZIP"
+          unzip -t "$ZIP"
+          TMP="$(mktemp -d)"
+          unzip -q "$ZIP" -d "$TMP"
+          PACKAGE="$(find "$TMP" -type f -name package.json -print -quit)"
+          test -n "$PACKAGE" || { echo "package.json not found in archive" >&2; exit 1; }
+          SRC="$(dirname "$PACKAGE")"
+          for required in index.html vite.config.ts tsconfig.json src; do
+            test -e "$SRC/$required" || { echo "Missing expected source item: $required" >&2; exit 1; }
+          done
+          echo "src=$SRC" >> "$GITHUB_OUTPUT"
+          echo "Archive passed ZIP integrity and project-root checks."
+          find "$SRC" -maxdepth 4 -type f | sort | sed "s#^$SRC/##" > /tmp/auth-v2-archive-manifest.txt
+          echo "Archive contains $(wc -l < /tmp/auth-v2-archive-manifest.txt) files."
+          cat /tmp/auth-v2-archive-manifest.txt
+
+      - name: Import new files without replacing live adapters or existing bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(find auth-v2 -maxdepth 1 -type f -iname '*.zip' -print -quit)"
+          TMP="$(mktemp -d)"
+          unzip -q "$ZIP" -d "$TMP"
+          PACKAGE="$(find "$TMP" -type f -name package.json -print -quit)"
+          SRC="$(dirname "$PACKAGE")"
+          mkdir -p auth-v2
+          rsync -a --ignore-existing \
+            --exclude '/src/App.tsx' \
+            --exclude '/src/main.tsx' \
+            --exclude '/src/components/auth/TraineeRecoveryScreen.tsx' \
+            --exclude '/src/types/auth.ts' \
+            --exclude '/src/utils/validation.ts' \
+            --exclude '/src/components/ui/ActionButton.tsx' \
+            --exclude '/src/components/ui/AuthShell.tsx' \
+            --exclude '/src/components/ui/FormField.tsx' \
+            --exclude '/src/services/mirrorAuthAdapter.ts' \
+            --exclude '/src/services/mirrorRecoveryService.ts' \
+            --exclude '/README_INTEGRATION_STATUS.md' \
+            "$SRC/" auth-v2/
+          echo "Imported files (existing destination files were preserved):"
+          git status --short
+
+      - name: Verify preserved production-bridge files and required UI files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in \
+            auth-v2/src/App.tsx \
+            auth-v2/src/main.tsx \
+            auth-v2/src/services/mirrorAuthAdapter.ts \
+            auth-v2/src/services/mirrorRecoveryService.ts \
+            auth-v2/src/components/auth/TraineeRecoveryScreen.tsx \
+            auth-v2/src/components/auth/AuthLandingScreen.tsx \
+            auth-v2/src/components/auth/CoachLoginScreen.tsx \
+            auth-v2/src/components/auth/TraineeLoginScreen.tsx \
+            auth-v2/src/components/auth/TraineeRegisterScreen.tsx \
+            auth-v2/src/index.css \
+            auth-v2/package.json; do
+            test -f "$f" || { echo "Required file missing: $f" >&2; exit 1; }
+          done
+          echo "Required source files and existing mirror adapters verified."
+
+      - name: Commit imported source to test branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add auth-v2
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Import Auth V2 source while preserving mirror adapters"
+            git push origin HEAD:integration/auth-v2-ui-isolated-20261206
+          fi
