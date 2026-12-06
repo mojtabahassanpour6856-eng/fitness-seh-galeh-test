@@ -36,7 +36,7 @@ async function waitForTraineeServices(w: AuthWindow): Promise<void> {
   // Wait briefly for those scripts to finish before reporting a missing service.
   const deadline = Date.now() + 12000;
   while (Date.now() < deadline) {
-    if (w.AUTH_SUPABASE?.auth?.setSession && w.AUTH_SUPABASE.auth.getSession &&
+    if (w.AUTH_SUPABASE?.auth?.setSession &&
         typeof w.sehTraineeSignInWithPassword === 'function' &&
         typeof w.finishLogin === 'function') return;
     await new Promise(resolve => window.setTimeout(resolve, 200));
@@ -53,8 +53,15 @@ async function loginTrainee({mobile, password}: TraineeLoginPayload): Promise<vo
   const w = host();
   await waitForTraineeServices(w);
 
+  const auth = w.AUTH_SUPABASE?.auth;
+  const signIn = w.sehTraineeSignInWithPassword;
+  const finishLogin = w.finishLogin;
+  if (!auth || typeof signIn !== 'function' || typeof finishLogin !== 'function') {
+    throw new Error('سرویس ورود شاگرد پس از انتظار آماده نشد؛ صفحه را تازه‌سازی کنید.');
+  }
+
   const phone = normalizeIranianMobile(normalizeDigits(mobile));
-  const signed = await w.sehTraineeSignInWithPassword(phone, password);
+  const signed = await signIn(phone, password);
   if (signed.error) throw new Error(signed.error.message || 'شماره موبایل یا رمز عبور نادرست است.');
   const user = signed.data?.user;
   const session = signed.data?.session;
@@ -62,18 +69,18 @@ async function loginTrainee({mobile, password}: TraineeLoginPayload): Promise<vo
     throw new Error('ورود انجام شد اما نشست امن شاگرد دریافت نشد.');
   }
 
-  const saved = await w.AUTH_SUPABASE.auth.setSession({
+  const saved = await auth.setSession({
     access_token: session.access_token,
     refresh_token: session.refresh_token,
   });
   if (saved.error) throw new Error(saved.error.message || 'ذخیره نشست ورود شاگرد ناموفق بود.');
 
-  const verified = await w.AUTH_SUPABASE.auth.getSession();
+  const verified = await auth.getSession();
   if (verified.error || verified.data?.session?.user?.id !== user.id) {
     throw new Error('نشست ورود شاگرد تأیید نشد؛ دوباره تلاش کنید.');
   }
 
-  await w.finishLogin(user);
+  await finishLogin(user);
   assertDashboardVisible('trainee');
 }
 
