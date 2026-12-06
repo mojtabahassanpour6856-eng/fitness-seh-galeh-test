@@ -62,6 +62,8 @@ jobs:
           test -n "$JS" && test -n "$CSS"
           grep -Fq "seh-auth-v2-host" "$JS"
           grep -Fq "AUTH_SUPABASE" "$JS"
+          grep -Fq "./auth-v2/dist/assets/" "$JS"
+          grep -Fq "url(./auth-v2/dist/assets/" "$CSS"
           echo 'Generated app HTML:'
           cat auth-v2/dist/index.html
           echo "JS: $JS"
