@@ -31,14 +31,27 @@ function assertDashboardVisible(role: 'coach' | 'trainee') {
   }
 }
 
+async function waitForTraineeServices(w: AuthWindow): Promise<void> {
+  // The legacy host publishes its trainee auth helpers from inline scripts.
+  // Wait briefly for those scripts to finish before reporting a missing service.
+  const deadline = Date.now() + 12000;
+  while (Date.now() < deadline) {
+    if (w.AUTH_SUPABASE?.auth?.setSession && w.AUTH_SUPABASE.auth.getSession &&
+        typeof w.sehTraineeSignInWithPassword === 'function' &&
+        typeof w.finishLogin === 'function') return;
+    await new Promise(resolve => window.setTimeout(resolve, 200));
+  }
+  const missing = [
+    !w.AUTH_SUPABASE?.auth?.setSession ? 'اتصال امن' : '',
+    typeof w.sehTraineeSignInWithPassword !== 'function' ? 'احراز هویت شماره و رمز' : '',
+    typeof w.finishLogin !== 'function' ? 'تکمیل ورود و پروفایل' : '',
+  ].filter(Boolean).join('، ');
+  throw new Error('بخش‌های لازم ورود شاگرد بارگذاری نشدند: ' + missing + '. صفحه را تازه‌سازی کنید.');
+}
+
 async function loginTrainee({mobile, password}: TraineeLoginPayload): Promise<void> {
   const w = host();
-  if (!w.AUTH_SUPABASE?.auth?.setSession || !w.AUTH_SUPABASE.auth.getSession) {
-    throw new Error('اتصال امن ورود آماده نیست؛ صفحه را تازه‌سازی کنید.');
-  }
-  if (typeof w.sehTraineeSignInWithPassword !== 'function' || typeof w.finishLogin !== 'function') {
-    throw new Error('سرویس ورود شاگرد در نسخه اصلی بارگذاری نشده است.');
-  }
+  await waitForTraineeServices(w);
 
   const phone = normalizeIranianMobile(normalizeDigits(mobile));
   const signed = await w.sehTraineeSignInWithPassword(phone, password);
