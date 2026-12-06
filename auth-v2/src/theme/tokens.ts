@@ -1,6 +1,9 @@
 import traineeEntryImage from '../assets/images/trainee_entry_1796475961687.jpg';
 import coachEntryImage from '../assets/images/coach_entry_1796475961756.jpg';
 
+// Resolve imported assets against this module's emitted bundle URL, not the host app URL.
+const assetUrl = (asset: string) => new URL(asset, import.meta.url).href;
+
 export const THEME_TOKENS = {
   brand: {
     nameFa: 'باشگاه فیتنس سه‌قلعه',
@@ -26,7 +29,7 @@ export const THEME_TOKENS = {
     successSurface: 'rgba(212, 175, 55, 0.08)',
   },
   assets: {
-    traineeEntryImage,
-    coachEntryImage,
+    traineeEntryImage: assetUrl(traineeEntryImage),
+    coachEntryImage: assetUrl(coachEntryImage),
   },
 } as const;
