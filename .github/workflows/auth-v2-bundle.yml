@@ -51,7 +51,7 @@ jobs:
           test -n "$JS" && test -n "$CSS"
           sed -i 's#`/assets/#`./auth-v2/dist/assets/#g' "$JS"
           sed -i 's#url(/assets/#url(./auth-v2/dist/assets/#g' "$CSS"
-          sed -E -i 's#\\./auth-v2/dist/assets/index-[^`]+\\.css#./auth-v2/dist/auth-v2.css#g' "$JS"
+          sed -E -i 's#\./auth-v2/dist/assets/index-[^`]+\.css#./auth-v2/dist/auth-v2.css#g' "$JS"
           cp "$JS" auth-v2/dist/auth-v2.js
           cp "$CSS" auth-v2/dist/auth-v2.css
           echo "Rewrote embedded asset URLs in $JS and $CSS"
