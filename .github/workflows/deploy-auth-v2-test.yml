@@ -1,0 +1,189 @@
+name: Deploy Auth V2 isolated test mirror
+
+on:
+  push:
+    branches:
+      - integration/auth-v2-ui-isolated-20261206
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'auth-v2/dist/**'
+      - '.github/workflows/deploy-auth-v2-test.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: auth-v2-pages-test
+  cancel-in-progress: false
+
+jobs:
+  deploy-and-smoke-test:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated Auth V2 branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/auth-v2-ui-isolated-20261206
+
+      - name: Validate isolated Auth V2 integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s auth-v2/dist/assets/auth-v2.js
+          test -s auth-v2/dist/assets/index-DoiQ6-IA.css
+          grep -Fq 'auth-v2/dist/assets/auth-v2.js' index.html
+          if grep -Fq 'connected-auth.js?v=20261125-fallback-guard-v1' index.html; then
+            echo "::error::Legacy connected-auth loader is still active in host HTML."
+            exit 1
+          fi
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v29'" sw.js
+          grep -Fq 'auth-v2/dist/assets/auth-v2.js' sw.js
+          grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
+          grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
+          echo "PASS: Auth V2 entry, stylesheet, role images and cache contract are present."
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload isolated test app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if gh api "repos/$GH_REPOSITORY/actions/runs/$GH_RUN_ID/artifacts" --jq '.artifacts[]? | select(.name == "github-pages" and .expired == false) | .id' | grep -q .; then
+              echo "Pages artifact is visible."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact did not become visible within 60 seconds."
+          exit 1
+
+      - name: Deploy isolated test mirror
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Verify published Auth V2 files
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch_check() {
+            local path="$1"
+            local output
+            output="$(mktemp)"
+            local status
+            status="$(curl --silent --show-error --location --max-time 30 --output "$output" --write-out '%{http_code}' "${PAGES_URL}${path}" || true)"
+            if [ "$status" != "200" ]; then
+              echo "::error::${path} returned HTTP ${status:-no response}"
+              cat "$output" || true
+              exit 1
+            fi
+            echo "$output"
+          }
+          html_file="$(fetch_check '')"
+          grep -Fq '<title>فیتنس سه‌قلعه</title>' "$html_file"
+          grep -Fq 'auth-v2/dist/assets/auth-v2.js' "$html_file"
+          if grep -Fq 'connected-auth.js?v=20261125-fallback-guard-v1' "$html_file"; then
+            echo "::error::Published HTML still references the legacy auth loader."
+            exit 1
+          fi
+          rm -f "$html_file"
+          for asset in \
+            'auth-v2/dist/assets/auth-v2.js' \
+            'auth-v2/dist/assets/index-DoiQ6-IA.css' \
+            'auth-v2/dist/assets/coach_entry_1796475961756-DmgxjdzQ.jpg' \
+            'auth-v2/dist/assets/trainee_entry_1796475961687-Dfi2GZ6U.jpg'; do
+            f="$(fetch_check "$asset")"
+            rm -f "$f"
+          done
+          sw_file="$(fetch_check 'sw.js')"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v29'" "$sw_file"
+          rm -f "$sw_file"
+          echo "PASS: deployed HTML, Auth V2 bundle, CSS, images and service worker are reachable."
+
+      - name: Install browser smoke-test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run Auth V2 browser smoke test (no real login)
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
+            const errors = [];
+            const failedAssets = [];
+            page.on('pageerror', error => errors.push(error.message));
+            page.on('response', response => {
+              if (response.status() >= 400 && /auth-v2\/dist\/assets\//.test(response.url())) {
+                failedAssets.push(response.status() + ' ' + response.url());
+              }
+            });
+
+            await page.goto(process.env.PAGES_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+            const host = page.locator('#seh-auth-v2-host');
+            await host.waitFor({ state: 'attached', timeout: 30000 });
+            await host.locator('h1').filter({ hasText: 'باشگاه فیتنس سه‌قلعه' }).waitFor({ state: 'visible', timeout: 20000 });
+
+            const assetState = await host.evaluate(el => {
+              const root = el.shadowRoot;
+              const css = root && root.querySelector('link[rel="stylesheet"]');
+              const images = root ? Array.from(root.querySelectorAll('img')).map(img => ({
+                alt: img.alt, loaded: img.complete && img.naturalWidth > 0, width: img.naturalWidth
+              })) : [];
+              return {
+                shadowRoot: !!root,
+                cssHref: css && css.href,
+                cssLoaded: !!(css && css.sheet),
+                images
+              };
+            });
+            if (!assetState.shadowRoot || !assetState.cssLoaded) throw new Error('Auth V2 Shadow DOM stylesheet did not load: ' + JSON.stringify(assetState));
+            if (assetState.images.length < 2 || assetState.images.some(img => !img.loaded)) throw new Error('Auth V2 role images failed: ' + JSON.stringify(assetState.images));
+
+            await host.getByRole('button', { name: /ورود شاگردان/ }).click();
+            await host.getByRole('heading', { name: 'ورود شاگردان' }).waitFor({ state: 'visible' });
+            await host.getByRole('button', { name: /فراموشی رمز عبور/ }).click();
+            await host.getByRole('heading', { name: 'فراموشی رمز عبور' }).waitFor({ state: 'visible' });
+            await host.getByRole('button', { name: /بازگشت به ورود شاگردان/ }).click();
+            await host.getByRole('heading', { name: 'ورود شاگردان' }).waitFor({ state: 'visible' });
+            await host.getByRole('button', { name: /بازگشت به صفحه اصلی ورود/ }).click();
+            await host.getByRole('button', { name: /ورود مربیان/ }).click();
+            await host.getByRole('heading', { name: 'ورود مربیان' }).waitFor({ state: 'visible' });
+
+            const overflow = await page.evaluate(() => ({
+              width: document.documentElement.clientWidth,
+              scrollWidth: document.documentElement.scrollWidth
+            }));
+            if (overflow.scrollWidth > overflow.width + 1) throw new Error('Horizontal page overflow at 375px: ' + JSON.stringify(overflow));
+            if (failedAssets.length) throw new Error('Auth V2 asset requests failed: ' + failedAssets.join('; '));
+            if (errors.length) throw new Error('Browser runtime errors: ' + errors.join('; '));
+
+            console.log('PASS: landing, trainee login, recovery navigation, coach login, images, shadow CSS and 375px layout.');
+            console.log(JSON.stringify({ assetState, overflow, errors }, null, 2));
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          JS
