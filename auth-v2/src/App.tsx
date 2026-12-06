@@ -39,8 +39,8 @@ export default function App() {
   const cfg=back();
   return <AuthShell showBack={cfg.showBack} onBack={cfg.onBack} backLabel={cfg.backLabel} maxWidthClass={screen==='landing'?'max-w-6xl':'max-w-xl'}>
     {screen==='landing'&&<AuthLandingScreen onSelectTrainee={()=>navigateTo('trainee-login')} onSelectCoach={()=>navigateTo('coach-login')} onSelectRegister={()=>navigateTo('trainee-register')}/>}
-    {screen==='trainee-login'&&<TraineeLoginScreen authService={mirrorAuthAdapter} onNavigateRegister={()=>navigateTo('trainee-register')} onNavigateRecovery={()=>navigateTo('trainee-recovery')} onBackToLanding={()=>navigateTo('landing')} onAuthenticated={()=>{}}/>}
-    {screen==='coach-login'&&<CoachLoginScreen authService={mirrorAuthAdapter} onBackToLanding={()=>navigateTo('landing')} onAuthenticated={()=>{}}/>}
+    {screen==='trainee-login'&&<TraineeLoginScreen authService={mirrorAuthAdapter} onNavigateRegister={()=>navigateTo('trainee-register')} onNavigateRecovery={()=>navigateTo('trainee-recovery')} onBackToLanding={()=>navigateTo('landing')}/>}
+    {screen==='coach-login'&&<CoachLoginScreen authService={mirrorAuthAdapter} onBackToLanding={()=>navigateTo('landing')}/>}
     {screen==='trainee-register'&&<TraineeRegisterScreen authService={mirrorAuthAdapter} onBackToLogin={()=>navigateTo('trainee-login')} onBackToLanding={()=>navigateTo('landing')}/>}
     {screen==='trainee-recovery'&&<TraineeRecoveryScreen onBackToLogin={()=>navigateTo('trainee-login')}/>}
   </AuthShell>;
