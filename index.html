@@ -12800,7 +12800,9 @@ body.workout-output.workout-compact{
   return typeof oldDash==='function'?oldDash.apply(this,arguments):undefined;
  };
  document.addEventListener('click',function(e){
-  var node=e.target&&e.target.closest&&e.target.closest('[onclick*="dashOpen(\'activity\')"],[onclick*="dashOpen(\"activity\")"]');
+  var node=e.target&&e.target.closest&&e.target.closest('[onclick*="dashOpen"]');
+  var action=node&&node.getAttribute('onclick')||'';
+  if(!/dashOpen\(\s*['"]activity['"]\s*\)/.test(action))node=null;
   if(node&&role()==='trainee'){activityView=true;[0,80,250,700].forEach(function(ms){setTimeout(isolate,ms);});}
  },true);
  if(typeof MutationObserver!=='undefined'&&document.body){
