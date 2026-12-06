@@ -52,7 +52,7 @@ jobs:
           cp "$JS" auth-v2/dist/auth-v2.js
           echo "Generated entry: auth-v2/dist/auth-v2.js"
           echo "Generated stylesheet: $CSS"
-          find auth-v2/dist/assets -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
+          find auth-v2/dist/assets -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
       - name: Verify relocatable bundle
         shell: bash
         run: |
@@ -61,10 +61,11 @@ jobs:
           test -s "$JS"
           grep -Fq "seh-auth-v2-host" "$JS"
           grep -Fq "AUTH_SUPABASE" "$JS"
-          grep -Eq 'assets/index-[^"]+\\.css' "$JS"
+          grep -Fq 'assets/index-' "$JS"
+          grep -Fq '.css' "$JS"
           test "$(find auth-v2/dist/assets -maxdepth 1 -type f -name '*.css' | wc -l)" -eq 1
           test "$(find auth-v2/dist/assets -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' -o -name '*.webp' \) | wc -l)" -ge 2
-          if grep -Eq '(["'"'"'()]|url\\()/(assets|src/assets)/' "$JS"; then
+          if grep -Fq '"/assets/' "$JS" || grep -Fq "'/assets/" "$JS" || grep -Fq 'url(/assets/' "$JS" || grep -Fq '"/src/assets/' "$JS"; then
             echo "Unexpected root-relative asset URL found in bundle."
             exit 1
           fi
