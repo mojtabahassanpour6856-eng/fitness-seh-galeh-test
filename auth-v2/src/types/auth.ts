@@ -1,0 +1,1 @@
+export type RecoveryStage='request'|'pending'|'approved'|'reset'|'completed';
