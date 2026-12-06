@@ -41,7 +41,7 @@ jobs:
         run: npm run lint
       - name: Build embedded bundle
         working-directory: auth-v2
-run: npm run build -- --base ./auth-v2/dist/
+        run: npm run build -- --base ./auth-v2/dist/
       - name: Verify bundle entry and CSS URL
         shell: bash
         run: |
