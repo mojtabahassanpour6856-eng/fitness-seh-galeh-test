@@ -1,0 +1,39 @@
+name: Auth V2 isolated checks
+
+on:
+  push:
+    branches:
+      - integration/auth-v2-ui-isolated-20261206
+    paths:
+      - 'auth-v2/**'
+      - '.github/workflows/auth-v2-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auth-v2-isolated-checks
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: auth-v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/auth-v2-ui-isolated-20261206
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: auth-v2/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npm run lint
+      - name: Vite production build
+        run: npm run build
