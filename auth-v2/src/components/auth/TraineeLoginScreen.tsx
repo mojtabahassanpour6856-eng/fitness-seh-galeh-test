@@ -62,7 +62,7 @@ export const TraineeLoginScreen: React.FC<TraineeLoginScreenProps> = ({
 
     try {
       const result = await authService.loginTrainee({mobile, password});
-      setPrototypeResult(result);
+      if (result) setPrototypeResult(result);
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : 'خطایی در ورود آزمایشی رخ داد. لطفاً دوباره تلاش کنید.'
