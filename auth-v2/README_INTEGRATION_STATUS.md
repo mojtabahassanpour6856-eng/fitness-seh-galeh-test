@@ -30,3 +30,6 @@
 5. ارائه لینک preview فقط پس از build و بررسی mount موفق.
 
 **ایمنی:** تمام تغییرات این مرحله در شاخه `integration/auth-v2-ui-isolated-20261206` مخزن test هستند. نسخه production، Supabase اصلی، Edge Functions، secrets و اطلاعات واقعی شاگردان تغییر نکرده‌اند.
+
+
+Deployment environment rule updated by repository owner on 2026-12-06; retrying isolated GitHub Pages deployment.
