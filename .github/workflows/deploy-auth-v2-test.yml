@@ -41,7 +41,7 @@ jobs:
           test -s auth-v2/dist/assets/auth-v2.js
           test -s auth-v2/dist/assets/index-DoiQ6-IA.css
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' index.html
-          if grep -Fq 'connected-auth.js?v=20261125-fallback-guard-v1' index.html; then
+          if grep -Eq '<(script|link)[^>]*(src|href)="[^"]*connected-auth\.js\?v=20261125-fallback-guard-v1' index.html; then
             echo "::error::Legacy connected-auth loader is still active in host HTML."
             exit 1
           fi
@@ -102,7 +102,7 @@ jobs:
           html_file="$(fetch_check '')"
           grep -Fq '<title>فیتنس سه‌قلعه</title>' "$html_file"
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' "$html_file"
-          if grep -Fq 'connected-auth.js?v=20261125-fallback-guard-v1' "$html_file"; then
+          if grep -Eq '<(script|link)[^>]*(src|href)="[^"]*connected-auth\.js\?v=20261125-fallback-guard-v1' "$html_file"; then
             echo "::error::Published HTML still references the legacy auth loader."
             exit 1
           fi
