@@ -58,7 +58,7 @@ export const CoachLoginScreen: React.FC<CoachLoginScreenProps> = ({
 
     try {
       const result = await authService.loginCoach({email, password});
-      setPrototypeResult(result);
+      if (result) setPrototypeResult(result);
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : 'خطایی در ورود مربی رخ داد. لطفاً دوباره تلاش کنید.'
