@@ -140,7 +140,7 @@ jobs:
               // These two pre-existing host-dashboard errors are outside Auth V2;
               // keep the smoke test focused on the isolated auth surface.
               if (/addProfileBasicFields is not defined|Failed to execute 'insertBefore'/.test(error.message)) return;
-              errors.push(error.message);
+              errors.push({ message: error.message, stack: error.stack || null });
             });
             page.on('response', response => {
               if (response.status() >= 400 && /auth-v2\/dist\/assets\//.test(response.url())) {
@@ -194,7 +194,7 @@ jobs:
             }));
             if (overflow.scrollWidth > overflow.width + 1) throw new Error('Horizontal page overflow at 375px: ' + JSON.stringify(overflow));
             if (failedAssets.length) throw new Error('Auth V2 asset requests failed: ' + failedAssets.join('; '));
-            if (errors.length) throw new Error('Browser runtime errors: ' + errors.join('; '));
+            if (errors.length) throw new Error('Browser runtime errors with stack traces: ' + JSON.stringify(errors, null, 2));
 
             console.log('PASS: landing, trainee login, recovery navigation, coach login, images, shadow CSS and 375px layout.');
             console.log(JSON.stringify({ assetState, overflow, errors }, null, 2));
