@@ -205,13 +205,34 @@ jobs:
 
             await host.getByRole('button', { name: /ورود شاگردان/ }).click();
             await host.getByRole('heading', { name: 'ورود شاگردان' }).waitFor({ state: 'visible' });
+            const traineeCardStyle = await host.evaluate(el => {
+              const card = el.shadowRoot.querySelector('form')?.parentElement;
+              const s = card && getComputedStyle(card);
+              return s ? { borderWidth: s.borderTopWidth, borderStyle: s.borderTopStyle, radius: s.borderRadius } : null;
+            });
+            if (!traineeCardStyle || traineeCardStyle.borderWidth !== '1px' || traineeCardStyle.borderStyle !== 'solid')
+              throw new Error('Trainee login card frame missing: ' + JSON.stringify(traineeCardStyle));
             await host.getByRole('button', { name: /فراموشی رمز عبور/ }).click();
             await host.getByRole('heading', { name: 'فراموشی رمز عبور' }).waitFor({ state: 'visible' });
+            const recoveryCardStyle = await host.evaluate(el => {
+              const card = el.shadowRoot.querySelector('form')?.parentElement;
+              const s = card && getComputedStyle(card);
+              return s ? { borderWidth: s.borderTopWidth, borderStyle: s.borderTopStyle, radius: s.borderRadius } : null;
+            });
+            if (!recoveryCardStyle || recoveryCardStyle.borderWidth !== '1px' || recoveryCardStyle.borderStyle !== 'solid')
+              throw new Error('Recovery card frame missing: ' + JSON.stringify(recoveryCardStyle));
             await host.getByRole('button', { name: /بازگشت به ورود شاگردان/ }).click();
             await host.getByRole('heading', { name: 'ورود شاگردان' }).waitFor({ state: 'visible' });
             await host.getByRole('button', { name: /بازگشت به صفحه اصلی ورود/ }).click();
             await host.getByRole('button', { name: /ورود مربیان/ }).click();
             await host.getByRole('heading', { name: 'ورود مربیان' }).waitFor({ state: 'visible' });
+            const coachCardStyle = await host.evaluate(el => {
+              const card = el.shadowRoot.querySelector('form')?.parentElement;
+              const s = card && getComputedStyle(card);
+              return s ? { borderWidth: s.borderTopWidth, borderStyle: s.borderTopStyle, radius: s.borderRadius } : null;
+            });
+            if (!coachCardStyle || coachCardStyle.borderWidth !== '1px' || coachCardStyle.borderStyle !== 'solid')
+              throw new Error('Coach login card frame missing: ' + JSON.stringify(coachCardStyle));
 
             const overflow = await page.evaluate(() => ({
               width: document.documentElement.clientWidth,
