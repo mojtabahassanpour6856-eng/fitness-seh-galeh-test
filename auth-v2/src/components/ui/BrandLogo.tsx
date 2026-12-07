@@ -29,7 +29,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           src={THEME_TOKENS.assets.brandIcon}
           alt=""
           className={`w-full h-full object-contain ${size === 'lg' ? 'p-0.5' : 'p-1.5'}`}
-          style={size === 'lg' ? { transform: 'scale(1.3)' } : undefined}
+          style={size === 'lg' ? { transform: 'scale(1.75)' } : undefined}
           draggable={false}
         />
       </div>
