@@ -49,7 +49,7 @@ jobs:
             echo "::error::Legacy connected-auth loader is still active in host HTML."
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v38'" sw.js
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v39'" sw.js
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' sw.js
           grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
@@ -116,14 +116,20 @@ jobs:
           css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
           for asset in \
             'auth-v2/dist/assets/auth-v2.js' \
-            "$css_asset" \
-            'auth-v2/dist/assets/coach_entry_1796475961756-DmgxjdzQ.jpg' \
-            'auth-v2/dist/assets/trainee_entry_1796475961687-Dfi2GZ6U.jpg'; do
+            "$css_asset"; do
             f="$(fetch_check "$asset")"
             rm -f "$f"
           done
+          # Verify each generated image and icon using the current Vite output names.
+          while IFS= read -r asset; do
+            relative="${asset#./}"
+            f="$(fetch_check "$relative")"
+            rm -f "$f"
+          done < <(find auth-v2/dist/assets -maxdepth 1 -type f \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) \
+            -printf '%p\n' | sed 's#^#./#' | sort)
           sw_file="$(fetch_check 'sw.js')"
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v38'" "$sw_file"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v39'" "$sw_file"
           rm -f "$sw_file"
           echo "PASS: deployed HTML, Auth V2 bundle, CSS, images and service worker are reachable."
 
