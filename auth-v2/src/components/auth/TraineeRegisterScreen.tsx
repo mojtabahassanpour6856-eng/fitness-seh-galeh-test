@@ -99,6 +99,8 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
   const [preferredDays, setPreferredDays] = useState<WeekDay[]>([]);
   const [preferredTimeSlot, setPreferredTimeSlot] = useState<PreferredTimeSlot | ''>('');
   const [trainingTime, setTrainingTime] = useState('17:00');
+  const [injuries, setInjuries] = useState('');
+  const [homeEquipment, setHomeEquipment] = useState('');
   const [notes, setNotes] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -164,6 +166,8 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
         preferredDays,
         preferredTimeSlot,
         trainingTime,
+        injuries,
+        homeEquipment,
         notes,
         password,
         confirmPassword,
@@ -607,6 +611,16 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
               icon={<Clock className="w-4 h-4" />}
             />
             {renderSectionError(fieldErrors.trainingTime)}
+          </fieldset>
+
+          {/* Health limitations and home equipment */}
+          <fieldset className="pt-4 border-t border-white/[0.07] flex flex-col gap-3">
+            <legend className="text-sm font-bold text-[#F4F4F5] mb-1">محدودیت‌ها و امکانات تمرین (اختیاری)</legend>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="register-injuries" className="text-xs text-[#A1A1AA]">آسیب‌دیدگی، درد یا محدودیت حرکتی</label>
+              <textarea id="register-injuries" rows={2} dir="rtl" disabled={isLoading} maxLength={1000} value={injuries} onChange={e=>setInjuries(e.target.value)} placeholder="مثلاً درد زانو، سابقه دیسک یا محدودیت پزشکی..." className="w-full rounded-xl bg-[#0D0D10] text-base text-[#F4F4F5] placeholder:text-[#52525B] border border-white/10 focus:border-[#D4AF37] outline-none p-3.5 leading-relaxed resize-y disabled:opacity-50" />
+            </div>
+            <FormField label="تجهیزات در دسترس برای تمرین در منزل (اختیاری)" name="register-home-equipment" type="text" dir="rtl" maxLength={500} placeholder="مثلاً دمبل، کش، نیمکت..." value={homeEquipment} onChange={setHomeEquipment} disabled={isLoading} icon={<Dumbbell className="w-4 h-4" />} />
           </fieldset>
 
           {/* Section 6: Additional Notes */}
