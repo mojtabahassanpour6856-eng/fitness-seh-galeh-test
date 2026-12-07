@@ -5,10 +5,10 @@ export type TrainingExperience='تازه‌کار'|'کمتر از ۶ ماه سا
 export type WeekDay='شنبه'|'یکشنبه'|'دوشنبه'|'سه‌شنبه'|'چهارشنبه'|'پنجشنبه'|'جمعه';
 export type PreferredTimeSlot='صبح'|'ظهر'|'عصر'|'شب';
 export interface TraineeMembershipRequestRecord {requestId:string;submittedAt:string;status:'pending_coach_review';fullName:string;mobile:string;age:number;heightCm:number;weightKg:number;trainingGoal:TrainingGoal;trainingExperience:TrainingExperience;preferredDays:WeekDay[];preferredTimeSlot:PreferredTimeSlot;customTimeRange?:string;notes?:string;}
-export interface PrototypeAuthResult {success:boolean;isPrototype:true;title:string;message:string;accountSummary?:{role:'trainee'|'coach';identifier:string;fullName?:string};membershipRequest?:TraineeMembershipRequestRecord;}
+export interface PrototypeAuthResult {success:boolean;isPrototype?:boolean;title:string;message:string;accountSummary?:{role:'trainee'|'coach';identifier:string;fullName?:string};membershipRequest?:TraineeMembershipRequestRecord;}
 export interface TraineeLoginPayload {mobile:string;password:string}
 export interface CoachLoginPayload {email:string;password:string}
-export interface TraineeRegisterPayload {fullName:string;mobile:string;age:string;heightCm:string;weightKg:string;trainingGoal:TrainingGoal|'';trainingExperience:TrainingExperience|'';preferredDays:WeekDay[];preferredTimeSlot:PreferredTimeSlot|'';customTimeRange?:string;notes?:string;password:string;confirmPassword:string;}
+export interface TraineeRegisterPayload {fullName:string;mobile:string;age:string;heightCm:string;weightKg:string;trainingGoal:TrainingGoal|'';trainingExperience:TrainingExperience|'';preferredDays:WeekDay[];preferredTimeSlot:PreferredTimeSlot|'';customTimeRange?:string;trainingTime?:string;injuries?:string;homeEquipment?:string;notes?:string;password:string;confirmPassword:string;}
 export interface RecoveryRequestPayload {mobile:string}
 export interface RecoveryResetPayload {mobile:string;newPassword:string;confirmPassword:string}
 export interface AuthServiceAdapter {

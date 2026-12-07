@@ -3,8 +3,10 @@ import {normalizeDigits, normalizeIranianMobile} from '../utils/validation';
 
 type SupabaseResult<T> = {data: T; error: {message?: string} | null};
 type AuthUser = {id: string; email?: string | null};
+type RegisterPayload = import('../types/auth').TraineeRegisterPayload;
 type AuthWindow = Window & {
   AUTH_SUPABASE?: {
+    functions?: { invoke: (name: string, options: {body: Record<string, unknown>}) => Promise<SupabaseResult<any>> };
     auth?: {
       setSession: (tokens: {access_token: string; refresh_token: string}) => Promise<SupabaseResult<unknown>>;
       getSession: () => Promise<SupabaseResult<{session?: {user?: AuthUser} | null}>>;
@@ -126,8 +128,58 @@ async function loginCoach({email, password}: CoachLoginPayload): Promise<void> {
 export const mirrorAuthAdapter: AuthServiceAdapter = {
   loginTrainee,
   loginCoach,
-  async registerTrainee() {
-    throw new Error('ثبت‌نام جدید هنوز به گردش‌کار واقعی تأیید عضویت متصل نشده است.');
+  async registerTrainee(payload: RegisterPayload) {
+    const client = host().AUTH_SUPABASE;
+    if (!client?.functions?.invoke) throw new Error('اتصال امن ثبت درخواست در دسترس نیست؛ صفحه را تازه‌سازی کنید.');
+    const {data, error} = await client.functions.invoke('trainee-registration-request', {
+      body: {
+        full_name: payload.fullName.trim(),
+        phone: normalizeIranianMobile(normalizeDigits(payload.mobile)),
+        password: payload.password,
+        weekly_sessions: payload.preferredDays.length,
+        training_days: payload.preferredDays.join('، '),
+        training_time: payload.trainingTime || '',
+        age: Number(normalizeDigits(payload.age)),
+        height: Number(normalizeDigits(payload.heightCm)),
+        current_weight: Number(normalizeDigits(payload.weightKg)),
+        goal: payload.trainingGoal,
+        training_history: payload.trainingExperience,
+        notes: payload.notes?.trim() || null,
+        training_type: 'gym',
+        injuries: payload.injuries?.trim() || null,
+        home_equipment: payload.homeEquipment?.trim() || null
+      }
+    });
+    if (error) {
+      const context = (error as any)?.context;
+      let message = error.message || 'ثبت درخواست عضویت ناموفق بود.';
+      try { if (context?.json) { const body = await context.json(); if (body?.error) message = body.error; } } catch {}
+      throw new Error(message);
+    }
+    if (!data?.success || !data?.request_id) throw new Error(data?.error || 'پاسخ معتبر از سرویس ثبت‌نام دریافت نشد.');
+    const record: import('../types/auth').TraineeMembershipRequestRecord = {
+      requestId: data.request_id,
+      submittedAt: new Date().toISOString(),
+      status: 'pending_coach_review',
+      fullName: payload.fullName.trim(),
+      mobile: normalizeIranianMobile(normalizeDigits(payload.mobile)),
+      age: Number(normalizeDigits(payload.age)),
+      heightCm: Number(normalizeDigits(payload.heightCm)),
+      weightKg: Number(normalizeDigits(payload.weightKg)),
+      trainingGoal: payload.trainingGoal as import('../types/auth').TrainingGoal,
+      trainingExperience: payload.trainingExperience as import('../types/auth').TrainingExperience,
+      preferredDays: payload.preferredDays,
+      preferredTimeSlot: payload.preferredTimeSlot as import('../types/auth').PreferredTimeSlot,
+      customTimeRange: payload.trainingTime,
+      notes: payload.notes
+    };
+    return {
+      success: true,
+      isPrototype: false,
+      title: 'درخواست عضویت ثبت شد',
+      message: data.message || 'درخواست شما برای بررسی مربی ارسال شد.',
+      membershipRequest: record
+    };
   },
   async requestTraineeRecovery() {
     throw new Error('برای بازیابی رمز از رابط اختصاصی بازیابی استفاده کنید.');
