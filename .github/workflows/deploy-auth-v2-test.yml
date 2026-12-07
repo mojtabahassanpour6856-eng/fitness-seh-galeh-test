@@ -136,11 +136,7 @@ jobs:
             const page = await browser.newPage({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
             const errors = [];
             const failedAssets = [];
-            page.on('pageerror', error => {
-              // These two pre-existing host-dashboard errors are outside Auth V2;
-              // keep the smoke test focused on the isolated auth surface.
-              if (/addProfileBasicFields is not defined|Failed to execute 'insertBefore'/.test(error.message)) return;
-              errors.push({ message: error.message, stack: error.stack || null });
+            page.on('pageerror', error => {              errors.push({ message: error.message, stack: error.stack || null });
             });
             page.on('response', response => {
               if (response.status() >= 400 && /auth-v2\/dist\/assets\//.test(response.url())) {
