@@ -40,7 +40,8 @@ jobs:
           set -euo pipefail
           test -s index.html
           test -s auth-v2/dist/assets/auth-v2.js
-          test -s auth-v2/dist/assets/index-BURzIVLe.css
+          css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
+          test -n "$css_asset" && test -s "$css_asset"
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' index.html
           if grep -Eq '<(script|link)[^>]*(src|href)="[^"]*connected-auth\.js\?v=20261125-fallback-guard-v1' index.html; then
             echo "::error::Legacy connected-auth loader is still active in host HTML."
@@ -108,9 +109,10 @@ jobs:
             exit 1
           fi
           rm -f "$html_file"
+          css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
           for asset in \
             'auth-v2/dist/assets/auth-v2.js' \
-            'auth-v2/dist/assets/index-BURzIVLe.css' \
+            "$css_asset" \
             'auth-v2/dist/assets/coach_entry_1796475961756-DmgxjdzQ.jpg' \
             'auth-v2/dist/assets/trainee_entry_1796475961687-Dfi2GZ6U.jpg'; do
             f="$(fetch_check "$asset")"
