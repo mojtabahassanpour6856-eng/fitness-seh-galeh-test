@@ -237,6 +237,24 @@ jobs:
             if (!coachCardStyle || coachCardStyle.borderWidth !== '1px' || coachCardStyle.borderStyle !== 'solid')
               throw new Error('Coach login card frame missing: ' + JSON.stringify(coachCardStyle));
 
+            // Regression test: submit the registration form with a native time input.
+            // No backend request is made; other required fields may remain empty.
+            await page.goto(process.env.PAGES_URL + '#trainee-register', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            const registrationHost = page.locator('#seh-auth-v2-host');
+            await registrationHost.waitFor({ state: 'attached', timeout: 30000 });
+            const registrationForm = registrationHost.locator('form');
+            const timeInput = registrationHost.locator('#register-training-time');
+            await timeInput.waitFor({ state: 'visible', timeout: 20000 });
+            await timeInput.fill('18:00');
+            const timeBeforeSubmit = await timeInput.inputValue();
+            await registrationForm.locator('button[type="submit"]').click();
+            const timeValidationError = registrationHost.getByText('لطفاً ساعت دقیق تمرین را انتخاب کنید.', { exact: true });
+            const timeErrorVisible = await timeValidationError.isVisible().catch(() => false);
+            console.log('REGISTRATION_TIME_AUDIT ' + JSON.stringify({ timeBeforeSubmit, timeAfterSubmit: await timeInput.inputValue().catch(() => null), timeErrorVisible }));
+            if (timeBeforeSubmit !== '18:00' || timeErrorVisible)
+              throw new Error('Registration time validation regression: ' + JSON.stringify({ timeBeforeSubmit, timeErrorVisible }));
+            console.log('PASS: native 18:00 time input passes client-side registration validation without contacting Supabase.');
+
             const overflow = await page.evaluate(() => ({
               width: document.documentElement.clientWidth,
               scrollWidth: document.documentElement.scrollWidth
