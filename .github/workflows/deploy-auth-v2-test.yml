@@ -60,6 +60,7 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # A fresh workflow run creates exactly one Pages artifact; do not retry this job after an artifact upload.
       - name: Upload isolated test app
         uses: actions/upload-pages-artifact@v3
         with:
