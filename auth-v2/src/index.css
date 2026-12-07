@@ -67,3 +67,40 @@
     animation: none;
   }
 }
+
+/* Shadow DOM compatibility fallback:
+   Tailwind v4's registered custom properties can fail to initialize in some
+   embedded Android WebViews. Keep the visual frame and gradient utilities
+   deterministic without changing component markup or auth behavior. */
+.border { border-style: solid !important; }
+.border-t { border-top-style: solid !important; }
+.border-b { border-bottom-style: solid !important; }
+.border-x { border-inline-style: solid !important; }
+.border-y { border-block-style: solid !important; }
+.divide-x > :not(:last-child) { border-inline-end-style: solid !important; }
+.divide-y > :not(:last-child) { border-bottom-style: solid !important; }
+
+.bg-gradient-to-b {
+  background-image: linear-gradient(
+    to bottom,
+    var(--tw-gradient-from, transparent),
+    var(--tw-gradient-via, transparent),
+    var(--tw-gradient-to, transparent)
+  ) !important;
+}
+.bg-gradient-to-br {
+  background-image: linear-gradient(
+    to bottom right,
+    var(--tw-gradient-from, transparent),
+    var(--tw-gradient-via, transparent),
+    var(--tw-gradient-to, transparent)
+  ) !important;
+}
+.bg-gradient-to-t {
+  background-image: linear-gradient(
+    to top,
+    var(--tw-gradient-from, transparent),
+    var(--tw-gradient-via, transparent),
+    var(--tw-gradient-to, transparent)
+  ) !important;
+}
