@@ -157,7 +157,7 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
           ? null
           : 'لطفاً حداقل یک روز برای حضور در باشگاه انتخاب کنید.',
       preferredTimeSlot: preferredTimeSlot ? null : 'لطفاً بازه زمانی تمرین را انتخاب کنید.',
-      trainingTime: normalizedTrainingTime ? null : 'لطفاً ساعت دقیق تمرین را انتخاب کنید.',
+      trainingTime: normalizedTrainingTime ? null : `ساعت دقیق قابل تشخیص نیست؛ مقدار فیلد: ${JSON.stringify(timeInputValue)} | مقدار React: ${JSON.stringify(trainingTime)}` ,
       password: validatePassword(password, 8),
       confirmPassword: validateConfirmPassword(password, confirmPassword),
     };
