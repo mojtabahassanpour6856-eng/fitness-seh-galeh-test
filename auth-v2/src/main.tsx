@@ -5,7 +5,7 @@ import authCssUrl from './index.css?url';
 // Embedded Auth V2 entry: stylesheet and media resolve relative to this bundle.
 const HOST_ID = 'seh-auth-v2-host';
 const BRIDGE_ID = 'seh-auth-v2-legacy-bridge';
-type AuthHostWindow = Window & {__sehAuthRedesignConnected?: boolean};
+type AuthHostWindow = Window & {__sehAuthRedesignConnected?: boolean; __sehAuthV2SkippedAfterSessionRestore?: boolean};
 
 function createLegacyCoachBridge(authScreen: HTMLElement): void {
   if (document.getElementById(BRIDGE_ID)) return;
