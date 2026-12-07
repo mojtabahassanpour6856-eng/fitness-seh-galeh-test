@@ -53,6 +53,8 @@ jobs:
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' sw.js
           grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
+          grep -Fq 'seh-trainee-email-auth-adapter-runtime' index.html
+          grep -Fq 'window.sehTraineeSignInWithPassword=async function' index.html
           echo "PASS: Auth V2 entry, stylesheet, role images and cache contract are present."
 
       - name: Setup Pages
@@ -154,6 +156,23 @@ jobs:
             await host.waitFor({ state: 'attached', timeout: 30000 });
             await host.locator('h1').filter({ hasText: 'باشگاه فیتنس سه‌قلعه' }).waitFor({ state: 'visible', timeout: 20000 });
             await page.waitForFunction(() => !document.getElementById('seh-startup-splash'), { timeout: 10000 });
+
+            // Verify the live legacy-to-V2 trainee auth bridge is present without
+            // attempting a real sign-in or touching any trainee account.
+            await page.waitForFunction(() =>
+              typeof window.sehTraineeSignInWithPassword === 'function' &&
+              typeof window.sehTraineeEmailAliasForPhone === 'function' &&
+              typeof window.finishLogin === 'function' &&
+              !!window.AUTH_SUPABASE?.auth?.setSession,
+              { timeout: 15000 }
+            );
+            const traineeAlias = await page.evaluate(() =>
+              window.sehTraineeEmailAliasForPhone('09395765466')
+            );
+            if (!/^trainee\\.[0-9a-f]{64}@login\\.fitness-seh-galeh\\.invalid$/.test(traineeAlias)) {
+              throw new Error('Trainee phone alias bridge returned an invalid alias format.');
+            }
+
 
             await page.waitForFunction(() => {
               const host = document.querySelector('#seh-auth-v2-host');
