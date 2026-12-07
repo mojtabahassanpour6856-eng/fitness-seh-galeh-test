@@ -1,0 +1,4 @@
+name: Deploy Auth V2 isolated test mirror
+
+on:
+  workflow_dispatch:
