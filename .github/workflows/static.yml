@@ -1,7 +1,7 @@
 name: Deploy isolated preview to GitHub Pages
 on:
-  push:
-    branches: ["main", "experiment/nutrition-builder-isolated-20261105"]
+  # Manual-only: automatic publishing from main/experimental branches is disabled.
+  # Auth V2 has its own validated Pages deployment workflow.
   workflow_dispatch:
 permissions:
   actions: read
