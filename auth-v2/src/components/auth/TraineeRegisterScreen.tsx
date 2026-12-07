@@ -136,7 +136,13 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
     e.preventDefault();
     setSubmitError(null);
 
-    const normalizedTrainingTime = normalizeExactTrainingTime(trainingTime);
+    // Read the native time input at submit time as the source of truth.
+    // Some mobile browsers update the DOM time value before React state settles.
+    const timeInputValue = (
+      e.currentTarget.querySelector<HTMLInputElement>('#register-training-time')?.value ||
+      trainingTime
+    );
+    const normalizedTrainingTime = normalizeExactTrainingTime(timeInputValue);
 
     const errors: FieldErrors = {
       fullName: validateFullName(fullName),
