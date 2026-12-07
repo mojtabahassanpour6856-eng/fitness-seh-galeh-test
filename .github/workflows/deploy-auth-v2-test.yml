@@ -47,7 +47,7 @@ jobs:
             echo "::error::Legacy connected-auth loader is still active in host HTML."
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v34'" sw.js
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v35'" sw.js
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' sw.js
           grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
@@ -119,7 +119,7 @@ jobs:
             rm -f "$f"
           done
           sw_file="$(fetch_check 'sw.js')"
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v34'" "$sw_file"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v35'" "$sw_file"
           rm -f "$sw_file"
           echo "PASS: deployed HTML, Auth V2 bundle, CSS, images and service worker are reachable."
 
