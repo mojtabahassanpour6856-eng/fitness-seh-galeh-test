@@ -39,6 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           test -s index.html
+          grep -Fq 'seh-startup-splash' index.html
+          grep -Fq 'modulepreload' index.html
           test -s auth-v2/dist/assets/auth-v2.js
           css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
           test -n "$css_asset" && test -s "$css_asset"
@@ -151,6 +153,7 @@ jobs:
             const host = page.locator('#seh-auth-v2-host');
             await host.waitFor({ state: 'attached', timeout: 30000 });
             await host.locator('h1').filter({ hasText: 'باشگاه فیتنس سه‌قلعه' }).waitFor({ state: 'visible', timeout: 20000 });
+            await page.waitForFunction(() => !document.getElementById('seh-startup-splash'), { timeout: 10000 });
 
             await page.waitForFunction(() => {
               const host = document.querySelector('#seh-auth-v2-host');
