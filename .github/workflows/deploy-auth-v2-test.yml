@@ -175,6 +175,30 @@ jobs:
             if (!assetState.shadowRoot || !assetState.cssLoaded) throw new Error('Auth V2 Shadow DOM stylesheet did not load: ' + JSON.stringify(assetState));
             if (assetState.images.length < 2 || assetState.images.some(img => !img.loaded)) throw new Error('Auth V2 role images failed: ' + JSON.stringify(assetState.images));
 
+            const visualAudit = await host.evaluate(el => {
+              const root = el.shadowRoot;
+              const pick = (selector) => {
+                const node = root.querySelector(selector);
+                if (!node) return null;
+                const s = getComputedStyle(node);
+                return { selector, borderTopWidth: s.borderTopWidth, borderTopStyle: s.borderTopStyle,
+                  borderTopColor: s.borderTopColor, borderRadius: s.borderRadius,
+                  backgroundImage: s.backgroundImage, backgroundColor: s.backgroundColor };
+              };
+              return {
+                viewport: { width: innerWidth, height: innerHeight, lg: matchMedia('(min-width: 64rem)').matches },
+                hero: pick('section > div > div:first-child > div:first-child'),
+                traineeCard: pick('button'),
+                registrationCard: pick('button:last-child')
+              };
+            });
+            console.log('VISUAL_AUDIT ' + JSON.stringify(visualAudit));
+            if (visualAudit.viewport.lg) throw new Error('Mobile smoke test unexpectedly entered desktop breakpoint: ' + JSON.stringify(visualAudit.viewport));
+            if (!visualAudit.hero || visualAudit.hero.borderTopWidth === '0px' || visualAudit.hero.borderTopStyle === 'none')
+              throw new Error('Landing hero frame is missing in mobile CSS: ' + JSON.stringify(visualAudit));
+            if (!visualAudit.traineeCard || visualAudit.traineeCard.borderTopWidth === '0px' || visualAudit.traineeCard.borderTopStyle === 'none')
+              throw new Error('Trainee card frame is missing in mobile CSS: ' + JSON.stringify(visualAudit));
+
             await host.getByRole('button', { name: /ورود شاگردان/ }).click();
             await host.getByRole('heading', { name: 'ورود شاگردان' }).waitFor({ state: 'visible' });
             await host.getByRole('button', { name: /فراموشی رمز عبور/ }).click();
