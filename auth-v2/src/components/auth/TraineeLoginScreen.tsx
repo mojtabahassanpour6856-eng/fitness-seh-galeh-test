@@ -64,8 +64,17 @@ export const TraineeLoginScreen: React.FC<TraineeLoginScreenProps> = ({
       const result = await authService.loginTrainee({mobile, password});
       if (result) setPrototypeResult(result);
     } catch (err) {
+      // Keep Supabase credential errors localized even if an upstream legacy
+      // auth helper or an older embedded adapter forwards the raw message.
+      const rawMessage = err instanceof Error ? err.message : String(err ?? '');
+      const normalizedMessage = rawMessage.toLowerCase().replace(/[_-]+/g, ' ');
+      const isCredentialError =
+        normalizedMessage.includes('invalid login credentials') ||
+        normalizedMessage.includes('invalid credentials');
       setSubmitError(
-        err instanceof Error ? err.message : 'خطایی در ورود آزمایشی رخ داد. لطفاً دوباره تلاش کنید.'
+        isCredentialError
+          ? 'شماره موبایل یا رمز عبور اشتباه است. لطفاً اطلاعات را بررسی کنید؛ اگر رمزتان را تازه بازیابی کرده‌اید، با رمز جدید وارد شوید.'
+          : rawMessage || 'خطایی در ورود رخ داد. لطفاً دوباره تلاش کنید.'
       );
     } finally {
       setIsLoading(false);
