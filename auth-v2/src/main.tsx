@@ -76,6 +76,9 @@ function boot(): void {
   const authScreen = document.getElementById('authScreen');
   if (authScreen && authScreen.style.display === 'none' && !document.body.classList.contains('locked')) {
     (window as AuthHostWindow).__sehAuthV2SkippedAfterSessionRestore = true;
+    // The restored dashboard is now the intended first screen; release the
+    // startup visibility guard instead of leaving the app hidden.
+    document.getElementById('seh-auth-first-paint-guard')?.remove();
     return;
   }
   if (!mountIntoExistingAuthScreen()) mountStandalone();
