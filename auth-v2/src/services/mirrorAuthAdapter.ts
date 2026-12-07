@@ -146,8 +146,8 @@ export const mirrorAuthAdapter: AuthServiceAdapter = {
         training_history: payload.trainingExperience,
         notes: payload.notes?.trim() || null,
         training_type: 'gym',
-        injuries: null,
-        home_equipment: null
+        injuries: payload.injuries?.trim() || null,
+        home_equipment: payload.homeEquipment?.trim() || null
       }
     });
     if (error) {
