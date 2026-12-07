@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/auth-v2-ui-isolated-20261206
+      - feature/registration-v2-complete-intake-20261207
     paths:
       - 'auth-v2/**'
       - '.github/workflows/auth-v2-build.yml'
@@ -25,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: integration/auth-v2-ui-isolated-20261206
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
