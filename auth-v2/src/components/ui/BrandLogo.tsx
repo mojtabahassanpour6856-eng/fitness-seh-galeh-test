@@ -16,7 +16,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     size === 'sm'
       ? 'w-9 h-9 rounded-xl border border-[#D4AF37]/40'
       : size === 'lg'
-        ? 'w-16 h-16 rounded-2xl border-2 border-[#D4AF37]/70 ring-1 ring-inset ring-[#D4AF37]/25'
+        ? 'w-[76px] h-[76px] sm:w-20 sm:h-20 rounded-2xl border-2 border-[#D4AF37]/70 ring-1 ring-inset ring-[#D4AF37]/25'
         : 'w-13 h-13 rounded-2xl border border-[#D4AF37]/60';
 
   return (
@@ -28,7 +28,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <img
           src={THEME_TOKENS.assets.brandIcon}
           alt=""
-          className="w-full h-full object-contain p-1.5"
+          className={`w-full h-full object-contain ${size === 'lg' ? 'p-0.5' : 'p-1.5'}`}
           draggable={false}
         />
       </div>
