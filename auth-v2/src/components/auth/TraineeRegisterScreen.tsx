@@ -15,7 +15,6 @@ import {
   Target,
   User,
 } from 'lucide-react';
-import {getSavedMembershipRequests} from '../../services/mockAuthAdapter';
 import type {
   AuthServiceAdapter,
   PreferredTimeSlot,
@@ -80,6 +79,7 @@ interface FieldErrors {
   trainingExperience?: string | null;
   preferredDays?: string | null;
   preferredTimeSlot?: string | null;
+  trainingTime?: string | null;
   password?: string | null;
   confirmPassword?: string | null;
 }
@@ -89,32 +89,17 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
   onBackToLogin,
   onBackToLanding,
 }) => {
-  const [savedRequests, setSavedRequests] = useState<TraineeMembershipRequestRecord[]>(() =>
-    getSavedMembershipRequests()
-  );
-
-  // Restore latest submitted values if available so form info is never lost
-  const latestSaved = savedRequests[0];
-
-  const [fullName, setFullName] = useState(latestSaved?.fullName ?? '');
-  const [mobile, setMobile] = useState(latestSaved?.mobile ?? '');
-  const [age, setAge] = useState(latestSaved ? String(latestSaved.age) : '');
-  const [heightCm, setHeightCm] = useState(latestSaved ? String(latestSaved.heightCm) : '');
-  const [weightKg, setWeightKg] = useState(latestSaved ? String(latestSaved.weightKg) : '');
-  const [trainingGoal, setTrainingGoal] = useState<TrainingGoal | ''>(
-    latestSaved?.trainingGoal ?? ''
-  );
-  const [trainingExperience, setTrainingExperience] = useState<TrainingExperience | ''>(
-    latestSaved?.trainingExperience ?? ''
-  );
-  const [preferredDays, setPreferredDays] = useState<WeekDay[]>(
-    latestSaved?.preferredDays ?? []
-  );
-  const [preferredTimeSlot, setPreferredTimeSlot] = useState<PreferredTimeSlot | ''>(
-    latestSaved?.preferredTimeSlot ?? ''
-  );
-  const [customTimeRange, setCustomTimeRange] = useState(latestSaved?.customTimeRange ?? '');
-  const [notes, setNotes] = useState(latestSaved?.notes ?? '');
+  const [fullName, setFullName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [age, setAge] = useState('');
+  const [heightCm, setHeightCm] = useState('');
+  const [weightKg, setWeightKg] = useState('');
+  const [trainingGoal, setTrainingGoal] = useState<TrainingGoal | ''>('');
+  const [trainingExperience, setTrainingExperience] = useState<TrainingExperience | ''>('');
+  const [preferredDays, setPreferredDays] = useState<WeekDay[]>([]);
+  const [preferredTimeSlot, setPreferredTimeSlot] = useState<PreferredTimeSlot | ''>('');
+  const [trainingTime, setTrainingTime] = useState('17:00');
+  const [notes, setNotes] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -151,8 +136,9 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
         preferredDays.length > 0
           ? null
           : 'لطفاً حداقل یک روز برای حضور در باشگاه انتخاب کنید.',
-      preferredTimeSlot: preferredTimeSlot ? null : 'لطفاً ساعت ترجیحی تمرین را انتخاب کنید.',
-      password: validatePassword(password, 6),
+      preferredTimeSlot: preferredTimeSlot ? null : 'لطفاً بازه زمانی تمرین را انتخاب کنید.',
+      trainingTime: /^([01]\\d|2[0-3]):[0-5]\\d$/.test(trainingTime) ? null : 'لطفاً ساعت دقیق تمرین را انتخاب کنید.',
+      password: validatePassword(password, 8),
       confirmPassword: validateConfirmPassword(password, confirmPassword),
     };
 
@@ -177,12 +163,11 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
         trainingExperience,
         preferredDays,
         preferredTimeSlot,
-        customTimeRange,
+        trainingTime,
         notes,
         password,
         confirmPassword,
       });
-      setSavedRequests(getSavedMembershipRequests());
       setSubmittedResult(result);
       window.scrollTo({top: 0, behavior: 'smooth'});
     } catch (err) {
@@ -281,8 +266,7 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[#71717A] shrink-0">ساعت ترجیحی:</span>
                 <span className="text-[#F4F4F5] font-medium text-left">
-                  {req.preferredTimeSlot}
-                  {req.customTimeRange ? ` (${req.customTimeRange})` : ''}
+                  {req.preferredTimeSlot} · ساعت {trainingTime}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
@@ -303,9 +287,7 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
 
           <div className="flex items-start gap-2 rounded-xl bg-white/[0.03] border border-white/8 px-3 py-2.5 text-xs text-[#A1A1AA] leading-relaxed">
             <Info className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              تمام اطلاعات فرم در حافظه محلی مرورگر (Prototype Storage) ذخیره شده و پس از بازگشت نیز قابل بازیابی و ویرایش است.
-            </span>
+            <span>درخواست شما در سرور ثبت شده و پس از بررسی مربی، نتیجه آن مشخص می‌شود.</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -339,31 +321,6 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
             اطلاعات زیر برای شناخت بهتر شما و برنامه‌ریزی دقیق تمرین در اختیار مربی قرار می‌گیرد.
           </p>
         </div>
-
-        {/* Previously Saved Prototype Request Notice */}
-        {latestSaved && (
-          <div className="mb-4 rounded-xl bg-[#D4AF37]/8 border border-[#D4AF37]/25 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
-            <span className="text-[#F3DC8D]">
-              آخرین درخواست ثبت‌شده شما ({latestSaved.requestId}) در حافظه مرورگر موجود است.
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setSubmittedResult({
-                  success: true,
-                  isPrototype: true,
-                  title: 'پرونده درخواست عضویت ثبت‌شده',
-                  message:
-                    'اطلاعات درخواست عضویت قبلی شما از حافظه محلی مرورگر بازیابی شد و آماده بررسی مربی است.',
-                  membershipRequest: latestSaved,
-                })
-              }
-              className="text-[#D4AF37] hover:text-[#E2C15A] font-semibold whitespace-nowrap shrink-0 underline underline-offset-4"
-            >
-              مشاهده خلاصه
-            </button>
-          </div>
-        )}
 
         {submitError && (
           <div
@@ -640,17 +597,16 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
             {renderSectionError(fieldErrors.preferredTimeSlot)}
 
             <FormField
-              label="ساعت تقریبی یا بازه زمانی دلخواه (اختیاری)"
-              name="register-custom-time"
-              type="text"
-              dir="rtl"
-              placeholder="مثال: ساعت ۱۷:۳۰ تا ۱۹:۰۰"
-              maxLength={60}
-              value={customTimeRange}
-              onChange={setCustomTimeRange}
+              label="ساعت دقیق شروع تمرین"
+              name="register-training-time"
+              type="time"
+              dir="ltr"
+              value={trainingTime}
+              onChange={setTrainingTime}
               disabled={isLoading}
               icon={<Clock className="w-4 h-4" />}
             />
+            {renderSectionError(fieldErrors.trainingTime)}
           </fieldset>
 
           {/* Section 6: Additional Notes */}
@@ -689,7 +645,7 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
                 type="password"
                 dir="ltr"
                 autoComplete="new-password"
-                placeholder="حداقل ۶ کاراکتر"
+                placeholder="حداقل ۸ کاراکتر"
                 value={password}
                 onChange={(val) => {
                   setPassword(val);
