@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v38';
+const SHELL_CACHE_NAME = 'seh-shell-v39';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
@@ -24,9 +24,10 @@ const SHELL_ASSETS = [
   'experiments/workout-persistence-adapter.js',
   'experiments/atomic-workout-rpc-adapter.js',
   'auth-v2/dist/assets/auth-v2.js',
-  'auth-v2/dist/assets/index-8_Cj9PHI.css',
-  'auth-v2/dist/assets/coach_entry_1796475961756-DmgxjdzQ.jpg',
-  'auth-v2/dist/assets/trainee_entry_1796475961687-Dfi2GZ6U.jpg',
+  'auth-v2/dist/assets/index-DbXDGyTK.css',
+  'auth-v2/dist/assets/coach-entry-CFOHkcuk.png',
+  'auth-v2/dist/assets/trainee-entry-cBLfTjcD.png',
+  'auth-v2/dist/assets/icon-BP0j2_RN.svg',
   'auth-v2/dist/assets/vazirmatn-arabic-400-normal-C4W5XURk.woff',
   'auth-v2/dist/assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2',
   'auth-v2/dist/assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2',
