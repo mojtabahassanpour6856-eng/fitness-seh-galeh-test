@@ -70,6 +70,14 @@ function mountStandalone(): void {
 }
 
 function boot(): void {
+  // A legacy session restore may finish just before this deferred module boots.
+  // In that case the existing app is already authenticated: do not remount the
+  // V2 login UI over the restored dashboard.
+  const authScreen = document.getElementById('authScreen');
+  if (authScreen && authScreen.style.display === 'none' && !document.body.classList.contains('locked')) {
+    (window as AuthHostWindow).__sehAuthV2SkippedAfterSessionRestore = true;
+    return;
+  }
   if (!mountIntoExistingAuthScreen()) mountStandalone();
 }
 if (document.readyState === 'loading') {
