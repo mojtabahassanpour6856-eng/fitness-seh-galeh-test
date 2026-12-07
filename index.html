@@ -4257,7 +4257,7 @@ const plans=workoutResult.data||[], nutrition=nutritionResult.data||[];
 
   // -------- Nutrition: substitution is linked to the actual meal food; custom food remains DB-backed --------
   
-  addProfileBasicFields();
+  if(typeof window.addProfileBasicFields==='function') window.addProfileBasicFields();
 
   // -------- Subscription/payment completeness --------
   const originalSaveSubscription=window.saveSubscription;
@@ -5975,7 +5975,7 @@ window.useLibraryExercise=async function(id){
     const notes=document.getElementById('workoutExerciseNotes');
     if(!card||!wrap||!notes)return;
     const notesLabel=notes.previousElementSibling;
-    if(notesLabel&&notesLabel.tagName==='LABEL'&&(wrap.parentElement!==card||wrap.nextElementSibling!==notesLabel)){
+    if(notesLabel&&notesLabel.tagName==='LABEL'&&notesLabel.parentElement===card&&(wrap.parentElement!==card||wrap.nextElementSibling!==notesLabel)){
       card.insertBefore(wrap,notesLabel);
     }else if(wrap.parentElement!==card){
       card.appendChild(wrap);
