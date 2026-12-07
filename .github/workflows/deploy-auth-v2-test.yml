@@ -194,6 +194,12 @@ jobs:
             });
             console.log('VISUAL_AUDIT ' + JSON.stringify(visualAudit));
             if (visualAudit.viewport.lg) throw new Error('Mobile smoke test unexpectedly entered desktop breakpoint: ' + JSON.stringify(visualAudit.viewport));
+            if (!visualAudit.hero || visualAudit.hero.borderTopWidth !== '1px' || visualAudit.hero.borderTopStyle !== 'solid')
+              throw new Error('Landing hero frame CSS regression: ' + JSON.stringify(visualAudit.hero));
+            if (!visualAudit.traineeCard || visualAudit.traineeCard.borderTopWidth !== '1px' || visualAudit.traineeCard.borderTopStyle !== 'solid')
+              throw new Error('Trainee card frame CSS regression: ' + JSON.stringify(visualAudit.traineeCard));
+            if (visualAudit.hero.backgroundImage === 'none' || visualAudit.traineeCard.backgroundImage === 'none')
+              throw new Error('Landing gradients CSS regression: ' + JSON.stringify(visualAudit));
 
             await host.getByRole('button', { name: /ورود شاگردان/ }).click();
             await host.getByRole('heading', { name: 'ورود شاگردان' }).waitFor({ state: 'visible' });
