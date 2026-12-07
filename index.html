@@ -12,6 +12,9 @@
 <meta name="description" content="اپلیکیشن فیتنس سه‌قلعه؛ سامانه برنامه‌های تمرینی، غذایی و پیگیری شاگردان">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="./icon.svg">
+<link rel="modulepreload" href="./auth-v2/dist/assets/auth-v2.js">
+<link rel="preload" as="style" href="./auth-v2/dist/assets/index-s_qC92_H.css?v=35">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#050a11;color:#fff;font-family:Tahoma,Arial,sans-serif}
@@ -444,9 +447,50 @@ body.locked{overflow:hidden!important}
 @media(max-width:420px){#authScreen{padding:10px}#authScreen .auth-card{padding:16px}#authScreen #authTabs>button{min-height:62px;font-size:13px}}
 </style>
 
+<style id="seh-startup-splash-css">
+#seh-startup-splash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#050a11;color:#f7d36b;opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+#seh-startup-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#seh-startup-splash img{display:block;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,190,35,.18))}
+#seh-startup-splash strong{font:700 17px Tahoma,Arial,sans-serif;letter-spacing:.1px}
+#seh-startup-splash span{font:12px Tahoma,Arial,sans-serif;color:#aab7c4}
+#seh-startup-splash .seh-startup-spinner{width:24px;height:24px;border:2px solid rgba(255,205,80,.2);border-top-color:#ffbd16;border-radius:50%;animation:seh-startup-spin .8s linear infinite}
+@keyframes seh-startup-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#seh-startup-splash .seh-startup-spinner{animation:none}}
+</style>
 <style id="seh-auth-first-paint-guard">#authScreen,.page{visibility:hidden!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var g=document.getElementById("seh-auth-first-paint-guard");if(g)g.remove();r.style.visibility="visible";}},8000);})();</script>
 </head>
 <body class="locked">
+<div id="seh-startup-splash" role="status" aria-live="polite">
+  <img src="./icon.svg" width="88" height="88" alt="نشان فیتنس سه‌قلعه">
+  <strong>مربی من</strong>
+  <span>در حال آماده‌سازی برنامه…</span>
+  <i class="seh-startup-spinner" aria-hidden="true"></i>
+</div>
+<script id="seh-startup-splash-controller">
+(function(){
+  var splash=document.getElementById('seh-startup-splash');
+  if(!splash)return;
+  var hidden=false;
+  function hide(){
+    if(hidden)return;
+    hidden=true;
+    splash.classList.add('is-hidden');
+    window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash);},260);
+  }
+  function ready(){
+    var host=document.getElementById('seh-auth-v2-host');
+    var root=host&&host.shadowRoot&&host.shadowRoot.getElementById('root');
+    return !!(root&&root.firstElementChild);
+  }
+  var attempts=0;
+  function check(){
+    if(ready()){hide();return;}
+    if(++attempts<160&&!hidden)window.setTimeout(check,50);
+  }
+  check();
+  window.setTimeout(hide,7900);
+})();
+</script>
 <div id="authScreen">
   <div class="auth-card">
     <div class="auth-logo">🏋️</div>
