@@ -169,7 +169,7 @@ jobs:
             const traineeAlias = await page.evaluate(() =>
               window.sehTraineeEmailAliasForPhone('09395765466')
             );
-            if (!/^trainee\\.[0-9a-f]{64}@login\\.fitness-seh-galeh\\.invalid$/.test(traineeAlias)) {
+            if (!/^trainee[.]([0-9a-f]{64})@login[.]fitness-seh-galeh[.]invalid$/.test(traineeAlias)) {
               throw new Error('Trainee phone alias bridge returned an invalid alias format.');
             }
 
