@@ -33,6 +33,7 @@ import {
   validatePassword,
   validateWeightKg,
 } from '../../utils/validation';
+import {normalizeDigits} from '../../utils/validation';
 import {ActionButton} from '../ui/ActionButton';
 import {FormField} from '../ui/FormField';
 
@@ -68,6 +69,15 @@ const WEEK_DAYS: WeekDay[] = [
 ];
 
 const TIME_SLOTS: PreferredTimeSlot[] = ['صبح', 'ظهر', 'عصر', 'شب'];
+
+function normalizeExactTrainingTime(value: string): string | null {
+  const normalized = normalizeDigits(String(value ?? '')).trim();
+  const match = /^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/.exec(normalized);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
+  return `${String(hour).padStart(2, '0')}:${match[2]}`;
+}
 
 interface FieldErrors {
   fullName?: string | null;
@@ -126,6 +136,8 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
     e.preventDefault();
     setSubmitError(null);
 
+    const normalizedTrainingTime = normalizeExactTrainingTime(trainingTime);
+
     const errors: FieldErrors = {
       fullName: validateFullName(fullName),
       mobile: validateIranianMobile(mobile),
@@ -139,7 +151,7 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
           ? null
           : 'لطفاً حداقل یک روز برای حضور در باشگاه انتخاب کنید.',
       preferredTimeSlot: preferredTimeSlot ? null : 'لطفاً بازه زمانی تمرین را انتخاب کنید.',
-      trainingTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(trainingTime) ? null : 'لطفاً ساعت دقیق تمرین را انتخاب کنید.',
+      trainingTime: normalizedTrainingTime ? null : 'لطفاً ساعت دقیق تمرین را انتخاب کنید.',
       password: validatePassword(password, 8),
       confirmPassword: validateConfirmPassword(password, confirmPassword),
     };
@@ -165,7 +177,7 @@ export const TraineeRegisterScreen: React.FC<TraineeRegisterScreenProps> = ({
         trainingExperience,
         preferredDays,
         preferredTimeSlot,
-        trainingTime,
+        trainingTime: normalizedTrainingTime!,
         injuries,
         homeEquipment,
         notes,
