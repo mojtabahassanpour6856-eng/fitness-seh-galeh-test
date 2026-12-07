@@ -64,7 +64,15 @@ async function loginTrainee({mobile, password}: TraineeLoginPayload): Promise<vo
 
   const phone = normalizeIranianMobile(normalizeDigits(mobile));
   const signed = await signIn(phone, password);
-  if (signed.error) throw new Error(signed.error.message || 'شماره موبایل یا رمز عبور نادرست است.');
+  if (signed.error) {
+    const rawMessage = String(signed.error.message || '').trim();
+    const normalizedMessage = rawMessage.toLowerCase().replace(/[_-]+/g, ' ');
+    if (normalizedMessage.includes('invalid login credentials') ||
+        normalizedMessage.includes('invalid credentials')) {
+      throw new Error('شماره موبایل یا رمز عبور اشتباه است. لطفاً اطلاعات را بررسی کنید؛ اگر رمزتان را تازه بازیابی کرده‌اید، با رمز جدید وارد شوید.');
+    }
+    throw new Error(rawMessage || 'ورود ناموفق بود. لطفاً دوباره تلاش کنید.');
+  }
   const user = signed.data?.user;
   const session = signed.data?.session;
   if (!user?.id || !session?.access_token || !session?.refresh_token) {
