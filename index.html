@@ -16350,5 +16350,26 @@ window.sehNutritionBuilderBridge={
 })();
 </script>
 
+<!-- SEH TRAINEE CREDENTIAL ERROR LOCALIZATION: normalize at the shared auth boundary for React and legacy callers. -->
+<script id="SEH_TRAINEE_CREDENTIAL_ERROR_LOCALIZATION_V1">
+(function(){
+  'use strict';
+  if(window.__sehTraineeCredentialErrorLocalizedV1)return;
+  var original=window.sehTraineeSignInWithPassword;
+  if(typeof original!=='function')return;
+  window.__sehTraineeCredentialErrorLocalizedV1=true;
+  window.sehTraineeSignInWithPassword=async function(){
+    var result=await original.apply(this,arguments);
+    var error=result&&result.error;
+    var message=String(error&&error.message||'').toLowerCase().replace(/[_-]+/g,' ');
+    if(error&&(message.indexOf('invalid login credentials')!==-1||message.indexOf('invalid credentials')!==-1)){
+      var localized='شماره موبایل یا رمز عبور اشتباه است. لطفاً اطلاعات را بررسی کنید؛ اگر رمزتان را تازه بازیابی کرده‌اید، با رمز جدید وارد شوید.';
+      return Object.assign({},result,{error:Object.assign({},error,{message:localized})});
+    }
+    return result;
+  };
+})();
+</script>
+
 <!-- Isolated Auth V2 UI bundle; loaded only on this test branch. -->
 <script type="module" src="./auth-v2/dist/assets/auth-v2.js"></script>
