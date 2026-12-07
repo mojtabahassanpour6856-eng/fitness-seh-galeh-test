@@ -5,6 +5,7 @@ on:
     branches:
       - integration/auth-v2-ui-isolated-20261206
       - feature/registration-v2-complete-intake-20261207
+      - fix/auth-v2-brand-icon-larger-20261207
     paths:
       - 'auth-v2/**'
       - '.github/workflows/auth-v2-build.yml'
