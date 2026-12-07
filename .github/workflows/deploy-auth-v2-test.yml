@@ -19,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: auth-v2-pages-test
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
