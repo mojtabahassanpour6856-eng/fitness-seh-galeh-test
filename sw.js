@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v33';
+const SHELL_CACHE_NAME = 'seh-shell-v34';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
@@ -24,7 +24,7 @@ const SHELL_ASSETS = [
   'experiments/workout-persistence-adapter.js',
   'experiments/atomic-workout-rpc-adapter.js',
   'auth-v2/dist/assets/auth-v2.js',
-  'auth-v2/dist/assets/index-BURzIVLe.css',
+  'auth-v2/dist/assets/index-s_qC92_H.css',
   'auth-v2/dist/assets/coach_entry_1796475961756-DmgxjdzQ.jpg',
   'auth-v2/dist/assets/trainee_entry_1796475961687-Dfi2GZ6U.jpg',
   'auth-v2/dist/assets/vazirmatn-arabic-400-normal-C4W5XURk.woff',
