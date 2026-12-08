@@ -15700,7 +15700,7 @@ window.sehResetTurnstile=function(){};
    }catch(e){
      console.error('ذخیره/ویرایش جلسه ناموفق بود',e);
      try{if(same(currentClient?.id,traineeId)&&same(currentWorkoutPlanId,planId))await window.loadWorkoutForClient();}catch(_){}
-     alert('ذخیره کامل تأیید نشد. اطلاعات حذف‌شده‌ای عمداً پاک‌سازی نشدند.\\n'+(e?.message||String(e)));
+     alert('نتیجه ذخیره جلسه با قطعیت تأیید نشد. پیش از تلاش مجدد، برنامه را دوباره بارگذاری و وضعیت حرکات را بررسی کنید.\\n'+(e?.message||String(e)));
    }
  }
  function install(){
