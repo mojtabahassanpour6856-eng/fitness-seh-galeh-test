@@ -12,7 +12,7 @@ const migration = fs.readFileSync(
 );
 
 // Every inline script must remain syntactically valid.
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
 scripts.forEach((source, index) => {
@@ -75,20 +75,20 @@ assert.equal(verifier.multisetContains([{ ...row, group_key: 'g' }], [row]), fal
 
 // The browser path must use the single transaction, not row-by-row REST writes.
 const saveFn = html.slice(saveStart, html.indexOf('function install()', saveStart));
-assert.match(saveFn, /\\/rpc\\/save_trainee_workout_session_atomic/);
+assert.match(saveFn, /\/rpc\/save_trainee_workout_session_atomic/);
 assert.match(saveFn, /p_expected_rows:snapshotRows/);
 assert.match(saveFn, /p_desired_rows:desiredRows/);
-assert.match(saveFn, /multisetContains\\(verified,expectedRows\\)/);
-assert.doesNotMatch(saveFn, /sbWrite\\([^)]*trainee_workout_exercises/);
+assert.match(saveFn, /multisetContains\(verified,expectedRows\)/);
+assert.doesNotMatch(saveFn, /sbWrite\([^)]*trainee_workout_exercises/);
 
 // Migration safeguards: invoker privileges, row lock, stale-snapshot rejection,
 // and deletion restricted to the selected plan + training day.
-assert.match(migration, /create or replace function public\\.save_trainee_workout_session_atomic/i);
+assert.match(migration, /create or replace function public\.save_trainee_workout_session_atomic/i);
 assert.doesNotMatch(migration, /security definer/i);
 assert.match(migration, /for update/i);
 assert.match(migration, /v_current is distinct from p_expected_rows/i);
-assert.match(migration, /where e\\.workout_plan_id = p_plan_id\\s+and e\\.training_day = p_training_day/i);
-assert.match(migration, /grant execute[\\s\\S]*to authenticated/i);
+assert.match(migration, /where e\.workout_plan_id = p_plan_id\s+and e\.training_day = p_training_day/i);
+assert.match(migration, /grant execute[\s\S]*to authenticated/i);
 assert.match(migration, /from anon/i);
 
 console.log(`PASS: ${scripts.length} inline scripts, legacy mapping, exact multiset verification, and atomic-save safeguards`);
