@@ -15592,10 +15592,12 @@ window.sehResetTurnstile=function(){};
      }
      const stale=[];
      const inserts=[];
+     const expectedGroupKeys=new Map();
      for(let i=0;i<wanted.length;i++){
        const r=wanted[i],oldGroup=existingByRow.get(r.index)||[];
        let groupKey=null;
        if(r.groupMode)groupKey=oldGroup.length&&oldGroup[0].group_key?oldGroup[0].group_key:'W9-'+Date.now().toString(36).toUpperCase()+'-'+active+'-'+r.index;
+       expectedGroupKeys.set(r.index,groupKey);
        for(let j=0;j<r.exerciseIds.length;j++){
          const old=oldGroup[j];
          if(!same(currentClient?.id,traineeId)||!same(currentWorkoutPlanId,planId)||active!==sessionIndex)throw new Error('شاگرد، برنامه یا جلسه هنگام ذخیره تغییر کرد؛ ادامه ذخیره متوقف شد.');
@@ -15627,17 +15629,23 @@ window.sehResetTurnstile=function(){};
      }
      /* Verify every intended movement before deleting obsolete rows. If an insert/update
         was only partly accepted, leave the previous rows intact for recovery. */
-     const verifiedBeforeCleanup=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(planId)+'&training_day=eq.'+encodeURIComponent(sessionName)+'&select=id,exercise_id,training_day,sets,reps,rest_seconds,training_system,group_key,sort_order&order=sort_order.asc');
-     const expectedRows=wanted.flatMap(r=>r.exerciseIds.map((exerciseId,j)=>({
-       exercise_id:String(exerciseId),training_day:sessionName,sort_order:(r.index+1)*10+j,
-       sets:Number(r.setsRaw),reps:r.reps,rest_seconds:Number(r.restRaw),training_system:r.system
-     })));
+     const verifiedBeforeCleanup=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(planId)+'&training_day=eq.'+encodeURIComponent(sessionName)+'&select=id,exercise_id,training_day,sets,reps,rest_seconds,training_system,group_key,sort_order,notes,is_completed&order=sort_order.asc');
+     const expectedRows=wanted.flatMap(r=>r.exerciseIds.map((exerciseId,j)=>{
+       const old=existingByRow.get(r.index)?.[j];
+       return {
+         exercise_id:String(exerciseId),training_day:sessionName,sort_order:(r.index+1)*10+j,
+         sets:Number(r.setsRaw),reps:r.reps,rest_seconds:Number(r.restRaw),training_system:r.system,
+         group_key:expectedGroupKeys.get(r.index)||null,
+         notes:old?.notes??null,is_completed:old?.is_completed??false
+       };
+     }));
      // Compare as a multiset, not with Array.some(): a single database row
      // must never satisfy two identical expected movements.
      const rowSignature=row=>JSON.stringify([
        String(row.exercise_id),String(row.training_day||''),
        Number(row.sort_order),Number(row.sets),String(row.reps??''),
-       Number(row.rest_seconds),String(row.training_system||'normal')
+       Number(row.rest_seconds),String(row.training_system||'normal'),
+       row.group_key??null,row.notes??null,row.is_completed??false
      ]);
      const multisetContains=(actual,expected)=>{
        const counts=new Map();
@@ -15656,7 +15664,7 @@ window.sehResetTurnstile=function(){};
        if(!same(currentClient?.id,traineeId)||!same(currentWorkoutPlanId,planId)||active!==sessionIndex)throw new Error('شاگرد، برنامه یا جلسه هنگام ذخیره تغییر کرد؛ حذف حرکات قدیمی متوقف شد.');
        await sbWrite('/trainee_workout_exercises?id=eq.'+encodeURIComponent(old.id)+'&workout_plan_id=eq.'+encodeURIComponent(planId),'DELETE');
      }
-     const verified=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(planId)+'&training_day=eq.'+encodeURIComponent(sessionName)+'&select=id,exercise_id,training_day,sets,reps,rest_seconds,training_system,group_key,sort_order&order=sort_order.asc');
+     const verified=await sbGet('/trainee_workout_exercises?workout_plan_id=eq.'+encodeURIComponent(planId)+'&training_day=eq.'+encodeURIComponent(sessionName)+'&select=id,exercise_id,training_day,sets,reps,rest_seconds,training_system,group_key,sort_order,notes,is_completed&order=sort_order.asc');
      if(verified.length!==expectedRows.length||!multisetContains(verified,expectedRows)||!multisetContains(expectedRows,verified))
        throw new Error('محتوا و تعداد نهایی حرکات پس از پاک‌سازی دقیقاً با جدول برابر نیست؛ لطفاً فهرست را بررسی کنید.');
      if(!same(currentClient?.id,traineeId)||!same(currentWorkoutPlanId,planId))throw new Error('شاگرد یا برنامه پس از ذخیره تغییر کرد؛ لطفاً دوباره بارگذاری کنید.');
