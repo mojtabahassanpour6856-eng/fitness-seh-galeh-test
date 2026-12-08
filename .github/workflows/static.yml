@@ -1,7 +1,9 @@
 name: Deploy isolated preview to GitHub Pages
 on:
-  # Manual-only: automatic publishing from main/experimental branches is disabled.
-  # Auth V2 has its own validated Pages deployment workflow.
+  # Publish only this isolated compatibility-test branch for browser verification.
+  push:
+    branches:
+      - fix/legacy-workout-layout-compat
   workflow_dispatch:
 permissions:
   actions: read
