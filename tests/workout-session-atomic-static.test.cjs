@@ -14,6 +14,10 @@ const lockingMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261208095345_lock_workout_session_rows_before_snapshot.sql'),
   'utf8'
 );
+const aliasMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261208100500_preserve_legacy_workout_training_system_aliases.sql'),
+  'utf8'
+);
 
 // Every inline script must remain syntactically valid.
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -96,5 +100,10 @@ assert.match(migration, /grant execute[\s\S]*to authenticated/i);
 assert.match(migration, /from anon/i);
 assert.match(lockingMigration, /perform 1[\s\S]*from public\.trainee_workout_exercises[\s\S]*for update/i);
 assert.match(lockingMigration, /v_current is distinct from p_expected_rows/i);
+assert.match(aliasMigration, /'giant_set','giant-set'/i);
+assert.match(aliasMigration, /'drop_set','drop-set','dropset'/i);
+assert.match(aliasMigration, /'rest_pause','rest-pause'[\\s\\S]*'restpause'/i);
+assert.match(aliasMigration, /'pre_exhaust','circuit'/i);
+assert.match(aliasMigration, /where d\\.training_system in \\('superset','triset','giant','giant_set','giant-set'\\)/i);
 
 console.log(`PASS: ${scripts.length} inline scripts, legacy mapping, exact multiset verification, and atomic-save safeguards`);
