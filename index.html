@@ -458,7 +458,7 @@ body.locked{overflow:hidden!important}
 @keyframes seh-startup-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#seh-startup-splash .seh-startup-spinner{animation:none}}
 </style>
-<style id="seh-auth-first-paint-guard">#authScreen,.page{visibility:hidden!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var g=document.getElementById("seh-auth-first-paint-guard");if(g)g.remove();r.style.visibility="visible";}},8000);})();</script>
+<style id="seh-auth-first-paint-guard">#authScreen,.page{visibility:hidden!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var s=document.getElementById("seh-startup-splash");var t=s&&s.querySelector("span");if(t)t.textContent="بارگذاری رابط ورود طول کشیده است؛ لطفاً اتصال اینترنت را بررسی و صفحه را تازه‌سازی کنید.";var p=s&&s.querySelector(".seh-startup-spinner");if(p)p.style.display="none";}},8000);})();</script>
 </head>
 <body class="locked">
 <div id="seh-startup-splash" role="status" aria-live="polite">
@@ -486,10 +486,9 @@ body.locked{overflow:hidden!important}
   var attempts=0;
   function check(){
     if(ready()){hide();return;}
-    if(++attempts<160&&!hidden)window.setTimeout(check,50);
+    if(!hidden)window.setTimeout(check,50);
   }
   check();
-  window.setTimeout(hide,7900);
 })();
 </script>
 <div id="authScreen">
