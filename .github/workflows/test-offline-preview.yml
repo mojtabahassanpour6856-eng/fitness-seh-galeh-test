@@ -9,6 +9,8 @@ on:
       - 'sw.js'
       - 'icon.svg'
       - 'tests/offline-preview-static.test.mjs'
+      - 'tests/workout-session-atomic-static.test.cjs'
+      - 'supabase/migrations/**'
       - '.github/workflows/test-offline-preview.yml'
 permissions:
   contents: read
@@ -21,3 +23,5 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/offline-preview-static.test.mjs
+      - name: Run atomic workout session regression checks
+        run: node tests/workout-session-atomic-static.test.cjs
