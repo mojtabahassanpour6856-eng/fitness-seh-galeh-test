@@ -89,7 +89,7 @@ assert.doesNotMatch(saveFn, /sbWrite\([^)]*trainee_workout_exercises/);
 // and deletion restricted to the selected plan + training day.
 assert.match(migration, /create or replace function public\.save_trainee_workout_session_atomic/i);
 assert.doesNotMatch(migration, /security definer/i);
-assert.match(migration, /for update/i);
+assert.match(lockingMigration, /for update/i);
 assert.match(migration, /v_current is distinct from p_expected_rows/i);
 assert.match(migration, /where e\.workout_plan_id = p_plan_id\s+and e\.training_day = p_training_day/i);
 assert.match(migration, /grant execute[\s\S]*to authenticated/i);
