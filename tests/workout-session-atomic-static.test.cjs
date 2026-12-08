@@ -94,7 +94,7 @@ assert.match(migration, /v_current is distinct from p_expected_rows/i);
 assert.match(migration, /where e\.workout_plan_id = p_plan_id\s+and e\.training_day = p_training_day/i);
 assert.match(migration, /grant execute[\s\S]*to authenticated/i);
 assert.match(migration, /from anon/i);
-assert.match(lockingMigration, /perform 1[\\s\\S]*from public\\.trainee_workout_exercises[\\s\\S]*for update/i);
+assert.match(lockingMigration, /perform 1[\s\S]*from public\.trainee_workout_exercises[\s\S]*for update/i);
 assert.match(lockingMigration, /v_current is distinct from p_expected_rows/i);
 
 console.log(`PASS: ${scripts.length} inline scripts, legacy mapping, exact multiset verification, and atomic-save safeguards`);
