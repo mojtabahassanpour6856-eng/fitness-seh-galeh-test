@@ -102,8 +102,8 @@ assert.match(lockingMigration, /perform 1[\s\S]*from public\.trainee_workout_exe
 assert.match(lockingMigration, /v_current is distinct from p_expected_rows/i);
 assert.match(aliasMigration, /'giant_set','giant-set'/i);
 assert.match(aliasMigration, /'drop_set','drop-set','dropset'/i);
-assert.match(aliasMigration, /'rest_pause','rest-pause'[\\s\\S]*'restpause'/i);
+assert.match(aliasMigration, /'rest_pause','rest-pause'[\s\S]*'restpause'/i);
 assert.match(aliasMigration, /'pre_exhaust','circuit'/i);
-assert.match(aliasMigration, /where d\\.training_system in \\('superset','triset','giant','giant_set','giant-set'\\)/i);
+assert.match(aliasMigration, /where d\.training_system in \('superset','triset','giant','giant_set','giant-set'\)/i);
 
 console.log(`PASS: ${scripts.length} inline scripts, legacy mapping, exact multiset verification, and atomic-save safeguards`);
