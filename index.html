@@ -15642,7 +15642,7 @@ window.sehResetTurnstile=function(){};
        String(row.exercise_id),String(row.training_day||''),
        Number(row.sort_order),Number(row.sets),String(row.reps??''),
        Number(row.rest_seconds),String(row.training_system||'normal'),
-       row.group_key??null,row.notes??null,row.is_completed??false
+       row.group_key??null,row.notes??null,row.is_completed??null
      ]);
      const multisetContains=(actual,expected)=>{
        const counts=new Map();
