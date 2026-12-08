@@ -22,6 +22,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node for regression checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run atomic workout save regression tests
+        run: node tests/workout-session-atomic-static.test.cjs
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload one standard Pages artifact
