@@ -138,6 +138,32 @@ try {
     "stale request was not expired and replaced");
 
 
+  // Concurrent requests for one trainee must serialize: only one browser claim may own the open request.
+  const claimRaceA = randomClaim();
+  const claimRaceB = randomClaim();
+  const [raceRequestA, raceRequestB] = await Promise.all([
+    post(preauthFunctionUrl, { action: "request", phone: "+989120000011", ...claimRaceA }),
+    post(preauthFunctionUrl, { action: "request", phone: "+989120000011", ...claimRaceB }),
+  ]);
+  assert(raceRequestA.status === 202 && raceRequestB.status === 202,
+    "concurrent request response exposed internal state");
+  const raceRows = await admin.from("trainee_password_recovery_requests")
+    .select("id").eq("trainee_id", traineeAId).in("status", ["pending", "approved", "processing"])
+    .order("requested_at", { ascending: false }).limit(2);
+  assert(!raceRows.error && raceRows.data.length === 1,
+    "concurrent requests created more than one open recovery row");
+  const winningClaim = raceRows.data[0].id === claimRaceA.request_id ? claimRaceA : claimRaceB;
+  const losingClaim = winningClaim === claimRaceA ? claimRaceB : claimRaceA;
+  const raceApproval = await post(coachFunctionUrl,
+    { action: "review", request_id: winningClaim.request_id, decision: "approve" }, coachA.accessToken);
+  assert(raceApproval.status === 200, "serialized concurrent request could not be approved");
+  const [winningCode, losingCode] = await Promise.all([
+    post(preauthFunctionUrl, { action: "code", ...winningClaim }),
+    post(preauthFunctionUrl, { action: "code", ...losingClaim }),
+  ]);
+  assert(winningCode.status === 200 && losingCode.status === 400,
+    "both browser claims could access one concurrent recovery request");
+
   console.log("PASS: pre-auth no-JWT request/code/reset, account-enumeration response, browser claim isolation, coach JWT/ownership, code secrecy, real GoTrue reset, replay block, five-attempt lockout, and claim expiry.");
 } finally {
   for (const id of created.reverse()) {

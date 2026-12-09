@@ -20,6 +20,7 @@ Apply to TEST Supabase only, in this order:
 1. `202611230001_no_sms_recovery_atomic_candidates.sql`
 2. `202611240001_recovery_auth_ambiguity_fail_closed.sql`
 3. `202611240002_pre_auth_recovery_claims.sql`
+4. `20261126161950_atomic_pre_auth_recovery_request_20261126180000.sql`
 
 These migrations are additive to the recovery-request table and install the atomic RPCs used by the Edge Functions. Do not apply them to the Production project.
 
@@ -44,6 +45,8 @@ The coach function imports `reset-attempt.ts`; deploy that dependency with the f
 
 ## Release verification
 - Static security contract and Deno type-check pass.
+- Pre-auth request creation calls the atomic `create_trainee_password_recovery_request_no_sms` RPC; the RPC is restricted to `service_role` and uses a per-trainee advisory transaction lock.
+- Deployed coach approval code sets `claim_expires_at` to the same 24-hour expiry as the recovery code; redeploy the reviewed TEST function source if the active version does not.
 - Disposable local Supabase + GoTrue E2E passes, including actual password change, old-password rejection, new-password login, replay rejection, coach isolation, browser claim isolation, five-attempt lockout, and the 24-hour approval window.
 - TEST migrations are present in migration history; schema columns and privileged RPC grants are verified.
 - Both Edge Functions are ACTIVE on the TEST project with the expected JWT modes.
