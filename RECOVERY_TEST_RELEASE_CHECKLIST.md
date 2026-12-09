@@ -20,6 +20,7 @@ Apply to TEST Supabase only, in this order:
 1. `202611230001_no_sms_recovery_atomic_candidates.sql`
 2. `202611240001_recovery_auth_ambiguity_fail_closed.sql`
 3. `202611240002_pre_auth_recovery_claims.sql`
+4. `20261126161950_atomic_pre_auth_recovery_request_20261126180000.sql`
 
 These migrations are additive to the recovery-request table and install the atomic RPCs used by the Edge Functions. Do not apply them to the Production project.
 
