@@ -158,38 +158,22 @@ Deno.serve(async (req: Request) => {
       if (lookupError || !Array.isArray(matches) || matches.length !== 1 || !matches[0].auth_user_id) return genericRequestResponse();
       const trainee = matches[0];
 
-      const { data: openRows, error: openError } = await admin.from("trainee_password_recovery_requests")
-        .select("id,status,claim_token_hash,claim_expires_at")
-        .eq("trainee_id", trainee.id).in("status", ["pending", "approved", "processing"]).limit(1);
-      if (openError) return genericRequestResponse();
-      const openRequest = openRows?.[0];
-      if (openRequest) {
-        const claimExpired = openRequest.claim_expires_at &&
-          new Date(openRequest.claim_expires_at).getTime() <= Date.now();
-        if (!claimExpired || !["pending", "approved"].includes(openRequest.status)) return genericRequestResponse();
-        const { error: expireError } = await admin.from("trainee_password_recovery_requests")
-          .update({
-            status: "expired", token_hash: null, token_expires_at: null, code_envelope: null,
-            claim_token_hash: null, claim_expires_at: null, request_ip_hash: null, request_phone_hash: null,
-            updated_at: new Date().toISOString(),
-          }).eq("id", openRequest.id).eq("status", openRequest.status);
-        if (expireError) return genericRequestResponse();
-      }
-
       const claimHash = await hmac("claim-v1|" + claimToken);
       const claimExpires = new Date(Date.now() + CLAIM_TTL_MS).toISOString();
-      const { error: insertError } = await admin.from("trainee_password_recovery_requests").insert({
-        id: requestId,
-        trainee_id: trainee.id,
-        phone_normalized: trainee.phone_normalized,
-        status: "pending",
-        claim_token_hash: claimHash,
-        claim_expires_at: claimExpires,
-        request_ip_hash: ipHash,
-        request_phone_hash: phoneHash,
+      const { data: requestState, error: requestError } = await admin.rpc("create_trainee_password_recovery_request_no_sms", {
+        p_request_id: requestId,
+        p_trainee_id: trainee.id,
+        p_phone_normalized: trainee.phone_normalized,
+        p_claim_token_hash: claimHash,
+        p_claim_expires_at: claimExpires,
+        p_request_ip_hash: ipHash,
+        p_request_phone_hash: phoneHash,
       });
-      // Do not reveal uniqueness, lookup, or insert outcomes to an unauthenticated caller.
-      if (insertError) return genericRequestResponse();
+      // Same response for created, existing, expired, busy, and unknown accounts.
+      // The database RPC serializes per-trainee creation and never rotates a live claim.
+      if (requestError || !["created", "open", "processing"].includes(String(requestState))) {
+        return genericRequestResponse();
+      }
       return genericRequestResponse();
     }
 
