@@ -22,7 +22,7 @@ assert.match(preauth, /create_trainee_password_recovery_request_no_sms/);
 assert.doesNotMatch(preauth, /from\(["']trainee_password_recovery_requests["']\)\.insert/, "request creation must use the atomic RPC");
 assert.match(atomicRequestMigration, /pg_advisory_xact_lock/);
 assert.match(atomicRequestMigration, /SET search_path TO ''/i);
-assert.match(atomicRequestMigration, /REVOKE ALL ON FUNCTION[\\s\\S]*FROM PUBLIC, anon, authenticated/i);
+assert.match(atomicRequestMigration, /REVOKE ALL ON FUNCTION[\s\S]*FROM PUBLIC, anon, authenticated/i);
 assert.match(preauth, /matches\.length\s*!==\s*1/, "ambiguous phone matches must fail closed");
 assert.match(coach, /auth\.getUser\s*\(/, "coach endpoint must retain JWT validation");
 assert.match(coach, /coach_user_id/);
