@@ -45,6 +45,8 @@ The coach function imports `reset-attempt.ts`; deploy that dependency with the f
 
 ## Release verification
 - Static security contract and Deno type-check pass.
+- Pre-auth request creation calls the atomic `create_trainee_password_recovery_request_no_sms` RPC; the RPC is restricted to `service_role` and uses a per-trainee advisory transaction lock.
+- Deployed coach approval code sets `claim_expires_at` to the same 24-hour expiry as the recovery code; redeploy the reviewed TEST function source if the active version does not.
 - Disposable local Supabase + GoTrue E2E passes, including actual password change, old-password rejection, new-password login, replay rejection, coach isolation, browser claim isolation, five-attempt lockout, and the 24-hour approval window.
 - TEST migrations are present in migration history; schema columns and privileged RPC grants are verified.
 - Both Edge Functions are ACTIVE on the TEST project with the expected JWT modes.
