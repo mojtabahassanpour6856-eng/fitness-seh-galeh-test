@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v47';
+const SHELL_CACHE_NAME = 'seh-shell-v48';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
