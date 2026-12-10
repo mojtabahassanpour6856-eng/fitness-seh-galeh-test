@@ -11,12 +11,12 @@ if (cssFiles.length === 0) {
 }
 
 const forbidden = [
-  ['CSS @property registration', /@property\\s/],
-  ['color-mix()', /color-mix\\s*\\(/i],
-  ['OKLab color function', /oklab\\s*\\(/i],
-  ['OKLCH color function', /oklch\\s*\\(/i],
-  ['CSS :has() selector', /:has\\s*\\(/i],
-  ['CSS container query', /@container\\b/i],
+  ['CSS @property registration', /@property\s/],
+  ['color-mix()', /color-mix\s*\(/i],
+  ['OKLab color function', /oklab\s*\(/i],
+  ['OKLCH color function', /oklch\s*\(/i],
+  ['CSS :has() selector', /:has\s*\(/i],
+  ['CSS container query', /@container\b/i],
 ];
 const failures = [];
 let totalBytes = 0;
@@ -29,7 +29,7 @@ for (const name of cssFiles) {
   }
 }
 if (failures.length) {
-  console.error(failures.join('\\n'));
+  console.error(failures.join('\n'));
   process.exit(1);
 }
 console.log('PASS: inspected ' + cssFiles.length + ' CSS asset(s), ' + totalBytes + ' bytes; no flagged modern CSS constructs for Chrome 92.');
