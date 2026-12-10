@@ -86,18 +86,30 @@ const puppeteer = require('puppeteer');
       throw new Error('Standalone trainee login screen did not render: ' + traineeHeading);
     }
 
-    // Exercise the same entry file that the real host index.html loads.
-    await page.goto('http://127.0.0.1:4173/?embedded-smoke=1', { waitUntil: 'domcontentloaded' });
-    await page.setContent(`<!doctype html>
+    // Serve the fixture from Vite preview itself so Chromium 92 loads the module
+    // from a real HTTP document origin (setContent/about:blank can suppress module boot).
+    const hostFixturePath = path.resolve(__dirname, '../dist/host-smoke.html');
+    fs.writeFileSync(hostFixturePath, `<!doctype html>
       <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
       <body style="margin:0;background:#09090b"><div id="authScreen" style="display:block;min-height:100vh"></div>
-      <script type="module" src="http://127.0.0.1:4173/assets/auth-v2.js"></script></body></html>`, { waitUntil: 'networkidle2', timeout: 60000 });
-    await page.waitForFunction(() => {
-      const shadow = document.getElementById('seh-auth-v2-host')?.shadowRoot;
-      const images = shadow ? Array.from(shadow.querySelectorAll('.fsg-role-image-frame img')) : [];
-      return !!shadow?.querySelector('h1') && images.length === 2 &&
-        images.every((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
-    }, { timeout: 20000 });
+      <script type="module" src="./assets/auth-v2.js"></script></body></html>`);
+    await page.goto('http://127.0.0.1:4173/host-smoke.html', { waitUntil: 'networkidle2', timeout: 60000 });
+    try {
+      await page.waitForFunction(() => {
+        const shadow = document.getElementById('seh-auth-v2-host')?.shadowRoot;
+        const images = shadow ? Array.from(shadow.querySelectorAll('.fsg-role-image-frame img')) : [];
+        return !!shadow?.querySelector('h1') && images.length === 2 &&
+          images.every((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+      }, { timeout: 20000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        url: location.href,
+        hostExists: !!document.getElementById('seh-auth-v2-host'),
+        shadowHtml: document.getElementById('seh-auth-v2-host')?.shadowRoot?.innerHTML?.slice(0, 1800) || '',
+        authScreen: document.getElementById('authScreen')?.outerHTML?.slice(0, 1800) || ''
+      }));
+      throw new Error('Embedded host did not mount: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+    }
 
     const embedded = await page.evaluate(() => {
       const shadow = document.getElementById('seh-auth-v2-host').shadowRoot;
