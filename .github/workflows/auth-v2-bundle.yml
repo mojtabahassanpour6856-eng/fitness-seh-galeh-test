@@ -5,11 +5,7 @@ on:
     branches:
       - integration/auth-v2-ui-isolated-20261206
     paths:
-      - 'auth-v2/src/**'
-      - 'auth-v2/index.html'
-      - 'auth-v2/package.json'
-      - 'auth-v2/package-lock.json'
-      - 'auth-v2/vite.config.ts'
+      - 'auth-v2/**'
       - '.github/workflows/auth-v2-bundle.yml'
   workflow_dispatch:
 
@@ -46,11 +42,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JS="$(find auth-v2/dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)"
+          JS="auth-v2/dist/assets/auth-v2.js"
+          CSS_COUNT="$(find auth-v2/dist/assets -maxdepth 1 -type f -name '*.css' | wc -l)"
+          test -s "$JS"
+          test "$CSS_COUNT" -eq 1
           CSS="$(find auth-v2/dist/assets -maxdepth 1 -type f -name '*.css' -print -quit)"
-          test -n "$JS" && test -n "$CSS"
-          cp "$JS" auth-v2/dist/assets/auth-v2.js
-          echo "Generated entry: auth-v2/dist/assets/auth-v2.js"
+          echo "Verified Vite's explicit embedded entry: $JS"
           echo "Generated stylesheet: $CSS"
           find auth-v2/dist/assets -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
           # Keep the service-worker precache aligned with Vite's current hashed CSS
