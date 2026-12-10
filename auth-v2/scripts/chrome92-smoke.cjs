@@ -1,3 +1,4 @@
+// Re-run after fixing the checkout ref expression in the workflow.
 // Compatibility smoke test intentionally uses the legacy Chromium 92 engine.
 const puppeteer = require('puppeteer');
 
