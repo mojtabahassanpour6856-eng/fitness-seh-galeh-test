@@ -3,7 +3,10 @@
 @import "@fontsource/vazirmatn/600.css";
 @import "@fontsource/vazirmatn/700.css";
 @import "@fontsource/vazirmatn/800.css";
-@import "tailwindcss";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :host {
   display: block;
@@ -26,6 +29,7 @@
   --fsg-text-primary: #f4f4f5;
   --fsg-text-secondary: #a1a1aa;
   --fsg-text-muted: #71717a;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -71,17 +75,12 @@
   }
 }
 
-/* Shadow DOM compatibility fallback:
-   Tailwind v4's registered custom properties can fail to initialize in some
-   embedded Android WebViews. Keep the visual frame and gradient utilities
-   deterministic without changing component markup or auth behavior. */
+/* Legacy browser fallbacks for the isolated Shadow DOM app. */
 .border { border-style: solid !important; }
 .border-t { border-top-style: solid !important; }
 .border-b { border-bottom-style: solid !important; }
-.border-x { border-inline-style: solid !important; }
-.border-y { border-block-style: solid !important; }
-.divide-x > :not(:last-child) { border-inline-end-style: solid !important; }
-.divide-y > :not(:last-child) { border-bottom-style: solid !important; }
+.border-x { border-left-style: solid !important; border-right-style: solid !important; }
+.border-y { border-top-style: solid !important; border-bottom-style: solid !important; }
 
 .bg-gradient-to-b {
   background-image: linear-gradient(
@@ -108,46 +107,7 @@
   ) !important;
 }
 
-/* Legacy Android browser compatibility: keep Auth V2 dimensions and form controls usable
-   when the browser cannot parse Tailwind v4 cascade-layer theme/preflight rules. */
-:host {
-  --spacing: 0.25rem;
-  --default-font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
-  color-scheme: dark;
-}
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-html, body {
-  margin: 0;
-  min-width: 0;
-  width: 100%;
-}
-:host, #root {
-  min-width: 0;
-  width: 100%;
-  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-@supports (min-height: 100dvh) {
-  :host, #root { min-height: 100dvh; }
-}
-img, svg {
-  display: block;
-  max-width: 100%;
-}
-button, input, textarea, select {
-  font: inherit;
-  letter-spacing: inherit;
-}
-input, textarea, select {
-  min-width: 0;
-  max-width: 100%;
-  color: inherit;
-}
-
-
-/* Compact, deterministic dimensions for the embedded Auth V2 mobile landing. */
+/* Explicit dimensions are intentionally independent of Tailwind preflight. */
 .fsg-brand-mark-compact { width: 64px; height: 64px; }
 .fsg-role-image-frame { width: 68px; height: 68px; }
 @media (min-width: 640px) {
@@ -155,4 +115,9 @@ input, textarea, select {
 }
 @media (min-width: 768px) {
   .fsg-role-image-frame { width: 100%; height: auto; }
+}
+
+/* dvh is progressive enhancement; Chrome 92 keeps the 100vh fallback above. */
+@supports (min-height: 100dvh) {
+  :host, #root { min-height: 100dvh; }
 }

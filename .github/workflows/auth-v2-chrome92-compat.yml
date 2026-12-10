@@ -1,0 +1,69 @@
+name: Auth V2 Chrome 92 compatibility validation
+
+on:
+  push:
+    branches:
+      - fix/auth-v2-chrome92-compat-20261210
+    paths:
+      - 'auth-v2/**'
+      - '.github/workflows/auth-v2-chrome92-compat.yml'
+      - '.github/workflows/auth-v2-bundle.yml'
+      - '.github/workflows/deploy-auth-v2-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: auth-v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: auth-v2/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps
+      - name: TypeScript check
+        run: npm run lint
+      - name: Vite production build
+        run: npm run build
+      - name: Audit generated CSS for unsupported modern features
+        run: npm run audit:legacy-css
+      - name: Install pinned Chromium 92 browser
+        run: npm install --no-save --package-lock=false puppeteer@10.0.0
+      - name: Start Vite preview server
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/auth-v2-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then
+              echo "Vite preview is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/auth-v2-preview.log
+          exit 1
+      - name: Run real Chromium 92 mobile smoke test
+        run: |
+          # Also serve the repository-root app so the test exercises the actual
+          # host HTML and all inline/legacy scripts, not only a synthetic fixture.
+          cd ..
+          python3 -m http.server 4174 --bind 127.0.0.1 > /tmp/auth-v2-real-host.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4174/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4174/ >/dev/null || { cat /tmp/auth-v2-real-host.log; exit 1; }
+          cd auth-v2
+          node scripts/chrome92-smoke.cjs

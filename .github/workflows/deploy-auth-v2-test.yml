@@ -7,6 +7,7 @@ on:
     branches:
       - integration/auth-v2-ui-isolated-20261206
       - fix/auth-v2-cache-images-mobile-20261210
+      - fix/auth-v2-chrome92-compat-20261210
     paths:
       - 'index.html'
       - 'sw.js'
@@ -37,6 +38,83 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
+      - name: Set up Node for the exact deploy build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: auth-v2/package-lock.json
+
+      - name: Build the exact Auth V2 assets that will be deployed
+        working-directory: auth-v2
+        run: |
+          npm ci --legacy-peer-deps
+          npm run lint
+          npm run build
+          npm run audit:legacy-css
+
+      - name: Verify the exact deploy build in Chromium 92
+        working-directory: auth-v2
+        run: |
+          npm install --no-save --package-lock=false puppeteer@10.0.0
+          npm run preview -- --host 127.0.0.1 > /tmp/auth-v2-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          if ! curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then
+            cat /tmp/auth-v2-preview.log
+            exit 1
+          fi
+          # Serve and test the exact repository-root index.html on Chromium 92.
+          # A synthetic fixture alone cannot validate host script order or startup.
+          cd ..
+          python3 -m http.server 4174 --bind 127.0.0.1 > /tmp/auth-v2-real-host.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4174/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4174/ >/dev/null || { cat /tmp/auth-v2-real-host.log; exit 1; }
+          cd auth-v2
+          node scripts/chrome92-smoke.cjs
+
+      - name: Synchronize service-worker cache with the exact deploy build
+        shell: bash
+        run: |
+          set -euo pipefail
+          css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
+          test -n "$css_asset" && test -s "$css_asset"
+          python3 - "$css_asset" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          css_path = sys.argv[1].removeprefix("./")
+          sw_path = Path("sw.js")
+          content = sw_path.read_text()
+          lines = content.splitlines()
+          css_indexes = [
+              index for index, line in enumerate(lines)
+              if line.strip().startswith("'auth-v2/dist/assets/index-") and line.strip().endswith(".css',")
+          ]
+          if len(css_indexes) != 1:
+              raise SystemExit(f"Expected exactly one Auth V2 CSS cache entry, found {len(css_indexes)}")
+          lines[css_indexes[0]] = f"  '{css_path}',"
+          content = "\n".join(lines) + "\n"
+          content, version_count = re.subn(
+              r"const SHELL_CACHE_NAME = 'seh-shell-v([0-9]+)';",
+              lambda match: f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';",
+              content,
+          )
+          if version_count != 1:
+              raise SystemExit(f"Expected exactly one shell cache version, found {version_count}")
+          sw_path.write_text(content)
+          print(f"Deploy artifact now precaches {css_path} with a fresh shell cache.")
+          PY
+
       - name: Validate isolated Auth V2 integration
         shell: bash
         run: |
@@ -53,12 +131,14 @@ jobs:
             echo "::error::Legacy connected-auth loader is still active in host HTML."
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v48'" sw.js
+          # The bundle workflow bumps the shell cache on each rebuild; validate the format,
+          # not a frozen version number, so a valid new build cannot fail deployment.
+          test "$(grep -Ec "^const SHELL_CACHE_NAME = 'seh-shell-v[0-9]+';" sw.js)" -eq 1
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' sw.js
           grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'seh-trainee-email-auth-adapter-runtime' index.html
-          grep -Fq 'window.sehTraineeSignInWithPassword=async function' index.html
+          grep -Eq 'window[.]sehTraineeSignInWithPassword[[:space:]]*=[[:space:]]*async function' index.html
           echo "PASS: Auth V2 entry, stylesheet, role images and cache contract are present."
 
       - name: Setup Pages
@@ -134,7 +214,7 @@ jobs:
             \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) \
             -printf '%p\n' | sed 's#^#./#' | sort)
           sw_file="$(fetch_check 'sw.js')"
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v48'" "$sw_file"
+          test "$(grep -Ec "^const SHELL_CACHE_NAME = 'seh-shell-v[0-9]+';" "$sw_file")" -eq 1
           grep -Fq "$css_asset" "$sw_file"
           rm -f "$sw_file"
           echo "PASS: deployed HTML, Auth V2 bundle, CSS, images and service worker are reachable."
