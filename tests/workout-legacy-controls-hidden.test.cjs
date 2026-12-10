@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8');
+const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 const plannerStart = html.indexOf('<script id="seh-six-session-workout-planner">');
 assert.ok(plannerStart >= 0, 'six-session planner exists');
 const plannerEnd = html.indexOf('</script>', plannerStart);
