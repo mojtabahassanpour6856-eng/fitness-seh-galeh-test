@@ -1,0 +1,51 @@
+name: Auth V2 Chrome 92 compatibility validation
+
+on:
+  push:
+    branches:
+      - fix/auth-v2-chrome92-compat-20261210
+    paths:
+      - 'auth-v2/**'
+      - '.github/workflows/auth-v2-chrome92-compat.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: auth-v2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: auth-v2/package-lock.json
+      - name: Generate and commit deterministic lockfile
+        working-directory: auth-v2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --legacy-peer-deps
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "Generate lockfile for Chrome 92 compatible Auth V2 toolchain"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps
+      - name: TypeScript check
+        run: npm run lint
+      - name: Vite production build
+        run: npm run build
+      - name: Audit generated CSS for unsupported modern features
+        run: npm run audit:legacy-css
