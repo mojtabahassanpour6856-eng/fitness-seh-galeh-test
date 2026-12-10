@@ -8,6 +8,7 @@ on:
       - 'auth-v2/**'
       - '.github/workflows/auth-v2-chrome92-compat.yml'
       - '.github/workflows/auth-v2-bundle.yml'
+      - '.github/workflows/deploy-auth-v2-test.yml'
 
 permissions:
   contents: read
