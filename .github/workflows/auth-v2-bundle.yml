@@ -64,7 +64,7 @@ jobs:
           sw_path = Path("sw.js")
           content = sw_path.read_text()
           content, css_count = re.subn(
-              r"  'auth-v2/dist/assets/index-[^']+\\.css',",
+              r"  'auth-v2/dist/assets/index-[^']+\.css',",
               f"  '{css_path}',",
               content,
           )
@@ -73,7 +73,7 @@ jobs:
           def bump(match):
               return f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';"
           content, version_count = re.subn(
-              r"const SHELL_CACHE_NAME = 'seh-shell-v(\\d+)';",
+              r"const SHELL_CACHE_NAME = 'seh-shell-v(\d+)';",
               bump,
               content,
           )
