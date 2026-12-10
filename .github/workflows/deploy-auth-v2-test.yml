@@ -91,7 +91,7 @@ jobs:
           if len(css_indexes) != 1:
               raise SystemExit(f"Expected exactly one Auth V2 CSS cache entry, found {len(css_indexes)}")
           lines[css_indexes[0]] = f"  '{css_path}',"
-          content = "\\n".join(lines) + "\\n"
+          content = "\n".join(lines) + "\n"
           content, version_count = re.subn(
               r"const SHELL_CACHE_NAME = 'seh-shell-v([0-9]+)';",
               lambda match: f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';",
@@ -126,7 +126,7 @@ jobs:
           grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'seh-trainee-email-auth-adapter-runtime' index.html
-          grep -Fq 'window.sehTraineeSignInWithPassword=async function' index.html
+          grep -Eq 'window[.]sehTraineeSignInWithPassword[[:space:]]*=[[:space:]]*async function' index.html
           echo "PASS: Auth V2 entry, stylesheet, role images and cache contract are present."
 
       - name: Setup Pages
