@@ -1,3 +1,4 @@
+// Compatibility smoke test intentionally uses the legacy Chromium 92 engine.
 const puppeteer = require('puppeteer');
 
 (async () => {
