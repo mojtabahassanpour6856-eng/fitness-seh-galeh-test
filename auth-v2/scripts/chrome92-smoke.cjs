@@ -22,6 +22,10 @@ const puppeteer = require('puppeteer');
     await page.setViewport({ width: 375, height: 812, deviceScaleFactor: 1 });
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle2', timeout: 60000 });
     await page.waitForSelector('h1', { visible: true, timeout: 20000 });
+    await page.waitForFunction(() => {
+      const images = Array.from(document.querySelectorAll('.fsg-role-image-frame img'));
+      return images.length === 2 && images.every((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+    }, { timeout: 20000 });
 
     const title = await page.$eval('h1', (node) => node.textContent || '');
     if (!title.includes('باشگاه فیتنس سه‌قلعه')) {
@@ -44,12 +48,26 @@ const puppeteer = require('puppeteer');
         });
         return {
           frames,
+          images: Array.from(document.querySelectorAll('.fsg-role-image-frame img')).map((img) => {
+            const rect = img.getBoundingClientRect();
+            return {
+              alt: img.alt,
+              naturalWidth: img.naturalWidth,
+              naturalHeight: img.naturalHeight,
+              renderedWidth: Math.round(rect.width),
+              renderedHeight: Math.round(rect.height),
+              complete: img.complete,
+            };
+          }),
           clientWidth: document.documentElement.clientWidth,
           scrollWidth: document.documentElement.scrollWidth,
         };
       });
       if (result.frames.length !== 2 || result.frames.some((frame) => frame.width !== 68 || frame.height !== 68)) {
         throw new Error('Role-card geometry mismatch at ' + width + 'px: ' + JSON.stringify(result));
+      }
+      if (result.images.length !== 2 || result.images.some((img) => !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0)) {
+        throw new Error('Role-card image failed to load at ' + width + 'px: ' + JSON.stringify(result.images));
       }
       if (result.scrollWidth > result.clientWidth + 1) {
         throw new Error('Horizontal overflow at ' + width + 'px: ' + JSON.stringify(result));
