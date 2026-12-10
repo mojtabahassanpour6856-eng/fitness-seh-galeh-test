@@ -1,7 +1,8 @@
 module.exports = {
+  // Scan only application source files; never traverse node_modules.
   content: [
     './index.html',
-    './**/*.{js,ts,jsx,tsx}',
+    './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {},
