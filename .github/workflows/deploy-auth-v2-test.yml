@@ -1,4 +1,5 @@
 name: Deploy Auth V2 isolated test mirror
+# Re-publish the latest bundle after the build workflow synchronizes its hashed CSS cache entry.
 
 on:
   push:
