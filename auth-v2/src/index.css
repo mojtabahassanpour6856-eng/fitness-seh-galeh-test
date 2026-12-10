@@ -5,7 +5,16 @@
 @import "@fontsource/vazirmatn/800.css";
 @import "tailwindcss";
 
-:root {
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  direction: rtl;
+  background-color: #09090b;
+  color: #f4f4f5;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
   --fsg-bg-canvas: #09090b;
   --fsg-bg-surface: #121216;
   --fsg-bg-elevated: #18181d;
@@ -20,17 +29,11 @@
 }
 
 @layer base {
-  html {
+  #root {
+    min-height: 100vh;
+    width: 100%;
     font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
     direction: rtl;
-    background-color: var(--fsg-bg-canvas);
-    color: var(--fsg-text-primary);
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    min-height: 100dvh;
-    overflow-x: hidden;
     background-color: var(--fsg-bg-canvas);
     color: var(--fsg-text-primary);
   }
@@ -119,8 +122,15 @@ html, body {
   margin: 0;
   min-width: 0;
   width: 100%;
+}
+:host, #root {
+  min-width: 0;
+  width: 100%;
   font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
+}
+@supports (min-height: 100dvh) {
+  :host, #root { min-height: 100dvh; }
 }
 img, svg {
   display: block;
