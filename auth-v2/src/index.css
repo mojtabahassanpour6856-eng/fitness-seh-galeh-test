@@ -104,3 +104,34 @@
     var(--tw-gradient-to, transparent)
   ) !important;
 }
+
+/* Legacy Android browser compatibility: keep Auth V2 dimensions and form controls usable
+   when the browser cannot parse Tailwind v4 cascade-layer theme/preflight rules. */
+:host {
+  --spacing: 0.25rem;
+  --default-font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html, body {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+button, input, textarea, select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+input, textarea, select {
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+}
