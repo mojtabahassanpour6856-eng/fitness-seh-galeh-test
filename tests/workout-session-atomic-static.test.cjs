@@ -87,6 +87,18 @@ assert.match(saveFn, /\/rpc\/save_trainee_workout_session_atomic/);
 assert.match(saveFn, /p_expected_rows:snapshotRows/);
 assert.match(saveFn, /p_desired_rows:desiredRows/);
 assert.match(saveFn, /multisetContains\(verified,expectedRows\)/);
+
+// The six-session planner must hide the obsolete legacy session/system/group
+// form when it reuses the old workoutDay element created during coach setup.
+const ensureStart = html.indexOf('function ensureDay()', html.indexOf('seh-six-session-workout-planner'));
+const ensureEnd = html.indexOf('function renderTabs()', ensureStart);
+assert.ok(ensureStart >= 0 && ensureEnd > ensureStart, 'session compatibility selector helper is present');
+const ensureDaySource = html.slice(ensureStart, ensureEnd);
+assert.match(ensureDaySource, /day\.hidden=true/);
+assert.match(ensureDaySource, /day\.style\.display='none'/);
+assert.match(ensureDaySource, /legacyGrid\.querySelector\('#workoutSystem'\)/);
+assert.match(ensureDaySource, /legacyGrid\.querySelector\('#workoutGroup'\)/);
+assert.match(ensureDaySource, /legacyGrid\.hidden=true/);
 assert.doesNotMatch(saveFn, /sbWrite\([^)]*trainee_workout_exercises/);
 
 // Migration safeguards: invoker privileges, row lock, stale-snapshot rejection,
