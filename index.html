@@ -13409,7 +13409,8 @@ window.sehResetTurnstile=function(){};
    for(const r of rows){
      if(!systems.has(r.system))return alert('سیستم تمرینی ردیف '+(r.index+1)+' معتبر نیست.');
      const needed=r.system==='superset'?2:(r.system==='triset'?3:(r.system==='giant'?4:1));
-     if(r.exerciseIds.length!==needed)return alert((r.system==='superset'?'سوپرست':r.system==='triset'?'تری‌ست':r.system==='giant'?'جاینت‌ست':'این سیستم')+' در ردیف '+(r.index+1)+' باید دقیقاً '+needed+' حرکت انتخاب‌شده داشته باشد.');
+     const validMovementCount=r.system==='giant'?[3,4].includes(r.exerciseIds.length):r.exerciseIds.length===needed;
+     if(!validMovementCount)return alert((r.system==='superset'?'سوپرست':r.system==='triset'?'تری‌ست':r.system==='giant'?'جاینت‌ست':'این سیستم')+' در ردیف '+(r.index+1)+' باید '+(r.system==='giant'?'۳ یا ۴':'دقیقاً '+needed)+' حرکت انتخاب‌شده داشته باشد.';
      if(new Set(r.exerciseIds).size!==r.exerciseIds.length)return alert('در ردیف '+(r.index+1)+' یک حرکت را دوبار انتخاب نکنید.');
      if(!r.reps)return alert('تکرار ردیف '+(r.index+1)+' را وارد کنید.');
      if(r.system==='twenty_one'){
@@ -15447,18 +15448,38 @@ window.sehResetTurnstile=function(){};
    });
    return Array.from(map.values()).sort((a,b)=>(Number(a[0].sort_order)||0)-(Number(b[0].sort_order)||0));
  }
- // Recognize verifiable legacy rows whose relative order is unambiguous:
- // one movement per row, no group keys, and unique positive integer sort_order.
- // Older add-to-plan code used one global counter across all sessions, so a
- // session may legitimately begin at 7, 12, 24, etc. The editor displays that
- // session as a compact ordered list; mapping sorted singleton rows to indexes
- // preserves that order without guessing grouped or duplicate-order layouts.
+ // Safely compact legacy session rows while preserving their stored order.
+ // Single movements must not carry a group key. Grouped movements are accepted
+ // only when their key, system, shared prescription and consecutive global
+ // sort_order values prove that they form one complete historical group.
  function legacyCompactRowIndexes(groups){
-   if(!groups.length||groups.some(group=>group.length!==1||group[0].group_key))return null;
-   const orders=groups.map(group=>Number(group[0].sort_order));
-   if(orders.some(order=>!Number.isInteger(order)||order<1))return null;
-   if(new Set(orders).size!==orders.length)return null;
-   if(!orders.every((order,index)=>index===0||order>orders[index-1]))return null;
+   if(!Array.isArray(groups)||!groups.length)return null;
+   const allOrders=[];
+   let previousFirstOrder=0;
+   for(const group of groups){
+     if(!Array.isArray(group)||!group.length)return null;
+     const first=group[0]||{};
+     const mode=String(first.training_system||'normal');
+     const groupedModes={superset:2,triset:3,giant:[3,4]};
+     if(group.length===1){
+       if(first.group_key||Object.prototype.hasOwnProperty.call(groupedModes,mode))return null;
+     }else{
+       const expected=groupedModes[mode];
+       if(!first.group_key||!expected||!(Array.isArray(expected)?expected.includes(group.length):group.length===expected))return null;
+       const shared=JSON.stringify([first.sets??null,first.reps??null,first.rest_seconds??null,mode,String(first.group_key)]);
+       const memberOrders=group.map(row=>Number(row.sort_order));
+       if(group.some(row=>JSON.stringify([row.sets??null,row.reps??null,row.rest_seconds??null,String(row.training_system||'normal'),String(row.group_key||'')])!==shared))return null;
+       if(memberOrders.some(order=>!Number.isInteger(order)||order<1))return null;
+       if(!memberOrders.every((order,index)=>index===0||order===memberOrders[index-1]+1))return null;
+     }
+     const orders=group.map(row=>Number(row.sort_order));
+     if(orders.some(order=>!Number.isInteger(order)||order<1))return null;
+     if(!orders.every((order,index)=>index===0||order>orders[index-1]))return null;
+     if(orders[0]<=previousFirstOrder)return null;
+     previousFirstOrder=orders[0];
+     allOrders.push(...orders);
+   }
+   if(new Set(allOrders).size!==allOrders.length)return null;
    return groups.map((group,index)=>index);
  }
  async function hydrateDrafts(){
@@ -15546,7 +15567,8 @@ window.sehResetTurnstile=function(){};
    for(const r of wanted){
      if(!systems.has(r.system))return alert('سیستم تمرینی ردیف '+(r.index+1)+' معتبر نیست.');
      const needed=r.system==='superset'?2:(r.system==='triset'?3:(r.system==='giant'?4:1));
-     if(r.exerciseIds.length!==needed)return alert((r.system==='superset'?'سوپرست':r.system==='triset'?'تری‌ست':r.system==='giant'?'جاینت‌ست':'این سیستم')+' در ردیف '+(r.index+1)+' باید دقیقاً '+needed+' حرکت داشته باشد.');
+     const validMovementCount=r.system==='giant'?[3,4].includes(r.exerciseIds.length):r.exerciseIds.length===needed;
+     if(!validMovementCount)return alert((r.system==='superset'?'سوپرست':r.system==='triset'?'تری‌ست':r.system==='giant'?'جاینت‌ست':'این سیستم')+' در ردیف '+(r.index+1)+' باید '+(r.system==='giant'?'۳ یا ۴':'دقیقاً '+needed)+' حرکت داشته باشد.';
      if(new Set(r.exerciseIds).size!==r.exerciseIds.length)return alert('در ردیف '+(r.index+1)+' یک حرکت را دوبار انتخاب نکنید.');
      if(!r.reps)return alert('تکرار ردیف '+(r.index+1)+' را وارد کنید.');
      if(r.system==='twenty_one'){
