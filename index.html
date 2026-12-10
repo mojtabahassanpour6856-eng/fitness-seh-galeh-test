@@ -15447,17 +15447,18 @@ window.sehResetTurnstile=function(){};
    });
    return Array.from(map.values()).sort((a,b)=>(Number(a[0].sort_order)||0)-(Number(b[0].sort_order)||0));
  }
- // Recognize only the narrow, verifiable legacy format: one movement per row,
- // no group keys, and a contiguous sequence of integer sort_order values.
- // This prevents guessing row positions for old supersets or incomplete data.
+ // Recognize verifiable legacy rows whose relative order is unambiguous:
+ // one movement per row, no group keys, and unique positive integer sort_order.
+ // Older add-to-plan code used one global counter across all sessions, so a
+ // session may legitimately begin at 7, 12, 24, etc. The editor displays that
+ // session as a compact ordered list; mapping sorted singleton rows to indexes
+ // preserves that order without guessing grouped or duplicate-order layouts.
  function legacyCompactRowIndexes(groups){
    if(!groups.length||groups.some(group=>group.length!==1||group[0].group_key))return null;
    const orders=groups.map(group=>Number(group[0].sort_order));
    if(orders.some(order=>!Number.isInteger(order)||order<1))return null;
-   // The pre-planner app appended rows with sort_order 1, 2, 3... .
-   // A sequence starting later could mean an earlier row was deleted, so
-   // compacting it to row zero would silently shift every remaining movement.
-   if(orders[0]!==1||!orders.every((order,index)=>order===index+1))return null;
+   if(new Set(orders).size!==orders.length)return null;
+   if(!orders.every((order,index)=>index===0||order>orders[index-1]))return null;
    return groups.map((group,index)=>index);
  }
  async function hydrateDrafts(){
