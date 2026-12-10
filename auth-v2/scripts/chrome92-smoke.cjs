@@ -1,8 +1,15 @@
 // Chromium 92 compatibility baseline: Puppeteer 10.0.0 ships Chromium 92.
-// Compatibility smoke test intentionally uses the legacy Chromium 92 engine.
+// Test both the standalone preview and the embedded bundle consumed by index.html.
+const fs = require('node:fs');
+const path = require('node:path');
 const puppeteer = require('puppeteer');
 
 (async () => {
+  const embeddedBundle = path.resolve(__dirname, '../dist/assets/auth-v2.js');
+  if (!fs.existsSync(embeddedBundle)) {
+    throw new Error('The host app requires dist/assets/auth-v2.js, but the build did not emit it.');
+  }
+
   const browser = await puppeteer.launch({
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
@@ -10,7 +17,7 @@ const puppeteer = require('puppeteer');
   try {
     const version = await browser.version();
     console.log('LEGACY_BROWSER_VERSION ' + version);
-    if (!/Chrome\/92\./.test(version)) {
+    if (!/Chrome\\/92\\./.test(version)) {
       throw new Error('Expected the pinned Chromium 92 build; got ' + version);
     }
 
@@ -39,11 +46,7 @@ const puppeteer = require('puppeteer');
         const frames = Array.from(document.querySelectorAll('.fsg-role-image-frame')).map((node) => {
           const rect = node.getBoundingClientRect();
           const style = getComputedStyle(node);
-          return {
-            width: Math.round(rect.width),
-            height: Math.round(rect.height),
-            display: style.display,
-          };
+          return { width: Math.round(rect.width), height: Math.round(rect.height), display: style.display };
         });
         return {
           frames,
@@ -80,12 +83,65 @@ const puppeteer = require('puppeteer');
     await page.waitForFunction(() => location.hash === '#trainee-login', { timeout: 10000 });
     const traineeHeading = await page.$eval('h1, h2, h3', (node) => node.textContent || '');
     if (!traineeHeading.includes('ورود شاگردان')) {
-      throw new Error('Trainee login screen did not render: ' + traineeHeading);
+      throw new Error('Standalone trainee login screen did not render: ' + traineeHeading);
     }
-    if (errors.length) throw new Error('Chrome 92 runtime errors: ' + JSON.stringify(errors));
 
+    // Exercise the same entry file that the real host index.html loads.
+    await page.goto('http://127.0.0.1:4173/?embedded-smoke=1', { waitUntil: 'domcontentloaded' });
+    await page.setContent(`<!doctype html>
+      <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+      <body style="margin:0;background:#09090b"><div id="authScreen" style="display:block;min-height:100vh"></div>
+      <script type="module" src="http://127.0.0.1:4173/assets/auth-v2.js"></script></body></html>`, { waitUntil: 'networkidle2', timeout: 60000 });
+    await page.waitForFunction(() => {
+      const shadow = document.getElementById('seh-auth-v2-host')?.shadowRoot;
+      const images = shadow ? Array.from(shadow.querySelectorAll('.fsg-role-image-frame img')) : [];
+      return !!shadow?.querySelector('h1') && images.length === 2 &&
+        images.every((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+    }, { timeout: 20000 });
+
+    const embedded = await page.evaluate(() => {
+      const shadow = document.getElementById('seh-auth-v2-host').shadowRoot;
+      const heading = shadow.querySelector('h1')?.textContent || '';
+      const images = Array.from(shadow.querySelectorAll('.fsg-role-image-frame img')).map((img) => {
+        const rect = img.getBoundingClientRect();
+        return {
+          alt: img.alt,
+          naturalWidth: img.naturalWidth,
+          naturalHeight: img.naturalHeight,
+          renderedWidth: Math.round(rect.width),
+          renderedHeight: Math.round(rect.height),
+          complete: img.complete,
+        };
+      });
+      return { heading, images };
+    });
+    if (!embedded.heading.includes('باشگاه فیتنس سه‌قلعه')) {
+      throw new Error('Embedded host heading did not render: ' + JSON.stringify(embedded));
+    }
+    if (embedded.images.length !== 2 || embedded.images.some((img) =>
+      !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0 ||
+      img.renderedWidth !== 68 || img.renderedHeight !== 68)) {
+      throw new Error('Embedded host role images failed: ' + JSON.stringify(embedded.images));
+    }
+
+    await page.evaluate(() => {
+      const shadow = document.getElementById('seh-auth-v2-host').shadowRoot;
+      const button = Array.from(shadow.querySelectorAll('button')).find((node) => node.textContent.includes('ورود شاگردان'));
+      if (!button) throw new Error('Embedded trainee entry button was not found.');
+      button.click();
+    });
+    await page.waitForFunction(() => location.hash === '#trainee-login', { timeout: 10000 });
+    const embeddedTraineeHeading = await page.evaluate(() =>
+      document.getElementById('seh-auth-v2-host').shadowRoot.querySelector('h1, h2, h3')?.textContent || ''
+    );
+    if (!embeddedTraineeHeading.includes('ورود شاگردان')) {
+      throw new Error('Embedded trainee login screen did not render: ' + embeddedTraineeHeading);
+    }
+
+    if (errors.length) throw new Error('Chrome 92 runtime errors: ' + JSON.stringify(errors));
     console.log('CHROME92_MOBILE_GEOMETRY ' + JSON.stringify(measurements));
-    console.log('PASS: Chrome 92 rendered Auth V2, preserved both mobile image frames, avoided horizontal overflow, and navigated to trainee login without runtime errors.');
+    console.log('CHROME92_EMBEDDED_HOST ' + JSON.stringify(embedded));
+    console.log('PASS: Chromium 92 passed standalone and real host-embedded Auth V2 bundle checks.');
   } finally {
     await browser.close();
   }
