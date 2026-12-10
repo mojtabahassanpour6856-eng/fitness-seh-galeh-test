@@ -1,5 +1,6 @@
 name: Deploy Auth V2 isolated test mirror
 # Re-publish the latest bundle after the build workflow synchronizes its hashed CSS cache entry.
+# Mobile smoke tests validate role-specific image URLs and 360px–412px layout geometry.
 
 on:
   push:
