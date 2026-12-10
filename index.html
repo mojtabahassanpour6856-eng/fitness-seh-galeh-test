@@ -15442,7 +15442,10 @@ window.sehResetTurnstile=function(){};
  function rowGroups(rows){
    const map=new Map();
    rows.slice().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||Number(a.id)-Number(b.id)).forEach(row=>{
-     const key=row.group_key?('group:'+row.group_key):('row:'+row.id);
+     // Legacy "A1" labels were also stored on ordinary single movements.
+     // Only actual multi-movement systems may use group_key to combine rows.
+     const groupedMode=['superset','triset','giant','giant_set','giant-set'].includes(String(row.training_system||''));
+     const key=groupedMode&&row.group_key?('group:'+row.group_key):('row:'+row.id);
      if(!map.has(key))map.set(key,[]);
      map.get(key).push(row);
    });
@@ -15460,9 +15463,9 @@ window.sehResetTurnstile=function(){};
      if(!Array.isArray(group)||!group.length)return null;
      const first=group[0]||{};
      const mode=String(first.training_system||'normal');
-     const groupedModes={superset:2,triset:3,giant:[3,4]};
+     const groupedModes={superset:2,triset:3,giant:[3,4],giant_set:[3,4],'giant-set':[3,4]};
      if(group.length===1){
-       if(first.group_key||Object.prototype.hasOwnProperty.call(groupedModes,mode))return null;
+       if(Object.prototype.hasOwnProperty.call(groupedModes,mode))return null;
      }else{
        const expected=groupedModes[mode];
        if(!first.group_key||!expected||!(Array.isArray(expected)?expected.includes(group.length):group.length===expected))return null;
@@ -15504,9 +15507,11 @@ window.sehResetTurnstile=function(){};
        let dayRows=rows.filter(r=>String(r.training_day||'')===names[day]);if(day===0&&legacyPreviewOnly)dayRows=unassignedRows;
        const groups=rowGroups(dayRows);
        const makeDraft=group=>{
-         const first=group[0],grouped=['superset','triset','giant'].includes(first.training_system);
+         const first=group[0],rawSystem=String(first.training_system||'normal');
+         const system=rawSystem==='giant_set'||rawSystem==='giant-set'?'giant':rawSystem;
+         const grouped=['superset','triset','giant'].includes(system);
          const exerciseIds=group.map(x=>String(x.exercise_id));
-         return {exercise:grouped?'':exerciseIds[0]||'',checked:grouped?exerciseIds:[],system:first.training_system||'normal',rest:String(first.rest_seconds??60),reps:String(first.reps??10),sets:String(first.sets??3)};
+         return {exercise:grouped?'':exerciseIds[0]||'',checked:grouped?exerciseIds:[],system,rest:String(first.rest_seconds??60),reps:String(first.reps??10),sets:String(first.sets??3)};
        };
        const slots=Array(Math.max(9,groups.length)).fill(null);
        let layoutIsExact=true;
