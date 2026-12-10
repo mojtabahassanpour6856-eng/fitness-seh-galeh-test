@@ -46,7 +46,32 @@ assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([7, 12, 24])), 
 assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([10, 20])), [0, 1]);
 assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([1, 1])), null);
 assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([7, 7, 24])), null);
-assert.equal(mapping.legacyCompactRowIndexes([[{ sort_order: 1, group_key: 'g' }, { sort_order: 2, group_key: 'g' }]]), null);
+const legacySuperset = [
+  { id: 10, sort_order: 7, group_key: 'A1', training_system: 'superset', sets: 3, reps: '10', rest_seconds: 60 },
+  { id: 11, sort_order: 8, group_key: 'A1', training_system: 'superset', sets: 3, reps: '10', rest_seconds: 60 }
+];
+const legacyTriset = [
+  { id: 12, sort_order: 12, group_key: 'B1', training_system: 'triset', sets: 3, reps: '12', rest_seconds: 45 },
+  { id: 13, sort_order: 13, group_key: 'B1', training_system: 'triset', sets: 3, reps: '12', rest_seconds: 45 },
+  { id: 14, sort_order: 14, group_key: 'B1', training_system: 'triset', sets: 3, reps: '12', rest_seconds: 45 }
+];
+const legacyGiantThree = [0, 1, 2].map(i => ({
+  id: 20 + i, sort_order: 30 + i, group_key: 'C1',
+  training_system: 'giant', sets: 4, reps: '10', rest_seconds: 60
+}));
+const legacyGiantFour = [0, 1, 2, 3].map(i => ({
+  id: 30 + i, sort_order: 40 + i, group_key: 'D1',
+  training_system: 'giant', sets: 4, reps: '10', rest_seconds: 60
+}));
+const legacySingle = [{ id: 40, sort_order: 55, group_key: null, training_system: 'normal' }];
+assert.deepEqual(mapping.legacyCompactRowIndexes([legacySuperset, legacySingle]), [0, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes([legacyTriset, legacySingle]), [0, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes([legacyGiantThree, legacySingle]), [0, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes([legacyGiantFour, legacySingle]), [0, 1]);
+assert.equal(mapping.legacyCompactRowIndexes([[...legacySuperset, { ...legacySuperset[1], sort_order: 9 }]]), null);
+assert.equal(mapping.legacyCompactRowIndexes([[...legacySuperset.slice(0, 1), { ...legacySuperset[1], reps: '8' }]]), null);
+assert.equal(mapping.legacyCompactRowIndexes([[{ ...legacySuperset[0], sort_order: 7 }, { ...legacySuperset[1], sort_order: 7 }]]), null);
+assert.equal(mapping.legacyCompactRowIndexes([[{ sort_order: 1, group_key: 'g', training_system: 'superset' }]]), null);
 
 const grouped = mapping.rowGroups([
   { id: 2, sort_order: 10, group_key: 'superset-a' },
@@ -109,5 +134,12 @@ assert.match(aliasMigration, /'drop_set','drop-set','dropset'/i);
 assert.match(aliasMigration, /'rest_pause','rest-pause'[\s\S]*'restpause'/i);
 assert.match(aliasMigration, /'pre_exhaust','circuit'/i);
 assert.match(aliasMigration, /where d\.training_system in \('superset','triset','giant','giant_set','giant-set'\)/i);
+for (const sql of [migration, lockingMigration, aliasMigration]) {
+  assert.match(sql, /d\.training_system = 'superset'[\s\S]*<> 2/i);
+  assert.match(sql, /d\.training_system = 'triset'[\s\S]*<> 3/i);
+  assert.match(sql, /not in \(3,4\)/i);
+}
+assert.match(html, /r\.system==='giant'\?\[3,4\]\.includes\(r\.exerciseIds\.length\)/);
+
 
 console.log(`PASS: ${scripts.length} inline scripts, legacy mapping, exact multiset verification, and atomic-save safeguards`);
