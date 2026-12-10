@@ -1,0 +1,51 @@
+name: Workout session disposable PostgreSQL integration
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'tests/workout-session-db-bootstrap.sql'
+      - 'tests/workout-session-atomic.integration.sql'
+      - '.github/workflows/workout-session-db-integration.yml'
+  push:
+    branches:
+      - 'fix/legacy-workout-layout-compat'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: workout_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d workout_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: workout_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare isolated Supabase-compatible test schema
+        run: psql -v ON_ERROR_STOP=1 -f tests/workout-session-db-bootstrap.sql
+      - name: Apply workout save migrations to disposable PostgreSQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261208094831_atomic_workout_session_save_v1.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261208095345_lock_workout_session_rows_before_snapshot.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261208100500_preserve_legacy_workout_training_system_aliases.sql
+      - name: Run database persistence and rollback scenarios
+        run: psql -v ON_ERROR_STOP=1 -f tests/workout-session-atomic.integration.sql
