@@ -150,10 +150,102 @@ const puppeteer = require('puppeteer');
       throw new Error('Embedded trainee login screen did not render: ' + embeddedTraineeHeading);
     }
 
+
+    // Critical regression test: load the REAL mirror host index.html, not a
+    // synthetic page containing only #authScreen. This exercises script order,
+    // host startup guards, legacy inline scripts, Vite bundle URL resolution,
+    // Shadow DOM stylesheet loading, and the actual role-card UI on Chrome 92.
+    const realHostPage = await browser.newPage();
+    const realHostErrors = [];
+    const realHostFailedAssets = [];
+    realHostPage.on('pageerror', (error) => realHostErrors.push(error.message));
+    realHostPage.on('requestfailed', (request) => {
+      if (/auth-v2|index-.*\\.css|trainee-entry|coach-entry/.test(request.url())) {
+        realHostFailedAssets.push(request.url() + ' :: ' + (request.failure()?.errorText || 'request failed'));
+      }
+    });
+    await realHostPage.setViewport({ width: 375, height: 812, deviceScaleFactor: 1 });
+    await realHostPage.goto('http://127.0.0.1:4174/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    try {
+      await realHostPage.waitForFunction(() => {
+        const host = document.getElementById('seh-auth-v2-host');
+        const shadow = host && host.shadowRoot;
+        const css = shadow && shadow.querySelector('link[rel="stylesheet"]');
+        const images = shadow ? Array.from(shadow.querySelectorAll('.fsg-role-image-frame img')) : [];
+        return !!(shadow && shadow.querySelector('h1') && css && css.sheet &&
+          images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0));
+      }, { timeout: 35000 });
+    } catch (error) {
+      const diagnostic = await realHostPage.evaluate(() => ({
+        url: location.href,
+        ready: document.getElementById('authScreen')?.dataset?.sehReady || null,
+        hostExists: !!document.getElementById('seh-auth-v2-host'),
+        splash: document.getElementById('seh-startup-splash')?.innerText || null,
+        authScreen: document.getElementById('authScreen')?.outerHTML?.slice(0, 2400) || null,
+        shadow: document.getElementById('seh-auth-v2-host')?.shadowRoot?.innerHTML?.slice(0, 2400) || null,
+        scripts: Array.from(document.scripts).map(s => s.src || (s.id || 'inline')).filter(Boolean).slice(-20)
+      }));
+      throw new Error('REAL MIRROR HOST failed to mount on Chromium 92: ' +
+        JSON.stringify({ diagnostic, failedAssets: realHostFailedAssets, cause: error.message }));
+    }
+    const realHostMetrics = [];
+    for (const width of [360, 375, 390, 412]) {
+      await realHostPage.setViewport({ width, height: 812, deviceScaleFactor: 1 });
+      await realHostPage.waitForTimeout(120);
+      const metrics = await realHostPage.evaluate(() => {
+        const host = document.getElementById('seh-auth-v2-host');
+        const shadow = host && host.shadowRoot;
+        const frames = shadow ? Array.from(shadow.querySelectorAll('.fsg-role-image-frame')) : [];
+        const images = shadow ? Array.from(shadow.querySelectorAll('.fsg-role-image-frame img')) : [];
+        return {
+          heading: shadow?.querySelector('h1')?.textContent || '',
+          frames: frames.map(node => {
+            const r = node.getBoundingClientRect();
+            return { width: Math.round(r.width), height: Math.round(r.height) };
+          }),
+          images: images.map(img => ({
+            alt: img.alt, src: img.currentSrc || img.src,
+            naturalWidth: img.naturalWidth, complete: img.complete,
+            width: Math.round(img.getBoundingClientRect().width),
+            height: Math.round(img.getBoundingClientRect().height)
+          })),
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth
+        };
+      });
+      if (!metrics.heading.includes('باشگاه فیتنس سه‌قلعه') ||
+          metrics.images.length !== 2 ||
+          metrics.images.some(img => !img.complete || img.naturalWidth <= 0 || img.width !== 68 || img.height !== 68) ||
+          metrics.scrollWidth > metrics.clientWidth + 1) {
+        throw new Error('REAL HOST layout/image regression at ' + width + 'px: ' + JSON.stringify(metrics));
+      }
+      realHostMetrics.push({ viewport: width, ...metrics });
+    }
+    await realHostPage.evaluate(() => {
+      const shadow = document.getElementById('seh-auth-v2-host').shadowRoot;
+      const button = Array.from(shadow.querySelectorAll('button')).find(node => node.textContent.includes('ورود شاگردان'));
+      if (!button) throw new Error('Real host trainee button not found.');
+      button.click();
+    });
+    await realHostPage.waitForFunction(() => location.hash === '#trainee-login', { timeout: 10000 });
+    const realHostTraineeHeading = await realHostPage.evaluate(() =>
+      document.getElementById('seh-auth-v2-host')?.shadowRoot?.querySelector('h1,h2,h3')?.textContent || ''
+    );
+    if (!realHostTraineeHeading.includes('ورود شاگردان')) {
+      throw new Error('Real host trainee navigation failed: ' + realHostTraineeHeading);
+    }
+    if (realHostErrors.length || realHostFailedAssets.length) {
+      throw new Error('Real mirror host browser errors: ' + JSON.stringify({
+        pageErrors: realHostErrors, failedAssets: realHostFailedAssets
+      }));
+    }
+    console.log('CHROME92_REAL_MIRROR_HOST ' + JSON.stringify(realHostMetrics));
+    await realHostPage.close();
+
     if (errors.length) throw new Error('Chrome 92 runtime errors: ' + JSON.stringify(errors));
     console.log('CHROME92_MOBILE_GEOMETRY ' + JSON.stringify(measurements));
     console.log('CHROME92_EMBEDDED_HOST ' + JSON.stringify(embedded));
-    console.log('PASS: Chromium 92 passed standalone and real host-embedded Auth V2 bundle checks.');
+    console.log('PASS: Chromium 92 passed standalone, isolated bundle, and FULL REAL MIRROR HOST checks.');
   } finally {
     await browser.close();
   }
