@@ -38,6 +38,71 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
+      - name: Set up Node for the exact deploy build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: auth-v2/package-lock.json
+
+      - name: Build the exact Auth V2 assets that will be deployed
+        working-directory: auth-v2
+        run: |
+          npm ci --legacy-peer-deps
+          npm run lint
+          npm run build
+          npm run audit:legacy-css
+
+      - name: Verify the exact deploy build in Chromium 92
+        working-directory: auth-v2
+        run: |
+          npm install --no-save --package-lock=false puppeteer@10.0.0
+          npm run preview -- --host 127.0.0.1 > /tmp/auth-v2-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          if ! curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then
+            cat /tmp/auth-v2-preview.log
+            exit 1
+          fi
+          node scripts/chrome92-smoke.cjs
+
+      - name: Synchronize service-worker cache with the exact deploy build
+        shell: bash
+        run: |
+          set -euo pipefail
+          css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
+          test -n "$css_asset" && test -s "$css_asset"
+          python3 - "$css_asset" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          css_path = sys.argv[1].removeprefix("./")
+          sw_path = Path("sw.js")
+          content = sw_path.read_text()
+          content, css_count = re.subn(
+              r"  'auth-v2/dist/assets/index-[^']+\\.css',",
+              f"  '{css_path}',",
+              content,
+          )
+          if css_count != 1:
+              raise SystemExit(f"Expected exactly one Auth V2 CSS cache entry, found {css_count}")
+          def bump(match):
+              return f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';"
+          content, version_count = re.subn(
+              r"const SHELL_CACHE_NAME = 'seh-shell-v(\\d+)';",
+              bump,
+              content,
+          )
+          if version_count != 1:
+              raise SystemExit(f"Expected exactly one shell cache version, found {version_count}")
+          sw_path.write_text(content)
+          print(f"Deploy artifact now precaches {css_path} with a fresh shell cache.")
+          PY
+
       - name: Validate isolated Auth V2 integration
         shell: bash
         run: |
