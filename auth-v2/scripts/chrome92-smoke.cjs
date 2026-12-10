@@ -17,7 +17,7 @@ const puppeteer = require('puppeteer');
   try {
     const version = await browser.version();
     console.log('LEGACY_BROWSER_VERSION ' + version);
-    if (!/Chrome\\/92\\./.test(version)) {
+    if (!/Chrome\/92\./.test(version)) {
       throw new Error('Expected the pinned Chromium 92 build; got ' + version);
     }
 
