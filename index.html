@@ -15328,6 +15328,18 @@ window.sehResetTurnstile=function(){};
      names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;day.appendChild(o);});
      (table()?.parentElement||document.body).appendChild(day);
    }
+   // The legacy single-exercise form creates a visible workoutDay selector
+   // before this six-session planner boots. Reuse it only as an internal
+   // compatibility value; never leave its obsolete session/system/group
+   // controls visible beside the current session cards.
+   day.hidden=true;
+   day.style.display='none';
+   day.setAttribute('aria-hidden','true');
+   const legacyGrid=day.closest('.grid2');
+   if(legacyGrid && legacyGrid.querySelector('#workoutSystem') && legacyGrid.querySelector('#workoutGroup')){
+     legacyGrid.hidden=true;
+     legacyGrid.setAttribute('aria-hidden','true');
+   }
    day.value=names[active];
  }
  function renderTabs(){
