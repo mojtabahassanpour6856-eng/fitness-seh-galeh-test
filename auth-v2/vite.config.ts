@@ -14,9 +14,23 @@ export default defineConfig(() => ({
   },
   build: {
     // Chrome 92 is the oldest confirmed target device in the mirror tests.
-    // Keep JS and CSS output within that browser's supported syntax/features.
     target: 'chrome92',
     cssTarget: 'chrome92',
+    rollupOptions: {
+      // Build both the standalone smoke-test page and the exact JS entry
+      // consumed by the existing host app at auth-v2/dist/assets/auth-v2.js.
+      input: {
+        preview: path.resolve(__dirname, 'index.html'),
+        'auth-v2': path.resolve(__dirname, 'src/main.tsx'),
+      },
+      output: {
+        entryFileNames: (chunk) => chunk.name === 'auth-v2'
+          ? 'assets/auth-v2.js'
+          : 'assets/[name]-[hash].js',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash][extname]',
+      },
+    },
   },
   server: {
     hmr: process.env.DISABLE_HMR !== 'true',
