@@ -137,7 +137,7 @@ export const AuthLandingScreen: React.FC<AuthLandingScreenProps> = ({
               />
 
               {/* Framed Portrait (Square Thumbnail on Mobile, 16:10 Header on Desktop) */}
-              <div className="relative w-20 h-20 sm:w-22 sm:h-22 md:w-full md:h-auto md:aspect-[16/10] shrink-0 rounded-xl md:rounded-none overflow-hidden ring-1 ring-[#D4AF37]/40 md:ring-0 bg-[#16161B]">
+              <div className="relative fsg-role-image-frame md:w-full md:h-auto md:aspect-[16/10] shrink-0 rounded-xl md:rounded-none overflow-hidden ring-1 ring-[#D4AF37]/40 md:ring-0 bg-[#16161B]">
                 {!traineeImgErr ? (
                   <img
                     src={THEME_TOKENS.assets.traineeEntryImage}
@@ -193,7 +193,7 @@ export const AuthLandingScreen: React.FC<AuthLandingScreenProps> = ({
               className="group relative w-full text-right rounded-2xl bg-gradient-to-br from-[#131922] via-[#121318] to-[#101014] border border-white/12 hover:border-[#D4AF37]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.48)] transition-[border-color,transform] duration-150 ease-out active:scale-[0.985] flex flex-row md:flex-col items-center md:items-stretch p-3 md:p-0 gap-3.5 md:gap-0"
             >
               {/* Framed Portrait */}
-              <div className="relative w-20 h-20 sm:w-22 sm:h-22 md:w-full md:h-auto md:aspect-[16/10] shrink-0 rounded-xl md:rounded-none overflow-hidden ring-1 ring-white/15 group-hover:ring-[#D4AF37]/40 md:ring-0 bg-[#16161B]">
+              <div className="relative fsg-role-image-frame md:w-full md:h-auto md:aspect-[16/10] shrink-0 rounded-xl md:rounded-none overflow-hidden ring-1 ring-white/15 group-hover:ring-[#D4AF37]/40 md:ring-0 bg-[#16161B]">
                 {!coachImgErr ? (
                   <img
                     src={THEME_TOKENS.assets.coachEntryImage}

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/auth-v2-ui-isolated-20261206
+      - fix/auth-v2-cache-images-mobile-20261210
     paths:
       - 'index.html'
       - 'sw.js'
@@ -32,7 +33,7 @@ jobs:
       - name: Checkout isolated Auth V2 branch
         uses: actions/checkout@v4
         with:
-          ref: integration/auth-v2-ui-isolated-20261206
+          ref: ${{ github.ref }}
 
       - name: Validate isolated Auth V2 integration
         shell: bash
@@ -44,12 +45,13 @@ jobs:
           test -s auth-v2/dist/assets/auth-v2.js
           css_asset="$(find auth-v2/dist/assets -maxdepth 1 -type f -name 'index-*.css' -print -quit)"
           test -n "$css_asset" && test -s "$css_asset"
+          grep -Fq "${css_asset#./}" sw.js
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' index.html
           if grep -Eq '<(script|link)[^>]*(src|href)="[^"]*connected-auth\.js\?v=20261125-fallback-guard-v1' index.html; then
             echo "::error::Legacy connected-auth loader is still active in host HTML."
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v45'" sw.js
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v46'" sw.js
           grep -Fq 'auth-v2/dist/assets/auth-v2.js' sw.js
           grep -Fq 'seh-auth-v2-host' auth-v2/dist/assets/auth-v2.js
           grep -Fq 'AUTH_SUPABASE' auth-v2/dist/assets/auth-v2.js
@@ -130,7 +132,8 @@ jobs:
             \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \) \
             -printf '%p\n' | sed 's#^#./#' | sort)
           sw_file="$(fetch_check 'sw.js')"
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v45'" "$sw_file"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v46'" "$sw_file"
+          grep -Fq "$css_asset" "$sw_file"
           rm -f "$sw_file"
           echo "PASS: deployed HTML, Auth V2 bundle, CSS, images and service worker are reachable."
 
@@ -194,7 +197,7 @@ jobs:
               const root = el.shadowRoot;
               const css = root && root.querySelector('link[rel="stylesheet"]');
               const images = root ? Array.from(root.querySelectorAll('img')).map(img => ({
-                alt: img.alt, loaded: img.complete && img.naturalWidth > 0, width: img.naturalWidth
+                alt: img.alt, src: img.currentSrc || img.src, loaded: img.complete && img.naturalWidth > 0, width: img.naturalWidth
               })) : [];
               return {
                 shadowRoot: !!root,
@@ -205,6 +208,15 @@ jobs:
             });
             if (!assetState.shadowRoot || !assetState.cssLoaded) throw new Error('Auth V2 Shadow DOM stylesheet did not load: ' + JSON.stringify(assetState));
             if (assetState.images.length < 2 || assetState.images.some(img => !img.loaded)) throw new Error('Auth V2 role images failed: ' + JSON.stringify(assetState.images));
+            const roleImages = assetState.images.filter(img => img.alt);
+            const traineeImage = roleImages.find(img => /ورزشکار/.test(img.alt));
+            const coachImage = roleImages.find(img => /مربی حرفه‌ای/.test(img.alt));
+            if (!traineeImage || !traineeImage.src.includes('trainee-entry-'))
+              throw new Error('Trainee card is not mapped to the trainee image asset: ' + JSON.stringify(roleImages));
+            if (!coachImage || !coachImage.src.includes('coach-entry-'))
+              throw new Error('Coach card is not mapped to the coach image asset: ' + JSON.stringify(roleImages));
+            if (roleImages[0] !== traineeImage || roleImages[1] !== coachImage)
+              throw new Error('Role image DOM order is incorrect: ' + JSON.stringify(roleImages));
 
             const visualAudit = await host.evaluate(el => {
               const root = el.shadowRoot;
@@ -219,12 +231,46 @@ jobs:
               return {
                 viewport: { width: innerWidth, height: innerHeight, lg: matchMedia('(min-width: 64rem)').matches },
                 hero: pick('section > div > div:first-child > div:first-child'),
+                brandMark: pick('.fsg-brand-mark-compact'),
+                roleFrames: Array.from(root.querySelectorAll('.fsg-role-image-frame')).map(node => {
+                  const r = node.getBoundingClientRect();
+                  return { width: r.width, height: r.height };
+                }),
                 traineeCard: pick('button'),
                 registrationCard: pick('button:last-child')
               };
             });
             console.log('VISUAL_AUDIT ' + JSON.stringify(visualAudit));
             if (visualAudit.viewport.lg) throw new Error('Mobile smoke test unexpectedly entered desktop breakpoint: ' + JSON.stringify(visualAudit.viewport));
+            if (!visualAudit.brandMark || visualAudit.brandMark.className.indexOf('fsg-brand-mark-compact') < 0)
+              throw new Error('Compact brand mark class missing: ' + JSON.stringify(visualAudit.brandMark));
+            const mobileGeometry = [];
+            for (const width of [360, 375, 390, 412]) {
+              await page.setViewportSize({ width, height: 812 });
+              const geometry = await host.evaluate(el => {
+                const root = el.shadowRoot;
+                const mark = root.querySelector('.fsg-brand-mark-compact')?.getBoundingClientRect();
+                const frames = Array.from(root.querySelectorAll('.fsg-role-image-frame')).map(node => {
+                  const r = node.getBoundingClientRect();
+                  return { width: Math.round(r.width), height: Math.round(r.height) };
+                });
+                return {
+                  mark: mark ? { width: Math.round(mark.width), height: Math.round(mark.height) } : null,
+                  frames,
+                  viewportWidth: document.documentElement.clientWidth,
+                  scrollWidth: document.documentElement.scrollWidth
+                };
+              });
+              if (!geometry.mark || geometry.mark.width > 65 || geometry.mark.height > 65)
+                throw new Error('Brand mark exceeds compact mobile dimensions at ' + width + 'px: ' + JSON.stringify(geometry));
+              if (geometry.frames.length !== 2 || geometry.frames.some(frame => frame.width !== 68 || frame.height !== 68))
+                throw new Error('Role image frame dimensions are incorrect at ' + width + 'px: ' + JSON.stringify(geometry));
+              if (geometry.scrollWidth > geometry.viewportWidth + 1)
+                throw new Error('Horizontal overflow at ' + width + 'px: ' + JSON.stringify(geometry));
+              mobileGeometry.push({ width, ...geometry });
+            }
+            console.log('MOBILE_GEOMETRY ' + JSON.stringify(mobileGeometry));
+            await page.setViewportSize({ width: 375, height: 812 });
             if (!visualAudit.hero || visualAudit.hero.borderTopWidth !== '1px' || visualAudit.hero.borderTopStyle !== 'solid')
               throw new Error('Landing hero frame CSS regression: ' + JSON.stringify(visualAudit.hero));
             if (!visualAudit.traineeCard || visualAudit.traineeCard.borderTopWidth !== '1px' || visualAudit.traineeCard.borderTopStyle !== 'solid')
@@ -289,7 +335,7 @@ jobs:
             if (failedAssets.length) throw new Error('Auth V2 asset requests failed: ' + failedAssets.join('; '));
             if (errors.length) throw new Error('Browser runtime errors with stack traces: ' + JSON.stringify(errors, null, 2));
 
-            console.log('PASS: landing, trainee login, recovery navigation, coach login, images, shadow CSS and 375px layout.');
+            console.log('PASS: landing, role-specific image mapping, compact mobile geometry (360/375/390/412px), trainee login, recovery navigation, coach login and shadow CSS.');
             console.log(JSON.stringify({ assetState, overflow, errors }, null, 2));
 
             // Simulate the legacy session restore completing before the deferred

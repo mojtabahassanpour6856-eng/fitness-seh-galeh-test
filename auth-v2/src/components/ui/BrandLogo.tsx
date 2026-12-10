@@ -16,7 +16,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     size === 'sm'
       ? 'w-9 h-9 rounded-xl border border-[#D4AF37]/40'
       : size === 'lg'
-        ? 'w-24 h-24 rounded-2xl border-2 border-[#D4AF37]/70 ring-1 ring-inset ring-[#D4AF37]/25'
+        ? 'fsg-brand-mark-compact rounded-2xl border-2 border-[#D4AF37]/70 ring-1 ring-inset ring-[#D4AF37]/25'
         : 'w-13 h-13 rounded-2xl border border-[#D4AF37]/60';
 
   return (
