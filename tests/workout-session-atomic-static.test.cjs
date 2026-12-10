@@ -38,11 +38,15 @@ const mapping = new Function(
 
 const singletonGroups = orders => orders.map(sort_order => [{ sort_order, group_key: null }]);
 assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([1, 2, 3])), [0, 1, 2]);
-assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([2, 3])), null);
-assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([1, 3])), null);
+// Old single-exercise code used a plan-wide order counter, so each session
+// can begin at an arbitrary positive order and can contain gaps.
+assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([2, 3])), [0, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([1, 3])), [0, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([7, 12, 24])), [0, 1, 2]);
+assert.deepEqual(mapping.legacyCompactRowIndexes(singletonGroups([10, 20])), [0, 1]);
 assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([1, 1])), null);
+assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([7, 7, 24])), null);
 assert.equal(mapping.legacyCompactRowIndexes([[{ sort_order: 1, group_key: 'g' }, { sort_order: 2, group_key: 'g' }]]), null);
-assert.equal(mapping.legacyCompactRowIndexes(singletonGroups([10, 20])), null);
 
 const grouped = mapping.rowGroups([
   { id: 2, sort_order: 10, group_key: 'superset-a' },
