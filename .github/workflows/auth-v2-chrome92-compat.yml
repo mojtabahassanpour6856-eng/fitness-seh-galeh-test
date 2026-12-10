@@ -14,13 +14,14 @@ permissions:
 jobs:
   build-and-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: auth-v2
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref }}
+          ref: \${{ github.ref_name }}
           persist-credentials: true
       - uses: actions/setup-node@v4
         with:
@@ -29,8 +30,6 @@ jobs:
           cache-dependency-path: auth-v2/package-lock.json
       - name: Generate and commit deterministic lockfile
         working-directory: auth-v2
-        env:
-          GH_TOKEN: \${{ github.token }}
         run: |
           set -euo pipefail
           npm install --package-lock-only --ignore-scripts --legacy-peer-deps
