@@ -58,34 +58,82 @@ function mountIntoExistingAuthScreen(): boolean {
   shadow.appendChild(mountPoint);
 
   let settled = false;
-  const releaseLegacyFallback = () => {
+  let retryStarted = false;
+  let loadTimer: number | undefined;
+  const clearLoadTimer = () => {
+    if (loadTimer !== undefined) window.clearTimeout(loadTimer);
+    loadTimer = undefined;
+  };
+  const showLoadError = () => {
     if (settled) return;
     settled = true;
-    host.remove();
+    clearLoadTimer();
+    // Never reveal the legacy login UI when Auth V2 assets fail. That creates
+    // device-dependent authentication screens and can mislead trainees.
+    authScreen.querySelectorAll('.auth-card,#authTabs,#coachLoginBox,#traineeLoginBox')
+      .forEach(node => { if (!node.closest(`#${BRIDGE_ID}`)) node.remove(); });
     document.getElementById(BRIDGE_ID)?.remove();
+    mountPoint.replaceChildren();
+    const panel = document.createElement('div');
+    panel.setAttribute('role', 'alert');
+    panel.style.cssText = 'min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#09090b;color:#f4f4f5;font:14px Tahoma,Arial,sans-serif;direction:rtl;';
+    const title = document.createElement('strong');
+    title.textContent = 'بارگذاری صفحه ورود با مشکل روبه‌رو شد';
+    title.style.cssText = 'font-size:17px;color:#f5d477';
+    const detail = document.createElement('p');
+    detail.textContent = 'رابط قدیمی به‌صورت خودکار جایگزین نمی‌شود. لطفاً اتصال اینترنت را بررسی و دوباره تلاش کنید.';
+    detail.style.cssText = 'max-width:320px;line-height:2;color:#cbd5e1';
+    const retryButton = document.createElement('button');
+    retryButton.type = 'button';
+    retryButton.textContent = 'تلاش دوباره';
+    retryButton.style.cssText = 'border:0;border-radius:10px;padding:12px 24px;background:#d4af37;color:#17120a;font-weight:700;font:inherit;';
+    retryButton.addEventListener('click', () => window.location.reload());
+    panel.append(title, detail, retryButton);
+    mountPoint.appendChild(panel);
+    host.style.visibility = 'visible';
+    authScreen.dataset.sehReady = 'error';
     document.getElementById('seh-auth-first-paint-guard')?.remove();
-    authScreen.dataset.sehReady = 'fallback';
+    document.getElementById('seh-startup-splash')?.remove();
     authScreen.style.visibility = 'visible';
   };
   const mountV2 = () => {
     if (settled) return;
     settled = true;
+    clearLoadTimer();
     // Remove only visible legacy cards. The hidden bridge must retain its inputs,
-    // button and authError node because legacy login/recovery handlers still
-    // resolve these IDs through document.getElementById during fallback paths.
+    // button and authError node because legacy login handlers still resolve
+    // these IDs through document.getElementById.
     authScreen.querySelectorAll('.auth-card,#authTabs,#coachLoginBox,#traineeLoginBox')
       .forEach(node => { if (!node.closest(`#${BRIDGE_ID}`)) node.remove(); });
     createRoot(mountPoint).render(<App />);
     host.style.visibility = 'visible';
     authScreen.dataset.sehReady = 'true';
     document.getElementById('seh-auth-first-paint-guard')?.remove();
+    document.getElementById('seh-startup-splash')?.remove();
     authScreen.style.visibility = 'visible';
   };
+  const retryStylesheet = () => {
+    if (settled || retryStarted) {
+      if (!settled) showLoadError();
+      return;
+    }
+    retryStarted = true;
+    clearLoadTimer();
+    const retryCss = document.createElement('link');
+    retryCss.rel = 'stylesheet';
+    const retryUrl = stylesheetUrl();
+    retryCss.href = retryUrl + (retryUrl.includes('?') ? '&' : '?') + 'seh-retry=' + Date.now();
+    shadow.insertBefore(retryCss, mountPoint);
+    retryCss.addEventListener('load', mountV2, {once:true});
+    retryCss.addEventListener('error', showLoadError, {once:true});
+    loadTimer = window.setTimeout(showLoadError, 12000);
+    css.remove();
+  };
   css.addEventListener('load', mountV2, {once:true});
-  css.addEventListener('error', releaseLegacyFallback, {once:true});
-  // Avoid leaving the user with a hidden login screen if a cached stylesheet
-  // or an offline request fails unexpectedly.
-  window.setTimeout(releaseLegacyFallback, 10000);
+  css.addEventListener('error', retryStylesheet, {once:true});
+  // Give slower mobile connections one cache-busted retry before showing an
+  // explicit error. Do not silently downgrade this device to the legacy UI.
+  loadTimer = window.setTimeout(retryStylesheet, 12000);
   return true;
 }
 function mountStandalone(): void {
