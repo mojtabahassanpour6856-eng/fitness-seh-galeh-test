@@ -1,0 +1,25 @@
+name: Coach workout regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tests/workout-legacy-controls-hidden.test.cjs'
+      - '.github/workflows/workout-legacy-controls-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workout-legacy-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run legacy controls regression test
+        run: node --test tests/workout-legacy-controls-hidden.test.cjs
