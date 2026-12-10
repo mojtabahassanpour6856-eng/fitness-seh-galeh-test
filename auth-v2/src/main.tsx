@@ -39,7 +39,11 @@ function mountIntoExistingAuthScreen(): boolean {
   // The host page's first-paint guard prevents the old card from flashing.
   const host = document.createElement('div');
   host.id = HOST_ID;
-  host.style.cssText = 'display:block;width:100%;min-height:100dvh;position:relative;isolation:isolate;visibility:hidden;';
+  host.style.cssText = 'display:block;width:100%;min-height:100vh;position:relative;isolation:isolate;visibility:hidden;';
+  // The legacy auth overlay is a flex container with 16px padding. Reset that
+  // layout before inserting a full-viewport embedded app, otherwise the host
+  // is centered as a flex item and can overflow/scale oddly on mobile browsers.
+  authScreen.style.cssText += ';display:block!important;padding:0!important;align-items:initial!important;justify-content:initial!important;overflow-y:auto!important;overflow-x:hidden!important;';
   authScreen.appendChild(host);
   createLegacyCoachBridge(authScreen);
 
@@ -50,7 +54,7 @@ function mountIntoExistingAuthScreen(): boolean {
   shadow.appendChild(css);
   const mountPoint = document.createElement('div');
   mountPoint.id = 'root';
-  mountPoint.style.cssText = 'min-height:100dvh;width:100%;';
+  mountPoint.style.cssText = 'display:block;width:100%;min-height:100vh;';
   shadow.appendChild(mountPoint);
 
   let settled = false;
