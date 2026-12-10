@@ -158,10 +158,19 @@ begin
       )
      where d.training_system in ('superset','triset','giant','giant_set','giant-set')
        and (
-         select count(*)
-           from jsonb_to_recordset(p_desired_rows) as x(group_key text)
-          where x.group_key = d.group_key
-       ) <> case d.training_system when 'superset' then 2 when 'triset' then 3 else 4 end
+         (d.training_system = 'superset' and (
+           select count(*) from jsonb_to_recordset(p_desired_rows) as x(group_key text)
+            where x.group_key = d.group_key
+         ) <> 2)
+         or (d.training_system = 'triset' and (
+           select count(*) from jsonb_to_recordset(p_desired_rows) as x(group_key text)
+            where x.group_key = d.group_key
+         ) <> 3)
+         or (d.training_system in ('giant','giant_set','giant-set') and (
+           select count(*) from jsonb_to_recordset(p_desired_rows) as x(group_key text)
+            where x.group_key = d.group_key
+         ) not in (3,4))
+       )
   ) then
     raise exception 'A superset, triset, or giant set has an invalid movement count'
       using errcode = '22023';
