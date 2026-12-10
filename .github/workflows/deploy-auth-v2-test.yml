@@ -69,6 +69,19 @@ jobs:
             exit 1
           fi
           node scripts/chrome92-smoke.cjs
+          # Run the exact repository-root index.html on the same pinned Chromium 92.
+          # The previous synthetic fixture missed host script order and startup behavior.
+          cd ..
+          python3 -m http.server 4174 --bind 127.0.0.1 > /tmp/auth-v2-real-host.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4174/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4174/ >/dev/null || { cat /tmp/auth-v2-real-host.log; exit 1; }
+          cd auth-v2
+          node scripts/chrome92-smoke.cjs
 
       - name: Synchronize service-worker cache with the exact deploy build
         shell: bash
