@@ -74,12 +74,26 @@ assert.equal(mapping.legacyCompactRowIndexes([[{ ...legacySuperset[0], sort_orde
 assert.equal(mapping.legacyCompactRowIndexes([[{ sort_order: 1, group_key: 'g', training_system: 'superset' }]]), null);
 
 const grouped = mapping.rowGroups([
-  { id: 2, sort_order: 10, group_key: 'superset-a' },
-  { id: 1, sort_order: 10, group_key: 'superset-a' },
-  { id: 3, sort_order: 20, group_key: null }
+  { id: 2, sort_order: 10, group_key: 'superset-a', training_system: 'superset' },
+  { id: 1, sort_order: 10, group_key: 'superset-a', training_system: 'superset' },
+  { id: 3, sort_order: 20, group_key: null, training_system: 'normal' }
 ]);
 assert.equal(grouped.length, 2);
 assert.equal(grouped[0].length, 2);
+// A1 was historically also used as a label for ordinary movements. Those
+// rows must remain separate even when their group_key values are identical.
+const labelledNormalRows = mapping.rowGroups([
+  { id: 51, sort_order: 7, group_key: 'A1', training_system: 'normal' },
+  { id: 52, sort_order: 12, group_key: 'A1', training_system: 'normal' }
+]);
+assert.equal(labelledNormalRows.length, 2);
+assert.deepEqual(labelledNormalRows.map(group => group.length), [1, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes(labelledNormalRows), [0, 1]);
+assert.deepEqual(mapping.legacyCompactRowIndexes([[
+  { id: 60, sort_order: 10, group_key: 'G1', training_system: 'giant_set', sets: 3, reps: '8', rest_seconds: 60 },
+  { id: 61, sort_order: 11, group_key: 'G1', training_system: 'giant_set', sets: 3, reps: '8', rest_seconds: 60 },
+  { id: 62, sort_order: 12, group_key: 'G1', training_system: 'giant_set', sets: 3, reps: '8', rest_seconds: 60 }
+]]), [0]);
 
 // Test the exact multiset verifier used before and after the atomic RPC.
 const saveStart = html.indexOf('async function validateAndSaveSession');
