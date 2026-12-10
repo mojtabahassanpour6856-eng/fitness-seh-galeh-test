@@ -53,6 +53,35 @@ jobs:
           echo "Generated entry: auth-v2/dist/assets/auth-v2.js"
           echo "Generated stylesheet: $CSS"
           find auth-v2/dist/assets -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          # Keep the service-worker precache aligned with Vite's current hashed CSS
+          # and bump the shell cache on every bundle build to invalidate old clients.
+          python3 - "$CSS" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          css_path = sys.argv[1].removeprefix("./")
+          sw_path = Path("sw.js")
+          content = sw_path.read_text()
+          content, css_count = re.subn(
+              r"  'auth-v2/dist/assets/index-[^']+\\.css',",
+              f"  '{css_path}',",
+              content,
+          )
+          if css_count != 1:
+              raise SystemExit(f"Expected exactly one Auth V2 CSS cache entry, found {css_count}")
+          def bump(match):
+              return f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';"
+          content, version_count = re.subn(
+              r"const SHELL_CACHE_NAME = 'seh-shell-v(\\d+)';",
+              bump,
+              content,
+          )
+          if version_count != 1:
+              raise SystemExit(f"Expected exactly one shell cache version, found {version_count}")
+          sw_path.write_text(content)
+          print(f"Service worker now precaches {css_path} with bumped shell cache.")
+          PY
       - name: Verify relocatable bundle
         shell: bash
         run: |
@@ -76,7 +105,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f auth-v2/dist
+          git add -f auth-v2/dist sw.js
           if git diff --cached --quiet; then
             echo "No bundle changes."
           else
