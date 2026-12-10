@@ -83,18 +83,18 @@ jobs:
           css_path = sys.argv[1].removeprefix("./")
           sw_path = Path("sw.js")
           content = sw_path.read_text()
-          content, css_count = re.subn(
-              r"  'auth-v2/dist/assets/index-[^']+\\.css',",
-              f"  '{css_path}',",
-              content,
-          )
-          if css_count != 1:
-              raise SystemExit(f"Expected exactly one Auth V2 CSS cache entry, found {css_count}")
-          def bump(match):
-              return f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';"
+          lines = content.splitlines()
+          css_indexes = [
+              index for index, line in enumerate(lines)
+              if line.strip().startswith("'auth-v2/dist/assets/index-") and line.strip().endswith(".css',")
+          ]
+          if len(css_indexes) != 1:
+              raise SystemExit(f"Expected exactly one Auth V2 CSS cache entry, found {len(css_indexes)}")
+          lines[css_indexes[0]] = f"  '{css_path}',"
+          content = "\\n".join(lines) + "\\n"
           content, version_count = re.subn(
-              r"const SHELL_CACHE_NAME = 'seh-shell-v(\\d+)';",
-              bump,
+              r"const SHELL_CACHE_NAME = 'seh-shell-v([0-9]+)';",
+              lambda match: f"const SHELL_CACHE_NAME = 'seh-shell-v{int(match.group(1)) + 1}';",
               content,
           )
           if version_count != 1:
