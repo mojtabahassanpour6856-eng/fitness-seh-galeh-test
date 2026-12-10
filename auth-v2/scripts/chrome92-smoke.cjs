@@ -1,5 +1,4 @@
 // Chromium 92 compatibility baseline: Puppeteer 10.0.0 ships Chromium 92.
-// Re-run after fixing the checkout ref expression in the workflow.
 // Compatibility smoke test intentionally uses the legacy Chromium 92 engine.
 const puppeteer = require('puppeteer');
 
@@ -66,7 +65,7 @@ const puppeteer = require('puppeteer');
       if (result.frames.length !== 2 || result.frames.some((frame) => frame.width !== 68 || frame.height !== 68)) {
         throw new Error('Role-card geometry mismatch at ' + width + 'px: ' + JSON.stringify(result));
       }
-      if (result.images.length !== 2 || result.images.some((img) => !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0)) {
+      if (result.images.length !== 2 || result.images.some((img) => !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0 || img.renderedWidth !== 68 || img.renderedHeight !== 68)) {
         throw new Error('Role-card image failed to load at ' + width + 'px: ' + JSON.stringify(result.images));
       }
       if (result.scrollWidth > result.clientWidth + 1) {
