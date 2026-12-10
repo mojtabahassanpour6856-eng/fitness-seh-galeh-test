@@ -9,7 +9,7 @@ on:
       - '.github/workflows/auth-v2-chrome92-compat.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-and-audit:
@@ -28,18 +28,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: auth-v2/package-lock.json
-      - name: Generate and commit deterministic lockfile
-        working-directory: auth-v2
-        run: |
-          set -euo pipefail
-          npm install --package-lock-only --ignore-scripts --legacy-peer-deps
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "Generate lockfile for Chrome 92 compatible Auth V2 toolchain"
-            git push origin "HEAD:\${GITHUB_REF_NAME}"
-          fi
       - name: Install locked dependencies
         run: npm ci --legacy-peer-deps
       - name: TypeScript check
