@@ -1,0 +1,27 @@
+name: Workout session regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tests/workout-session-atomic-static.test.cjs'
+      - 'supabase/migrations/**'
+  push:
+    branches:
+      - 'fix/legacy-workout-layout-compat'
+
+permissions:
+  contents: read
+
+jobs:
+  workout-session-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run workout session regression tests
+        run: node --test tests/workout-session-atomic-static.test.cjs
