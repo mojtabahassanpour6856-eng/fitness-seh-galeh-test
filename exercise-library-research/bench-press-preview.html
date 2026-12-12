@@ -13,4 +13,6 @@ function stop(){if(timer){clearInterval(timer);timer=null}play.textContent='پخ
 function advance(){step=(step+1)%sequence.length;render()}
 function start(){if(timer){stop();return}timer=setInterval(advance,180);play.textContent='توقف'}
 play.onclick=start;document.getElementById('next').onclick=()=>{stop();advance()};document.getElementById('prev').onclick=()=>{stop();step=(step+sequence.length-1)%sequence.length;render()};document.getElementById('reset').onclick=()=>{stop();step=0;render()};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});render();
-</script></body></html>
+</script>
+<!-- Visual review pipeline revision: sharp module path fix -->
+</body></html>
