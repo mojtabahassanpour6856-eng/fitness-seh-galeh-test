@@ -42,7 +42,7 @@ jobs:
               await sharp(input, { density: 144 }).resize(900, 900, { fit: 'contain', background: '#fff' }).png().toFile(output);
               images.push({ input: await sharp(output).png().toBuffer(), left: frames.indexOf(id) * 900, top: 0 });
             }
-            await sharp({ create: { width: 2700, height: 900, channels: 3, background: '#f2f2f2' } })
+            await sharp({ create: { width: 2700, height: 900, channels: 3, background: '#000000' } })
               .composite(images).png().toFile('bench-press-contact-sheet.png');
           })().catch(e => { console.error(e); process.exit(1); });
           EOF
