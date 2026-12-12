@@ -718,11 +718,11 @@ c33 19 39 19 218 -9z m-89 -56 c171 -29 393 -64 596 -96 55 -8 108 -18 118
 <div id="counter">فریم ۱ از ۳</div>
 <div class="note"><b>مشخصات دیتاست:</b><p>هدف اصلی: لت‌ها | عضلات فرعی اعلام‌شده: دوسر بازویی، رومبوئیدها و دلتوئید خلفی. توالی ثبت‌شده: 0 → 1 → 2 → 1، زمان هر فریم ۱۸۰ میلی‌ثانیه.</p><p>مجوز اعلام‌شده برای artwork: CC0-1.0؛ اما فایل provenance تأکید می‌کند که منشأ clean-room و حقوق اشخاص ثالث به‌صورت مستقل اثبات نشده است. برای همین این نمونه فقط در شاخه تحقیقاتی باقی می‌ماند.</p></div>
 </main><script>
-const frames=[...document.querySelectorAll('svg')];let i=0,t=null;
+const frames=[...document.querySelectorAll('svg')];const seq=[0,1,2,1];let i=0,cursor=0,t=null;
 function show(){frames.forEach((x,n)=>x.classList.toggle('active',n===i));document.getElementById('counter').textContent='فریم '+(i+1)+' از ۳'}
 function stop(){if(t){clearInterval(t);t=null}document.getElementById('play').textContent='پخش'}
 document.getElementById('prev').onclick=()=>{stop();i=(i+2)%3;show()};
 document.getElementById('next').onclick=()=>{stop();i=(i+1)%3;show()};
 document.getElementById('reset').onclick=()=>{stop();i=0;show()};
-document.getElementById('play').onclick=()=>{if(t){stop();return}document.getElementById('play').textContent='توقف';t=setInterval(()=>{i=[1,2,1,0][(i+1)%4]??0;show()},180)};
+document.getElementById('play').onclick=()=>{if(t){stop();return}document.getElementById('play').textContent='توقف';t=setInterval(()=>{cursor=(cursor+1)%seq.length;i=seq[cursor];show()},180)};
 </script></body></html>
