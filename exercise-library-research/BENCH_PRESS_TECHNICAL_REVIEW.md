@@ -88,3 +88,18 @@ The rendering workflow is `.github/workflows/render-bench-press-svg.yml`. The su
 https://github.com/mojtabahassanpour6856-eng/fitness-seh-galeh-test/actions/runs/48959687161
 
 The generated artifact is named `bench-press-svg-visual-review`. It contains the three PNG renders and a contact sheet. The workflow is isolated to the research branch; no production app, database, or trainee records were changed.
+
+### Cross-check against coaching references
+
+The visual review was cross-checked against the NASM exercise-library description and the NSCA *Basics of Strength and Conditioning* manual:
+
+- NASM describes a flat, stable bench setup, feet flat on the floor, a grip slightly wider than shoulder width, and controlled lowering.
+- The NSCA manual specifically cues wrists aligned with elbows, forearms perpendicular to the floor at the bottom, and a bar path that moves down and slightly forward, then up and slightly back.
+- The current three-frame illustration does not show enough intermediate motion or a sufficiently clear side-view bar displacement to verify that diagonal path. It also does not provide a front view for confirming bilateral wrist/forearm alignment.
+
+References:
+- NASM: https://www.nasm.org/resource-center/exercise-library/barbell-bench-press
+- NSCA manual (bench press technique, PDF page 55): https://www.nsca.com/contentassets/116c55d64e1343d2b264e05aaf158a91/basics_of_strength_and_conditioning_manual.pdf#page=55
+- Barbell Medicine technique overview: https://www.barbellmedicine.com/blog/how-to-bench-press/
+
+This cross-check supports keeping the asset as a basic illustration only, not upgrading its approval status.
