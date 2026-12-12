@@ -46,7 +46,7 @@ jobs:
               .composite(images).png().toFile('bench-press-contact-sheet.png');
           })().catch(e => { console.error(e); process.exit(1); });
           EOF
-          node /tmp/bench-svg/render.cjs
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node /tmp/bench-svg/render.cjs
       - name: Upload visual review
         uses: actions/upload-artifact@v4
         with:
