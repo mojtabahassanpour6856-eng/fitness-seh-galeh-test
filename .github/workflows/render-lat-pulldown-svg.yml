@@ -1,0 +1,57 @@
+name: Render lat pulldown SVG review
+on:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - .github/workflows/render-lat-pulldown-svg.yml
+      - exercise-library-research/lat-pulldown-preview.html
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download the three source frames
+        run: |
+          mkdir -p /tmp/lat-svg
+          for i in 00 01 02; do
+            curl --fail --location --silent --show-error \
+              "https://raw.githubusercontent.com/ozansozuozgit/flow-exercise-dataset/main/assets/2330/frame-${i}.svg" \
+              -o "/tmp/lat-svg/frame-${i}.svg"
+          done
+      - name: Render PNG review images
+        run: |
+          npm install --no-save sharp
+          cat > /tmp/lat-svg/render.cjs <<'EOF'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = '/tmp/lat-svg';
+          (async () => {
+            const frames = ['00','01','02'];
+            const images = [];
+            for (const id of frames) {
+              const input = fs.readFileSync(`${path}/frame-${id}.svg`);
+              const output = `${path}/frame-${id}.png`;
+              await sharp(input, { density: 144 }).resize(900, 900, { fit: 'contain', background: '#000000' }).png().toFile(output);
+              images.push({ input: await sharp(output).png().toBuffer(), left: frames.indexOf(id) * 900, top: 0 });
+            }
+            await sharp({ create: { width: 2700, height: 900, channels: 3, background: '#000000' } })
+              .composite(images).png().toFile('lat-pulldown-contact-sheet.png');
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node /tmp/lat-svg/render.cjs
+      - name: Upload visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: lat-pulldown-svg-visual-review
+          path: |
+            lat-pulldown-contact-sheet.png
+            /tmp/lat-svg/frame-*.png
+          if-no-files-found: error
