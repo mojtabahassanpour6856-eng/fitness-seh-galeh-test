@@ -61,3 +61,16 @@ These are raw source-text lengths, not final gzip/Brotli transfer sizes. The app
 - Notices: https://github.com/ozansozuozgit/flow-exercise-dataset/blob/main/NOTICE.md
 - Artwork license: https://github.com/ozansozuozgit/flow-exercise-dataset/blob/main/ARTWORK-LICENSE
 - Data JSON: https://github.com/ozansozuozgit/flow-exercise-dataset/blob/main/data/exercises.json
+
+## Visual pilot review — Exercise 2330: Cable Lat Pulldown
+
+- Source metadata: target lats; secondary muscles biceps, rhomboids, rear deltoids; equipment cable; movement pattern `pull_v`.
+- Declared sequence: `[0, 1, 2, 1]`; frame duration: 180 ms.
+- Source artwork files: three SVG frames, rendered successfully in GitHub Actions run [48960037907](https://github.com/mojtabahassanpour6856-eng/fitness-seh-galeh-test/actions/runs/48960037907).
+- Visual observation: seated rear three-quarter view; wide overhand grip; cable station, seat, and thigh restraint are depicted. The sequence clearly communicates overhead start and bar pulled toward upper chest.
+- Preliminary form review: no grossly implausible pose is obvious at this resolution. The illustration does not provide enough detail to certify scapular depression/retraction, wrist alignment, elbow path, or trunk angle. Frame 01 and 02 are visually similar at a glance, so the perceived motion range may be limited.
+- Decision: **conditional prototype pass only**. Keep in isolated research preview; do not use as a definitive coaching reference or production asset without coach approval and a closer comparison to a trusted technique video.
+- Rights: the record declares CC0-1.0, but provenance/NOTICE explicitly state that clean-room origin and third-party clearance are not independently proven. This is not a production rights clearance.
+- No production application, Supabase database, or trainee records were changed.
+
+Preview file: `exercise-library-research/lat-pulldown-preview.html`.
