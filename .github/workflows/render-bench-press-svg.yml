@@ -1,0 +1,57 @@
+name: Render bench press SVG review
+on:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - .github/workflows/render-bench-press-svg.yml
+      - exercise-library-research/bench-press-preview.html
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download the three source frames
+        run: |
+          mkdir -p /tmp/bench-svg
+          for i in 00 01 02; do
+            curl --fail --location --silent --show-error \
+              "https://raw.githubusercontent.com/ozansozuozgit/flow-exercise-dataset/main/assets/0025/frame-${i}.svg" \
+              -o "/tmp/bench-svg/frame-${i}.svg"
+          done
+      - name: Render PNG review images
+        run: |
+          npm install --no-save sharp
+          cat > /tmp/bench-svg/render.cjs <<'EOF'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = '/tmp/bench-svg';
+          (async () => {
+            const frames = ['00','01','02'];
+            const images = [];
+            for (const id of frames) {
+              const input = fs.readFileSync(`${path}/frame-${id}.svg`);
+              const output = `${path}/frame-${id}.png`;
+              await sharp(input, { density: 144 }).resize(900, 900, { fit: 'contain', background: '#fff' }).png().toFile(output);
+              images.push({ input: await sharp(output).png().toBuffer(), left: frames.indexOf(id) * 900, top: 0 });
+            }
+            await sharp({ create: { width: 2700, height: 900, channels: 3, background: '#f2f2f2' } })
+              .composite(images).png().toFile('bench-press-contact-sheet.png');
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF
+          node /tmp/bench-svg/render.cjs
+      - name: Upload visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-press-svg-visual-review
+          path: |
+            bench-press-contact-sheet.png
+            /tmp/bench-svg/frame-*.png
+          if-no-files-found: error
