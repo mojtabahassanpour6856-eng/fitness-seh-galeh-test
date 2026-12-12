@@ -15,4 +15,6 @@ function start(){if(timer){stop();return}timer=setInterval(advance,180);play.tex
 play.onclick=start;document.getElementById('next').onclick=()=>{stop();advance()};document.getElementById('prev').onclick=()=>{stop();step=(step+sequence.length-1)%sequence.length;render()};document.getElementById('reset').onclick=()=>{stop();step=0;render()};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});render();
 </script>
 <!-- Visual review pipeline revision: sharp module path fix -->
+
+<!-- Contact sheet background fixed for transparent SVG frames -->
 </body></html>
