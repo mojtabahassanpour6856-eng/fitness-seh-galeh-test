@@ -37,6 +37,16 @@ jobs:
           }
           console.log('PASS: 25 MP4 files, valid ftyp signatures');
           NODE
+      - name: Probe and fully decode all MP4 files
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          for file in exercise-library-research/ymove-free-25/videos/*.mp4; do
+            echo "=== $(basename "$file") ==="
+            ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 "$file"
+            ffmpeg -v error -i "$file" -f null -
+            echo "DECODE_OK"
+          done
       - name: Commit reconstructed assets to research branch
         run: |
           git config user.name "github-actions[bot]"
