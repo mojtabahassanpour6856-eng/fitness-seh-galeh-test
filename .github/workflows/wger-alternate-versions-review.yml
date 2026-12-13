@@ -1,0 +1,37 @@
+name: wger Alternate Versions Review
+
+on:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - ".github/workflows/wger-alternate-versions-review.yml"
+      - "exercise-library-research/wger-visual-review/build_alternate_versions.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  alternate-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip pillow
+      - name: Download every version for the 12 selected exercises and validate full decode
+        run: python exercise-library-research/wger-visual-review/build_alternate_versions.py
+      - name: Upload originals, manifest and per-exercise comparison sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: wger-alternate-versions-12-exercises
+          path: wger-alternate-versions/
+          if-no-files-found: error
+          retention-days: 14
