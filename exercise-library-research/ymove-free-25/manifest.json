@@ -289,7 +289,7 @@
       "format": "MP4",
       "resolution": "720p",
       "orientation": "portrait",
-      "assetPath": null,
+      "assetPath": "exercise-library-research/ymove-free-25/videos/seated-machine-chest-press.mp4",
       "sourceParts": [
         "exercise-library-research/ymove-free-25/.source-parts/seated-machine-chest-press.mp4.b64.001",
         "exercise-library-research/ymove-free-25/.source-parts/seated-machine-chest-press.mp4.b64.002",
@@ -313,7 +313,7 @@
       "format": "MP4",
       "resolution": "720p",
       "orientation": "portrait",
-      "assetPath": null,
+      "assetPath": "exercise-library-research/ymove-free-25/videos/cable-lateral-raise.mp4",
       "sourceParts": [
         "exercise-library-research/ymove-free-25/.source-parts/cable-lateral-raise.mp4.b64.001",
         "exercise-library-research/ymove-free-25/.source-parts/cable-lateral-raise.mp4.b64.002",
@@ -404,7 +404,7 @@
       "format": "MP4",
       "resolution": "720p",
       "orientation": "portrait",
-      "assetPath": null,
+      "assetPath": "exercise-library-research/ymove-free-25/videos/leg-extension.mp4",
       "sourceParts": [
         "exercise-library-research/ymove-free-25/.source-parts/leg-extension.mp4.b64.001",
         "exercise-library-research/ymove-free-25/.source-parts/leg-extension.mp4.b64.002",
@@ -452,5 +452,12 @@
       "duplicateDecision": "pending",
       "qualityDecision": "pending"
     }
-  ]
+  ],
+  "assetVerification": {
+    "status": "passed",
+    "verifiedAt": "2026-12-13",
+    "fileCount": 25,
+    "totalBytes": 49833794,
+    "method": "GitHub Actions reconstructed the three split MP4s and verified 25 files by MP4 ftyp signature"
+  }
 }
