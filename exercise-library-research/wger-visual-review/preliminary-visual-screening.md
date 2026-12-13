@@ -41,8 +41,8 @@ Scope: preliminary visual identity/framing check only. This is NOT a full-motion
 
 ## Decision summary
 
-- 24 candidates: visual identity is plausible from sampled frames; full playback still required.
-- 6 holds: possible title/movement mismatch or target-angle ambiguity (IDs 367, 630, 1690, 1691, 1513; plus target-specific review for 630 as noted above).  
+- 25 candidates: visual identity is plausible from sampled frames; full playback still required.
+- 5 holds: possible title/movement mismatch or target-angle ambiguity (IDs 367, 630, 1690, 1691, 1513).  
 - No exercise has been approved for production use.
 - No records or videos were deleted. All source candidates remain retained.
 - The current contact sheets are a triage aid only. Three still frames cannot prove correct technique, continuous motion, safe execution, or full range of motion.
