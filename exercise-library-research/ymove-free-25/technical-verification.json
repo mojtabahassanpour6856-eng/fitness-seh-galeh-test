@@ -1,0 +1,265 @@
+{
+  "title": "YMove Free 25 — technical asset verification",
+  "checkedAt": "2026-12-13",
+  "workflowRunId": 49102818031,
+  "workflowConclusion": "success",
+  "method": [
+    "MP4 ftyp signature check",
+    "ffprobe metadata inspection",
+    "FFmpeg full-file decode"
+  ],
+  "fileCount": 25,
+  "allFilesDecoded": true,
+  "files": [
+    {
+      "file": "barbell-back-squat.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "barbell-bench-press-122b71.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "barbell-deadlift.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "cable-bicep-curl-rope-23790c.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "cable-crossover-mid-b24dfe.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "cable-lateral-raise.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "cable-rope-face-pull.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "cable-tricep-pushdown.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "cable-woodchop-high-to-low-842bc7.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "dumbbell-goblet-squat-202e4f.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "dumbbell-lateral-raise-27a4de.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "glute-kickback-machine.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "goblet-squat-with-kettlebell.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "hammer-curls.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "kettlebell-push-press.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "kettlebell-romanian-deadlift.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "kettlebell-swing.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "lat-pulldown.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "leg-extension.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "leg-press.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "lying-cable-leg-curl.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "overhead-cable-rope-extension.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "seated-cable-row-close-v-bar-bccf4f.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "seated-machine-chest-press.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    },
+    {
+      "file": "single-arm-dumbbell-row-legs-apart.mp4",
+      "codec": null,
+      "width": 0,
+      "height": 0,
+      "frameRate": null,
+      "durationSeconds": 0,
+      "bytes": 0,
+      "fullDecode": "passed"
+    }
+  ]
+}
