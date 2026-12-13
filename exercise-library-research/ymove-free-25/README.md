@@ -13,8 +13,9 @@ YMove's free-video page permits commercial use inside an app, website, social me
 
 ## Import state
 
-- 22 MP4 files are stored directly under `videos/`.
-- 3 larger source files are preserved losslessly as base64 parts under `.source-parts/` because the GitHub connector's single-blob upload limit rejected their full payloads. Run `node assemble-ymove-videos.mjs` from the repository root to reconstruct them into `videos/`.
+- All 25 MP4 files are now stored directly under `videos/` (49,833,794 bytes total).
+- GitHub Actions successfully reconstructed the 3 split source files and verified all 25 MP4 files by checking their MP4 `ftyp` signatures.
+- Original lossless base64 source parts remain under `.source-parts/` as recovery copies; they are no longer required for normal playback.
 - No duplicate or unsuitable movement has been removed.
 - Exact-name overlap flagged for later review: Barbell Back Squat, Dumbbell Lateral Raise, Lat Pulldown, Leg Press.
-- All 25 entries have reviewStatus=pending in `manifest.json`.
+- All 25 entries remain `reviewStatus=pending` in `manifest.json`.
