@@ -58,3 +58,44 @@ These 13 are **visual-identity candidates**, not final technique, safety, legal,
 ## Scope boundary
 
 This is a research-only commit in `fitness-seh-galeh-test`, branch `research/exercise-library-audit-20261212`. No production application, production database, or student records were changed.
+
+
+## Additional temporal sampling (13 priority + 8 HOLD)
+
+After the first eight-frame contact sheets, a second pass extracted denser frames from every clip (approximately one frame every 2 seconds for priority candidates and every 3 seconds for HOLD candidates). This helps reveal changes in body position and camera cuts, but it remains sampled-frame review, **not full normal-speed playback**.
+
+### Priority candidate refinements
+
+- **ID 12 Seated Hip Adduction — retain as strong candidate.** Repeated seated machine position and inward/outward thigh movement are visible across the sequence.
+- **ID 46 Barbell Lunges Standing — retain.** Barbell-on-back split-stance lunge pattern is visible. The clip shows a stationary lunge pattern, not a walking lunge.
+- **ID 82 Bent-over Lateral Raises — retain, short-clip warning.** Bent-over rear-delt raise pattern is clear; duration is only 7.6s and the sampled sequence is brief.
+- **ID 92 Biceps Curls With Dumbbell — retain.** Standing dumbbell curl pattern is visible. The exact alternation/side sequence and full range still need normal-speed check.
+- **ID 211 Dumbbell Triceps Extension — retain.** Overhead dumbbell extension is clear; the video includes a camera/angle change, so inspect continuity and whether the cut interrupts a repetition.
+- **ID 238 Fly With Dumbbells — retain provisionally, editing warning.** Supine dumbbell fly pattern is clear, but the 45.9s clip contains multiple camera/angle changes and appears edited. It may be less suitable for a short looping instructional asset unless trimmed carefully and the license permits adaptation.
+- **ID 275 Hammercurls on Cable — retain as equipment variant.** Neutral-grip rope cable curl is visible. At 7.6s, verify that the full eccentric/concentric cycle is represented.
+- **ID 567 Shoulder Press, Dumbbells — retain.** Seated dumbbell shoulder press is clear.
+- **ID 655 Tricep Dumbbell Kickback — downgrade to HOLD / verify.** Bent-over dumbbell position is visible, but the sampled sequence does not clearly establish the elbow staying fixed while the forearm extends; do not map as a confirmed kickback yet.
+- **ID 803 One Arm Triceps Extensions on Cable — retain provisionally.** Overhead cable triceps-extension position is visible; the precise one-arm execution and cable path need normal-speed confirmation.
+- **ID 1509 Cable Tricep Kickback — retain.** Bent-over cable kickback setup and backward forearm extension are visible.
+- **ID 1969 Single-arm cable pushdown — retain.** Unilateral cable pushdown is visible, with the free hand stabilizing against the machine.
+- **ID 2669 Bent Over Dumbbell Rows (Two Arms) — retain provisionally.** Bent-over dumbbell row position and pulling pattern are visible; the exact bilateral synchrony and complete range need normal-speed confirmation.
+
+### HOLD refinements
+
+- **ID 367 Leg Curls (standing):** denser frames show a forward-supported, single-leg curl-machine setup. This may be a supported-standing leg curl; not enough to call it a prone/lying curl. Keep HOLD pending posture/metadata confirmation.
+- **ID 630 Sumo Deadlift:** the sequence includes a barbell pull, but the stance does not convincingly establish a wide sumo setup. Keep HOLD.
+- **ID 222 Facepull:** the sampled portion still shows arms extended forward; no clear rope-to-face finish is visible. Keep HOLD.
+- **ID 349 Lateral Rows on Cable, One Armed:** the visible action strongly resembles a one-arm cable lateral raise/abduction rather than a row. Keep HOLD; possible source title mismatch.
+- **ID 374 Leg Presses (wide):** feet appear around a conventional/near-shoulder-width placement rather than clearly wide. Keep HOLD.
+- **ID 570 Shoulder Shrug:** the sampled sequence shows a standing person with shoulders apparently elevated/neutral but does not clearly show repeated shrug range. Equipment metadata mismatch remains. Keep HOLD.
+- **ID 615 Squats:** squat movement is visible in a rack/smith-style setup; keep HOLD until the source equipment metadata is reconciled.
+- **ID 1773 Legend Incline Bench Press:** clearly a machine/plate-loaded incline press, not a free-barbell incline press. Keep HOLD for title normalization and source-record confirmation.
+
+### Updated decision counts
+
+- 12 priority candidates remain in the carry-forward set.
+- 1 former priority candidate (ID 655) is moved to HOLD for movement verification.
+- 8 original HOLD candidates remain on HOLD.
+- Total: 12 carry-forward candidates + 9 HOLD = 21 reviewed assets.
+
+No source record or file was deleted, merged, renamed, or added to the app. These findings are still based on temporal frame sampling; no claim of full playback approval is made.
