@@ -111,3 +111,5 @@ ok = sum(x.get("status") == "frames_extracted" for x in manifest_rows)
 print(f"Selected {len(TARGETS)} candidates; extracted frames for {ok}; contact sheets: {len(cards)//6 + (1 if len(cards)%6 else 0)}")
 if ok == 0:
     raise SystemExit("No videos could be visually sampled")
+
+# Trigger visual-review workflow after workflow file registration.
