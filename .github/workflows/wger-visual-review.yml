@@ -1,4 +1,4 @@
-name: wger Visual Review Contact Sheets
+name: wger Remaining 63 Visual Review
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
       - name: Upload visual review artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wger-30-visual-review-contact-sheets
-          path: wger-visual-review/
+          name: wger-remaining-63-visual-review
+          path: wger-63-visual-review/
           if-no-files-found: error
           retention-days: 14
