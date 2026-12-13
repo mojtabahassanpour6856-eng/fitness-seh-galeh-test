@@ -1,0 +1,70 @@
+name: YMove 25 visual preview sheets
+on:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - 'exercise-library-research/ymove-free-25/videos/**'
+      - '.github/workflows/ymove-preview-contact-sheets.yml'
+  workflow_dispatch:
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --user pillow
+      - name: Extract three representative frames per video
+        run: |
+          mkdir -p preview-contact-sheets/frames
+          python - <<'PY'
+          import json, subprocess, pathlib
+          from PIL import Image, ImageDraw
+          root = pathlib.Path("exercise-library-research/ymove-free-25")
+          out = pathlib.Path("preview-contact-sheets")
+          data = json.loads((root / "manifest.json").read_text())
+          records = data["records"]
+          for i, rec in enumerate(records):
+              src = pathlib.Path(rec["assetPath"])
+              probe = subprocess.check_output([
+                  "ffprobe","-v","error","-show_entries","format=duration",
+                  "-of","default=noprint_wrappers=1:nokey=1",str(src)
+              ], text=True).strip()
+              duration = float(probe)
+              frames = []
+              for j, pct in enumerate((0.18, 0.50, 0.82)):
+                  stamp = max(0, duration * pct)
+                  target = out / "frames" / f"{i+1:02d}-{j+1}.jpg"
+                  subprocess.run([
+                      "ffmpeg","-y","-ss",str(stamp),"-i",str(src),
+                      "-frames:v","1","-vf","scale=240:426:force_original_aspect_ratio=decrease,pad=240:426:(ow-iw)/2:(oh-ih)/2",
+                      "-q:v","3",str(target)
+                  ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                  frames.append(Image.open(target).convert("RGB"))
+              if (i // 5) not in range(5):
+                  continue
+          for group in range(5):
+              subset = records[group*5:(group+1)*5]
+              cell_w, cell_h, label_h, gap = 240, 426, 42, 14
+              canvas = Image.new("RGB",(3*cell_w+4*gap,5*(cell_h+label_h)+6*gap),"white")
+              draw = ImageDraw.Draw(canvas)
+              for row, rec in enumerate(subset):
+                  idx = group*5+row
+                  y = gap + row*(cell_h+label_h+gap)
+                  draw.text((gap,y),rec["title"],fill="black")
+                  for col in range(3):
+                      p = out / "frames" / f"{idx+1:02d}-{col+1}.jpg"
+                      im = Image.open(p).convert("RGB")
+                      canvas.paste(im,(gap+col*(cell_w+gap),y+label_h))
+              canvas.save(out / f"contact-sheet-{group+1}.jpg",quality=88,optimize=True)
+          PY
+      - name: Upload preview sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: ymove-25-visual-contact-sheets
+          path: preview-contact-sheets/contact-sheet-*.jpg
+          if-no-files-found: error
+          retention-days: 14
