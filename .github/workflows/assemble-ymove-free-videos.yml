@@ -1,0 +1,50 @@
+name: Assemble YMove free exercise assets (research only)
+on:
+  push:
+    branches: ["research/exercise-library-audit-20261212"]
+    paths:
+      - "exercise-library-research/ymove-free-25/**"
+      - ".github/workflows/assemble-ymove-free-videos.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ymove-research-assets
+  cancel-in-progress: false
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exercise-library-audit-20261212
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reconstruct the three split MP4 files
+        run: node exercise-library-research/ymove-free-25/assemble-ymove-videos.mjs
+      - name: Verify all 25 MP4 assets
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, readdir } from 'node:fs/promises';
+          const dir='exercise-library-research/ymove-free-25/videos';
+          const files=(await readdir(dir)).filter(x=>x.endsWith('.mp4'));
+          if(files.length!==25) throw new Error('Expected 25 MP4s, found '+files.length);
+          for(const file of files){
+            const b=await readFile(dir+'/'+file);
+            if(b.subarray(4,8).toString('ascii')!=='ftyp') throw new Error('Invalid MP4: '+file);
+          }
+          console.log('PASS: 25 MP4 files, valid ftyp signatures');
+          NODE
+      - name: Commit reconstructed assets to research branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add exercise-library-research/ymove-free-25/videos/*.mp4
+          if git diff --cached --quiet; then
+            echo "No reconstructed files to commit"
+          else
+            git commit -m "Assemble complete YMove 25-video research set"
+            git push origin HEAD:research/exercise-library-audit-20261212
+          fi
