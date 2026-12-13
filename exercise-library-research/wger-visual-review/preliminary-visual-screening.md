@@ -17,7 +17,7 @@ Scope: preliminary visual identity/framing check only. This is NOT a full-motion
 | 1748 | Machine Hip Abduction | candidate — full review | Seated hip-abduction machine appears visible; verify direction of resistance and full movement. |
 | 367 | Leg Curls (standing) | HOLD — possible title/video mismatch | Preview looks like a prone/lying leg-curl setup rather than clearly standing; inspect full clip and original exercise record. |
 | 507 | Romanian Deadlift | candidate — full review | Hip-hinge/RDL pattern with dumbbells appears visible; verify bar/DB path and neutral spine. |
-| 630 | Sumo Deadlift | HOLD — stance verification | Deadlift is visible, but sampled views do not establish a clear sumo stance; inspect full clip before accepting title. |
+| 630 | Sumo Deadlift | candidate — likely title match | Barbell deadlift is visible; stance appears wide with hands inside the legs, consistent with sumo; verify full rep cycle. |
 | 1304 | Meadows Row | candidate — full review | One-arm landmine/barbell row pattern appears visible; verify support and torso position. |
 | 448 | Pendelay Rows | candidate — full review | Bent-over barbell row appears visible; verify each rep starts from the floor as expected for Pendlay row. |
 | 1726 | Straight-Arm Pulldown (Cable) | candidate — full review | Cable straight-arm pulldown pattern appears visible; verify elbow angle remains relatively fixed. |
@@ -26,8 +26,8 @@ Scope: preliminary visual identity/framing check only. This is NOT a full-motion
 | 475 | Pull-ups | candidate — full review | Pull-up bar and vertical pulling are visible; verify full hang and top position. |
 | 2623 | Plate-Loaded Lat Pulldown | candidate — full review | Seated plate-loaded pulldown-style machine appears visible; verify machine and movement path. |
 | 1117 | Seated Cable Row | candidate — full review | Seated cable-row setup and pulling motion appear visible; verify full reach and torso control. |
-| 1690 | Cable Fly Upper Chest | HOLD — angle/target verification | Cable fly is visible, but three stills do not confirm the upper-chest line of pull; inspect full clip. |
-| 1691 | Cable Fly Lower Chest | HOLD — angle/target verification | Cable fly is visible, but three stills do not confirm the lower-chest line of pull; inspect full clip. |
+| 1690 | Cable Fly Upper Chest | candidate — likely title match | Supine cable fly setup is visible; upper-chest line of pull still needs full playback. |
+| 1691 | Cable Fly Lower Chest | candidate — likely title match | Standing/forward-leaning cable fly is visible; verify pulley height and high-to-low path. |
 | 1660 | Cable Chest Press - Incline | candidate — full review | Incline cable press setup appears visible; verify press path and bench angle. |
 | 537 | Incline Bench Press - Dumbbell | candidate — full review | Incline dumbbell press is visually identifiable; verify complete eccentric/concentric sequence. |
 | 1694 | Flat Machine Press | candidate — full review | Machine chest-press pattern is visible; verify flat press geometry and full reps. |
@@ -37,15 +37,15 @@ Scope: preliminary visual identity/framing check only. This is NOT a full-motion
 | 1731 | Front Raise (Cable) | candidate — full review | Front-raise pattern with low cable/handle appears visible; verify cable attachment and full raise. |
 | 543 | Shoulder Press, on Machine | candidate — full review | Seated machine shoulder press appears visible; verify pressing path and range. |
 | 584 | Single-arm Preacher Curl | candidate — full review | Single-arm preacher curl setup is visible; verify full elbow flexion/extension. |
-| 1513 | Overhead Cable Tricep Extension | HOLD — possible title/video mismatch | Sampled view appears closer to a low-cable pushdown/extension than an overhead setup; inspect full clip and source record. |
+| 1513 | Overhead Cable Tricep Extension | candidate — likely title match | Cable positioned behind/above the head and elbow extension pattern are consistent with overhead cable triceps extension. |
 
 ## Decision summary
 
-- 25 candidates: visual identity is plausible from sampled frames; full playback still required.
-- 5 holds: possible title/movement mismatch or target-angle ambiguity (IDs 367, 630, 1690, 1691, 1513).  
+- 29 candidates: visual identity is plausible from sampled frames; full playback still required.
+- 1 hold: possible title/movement mismatch (ID 367, Leg Curls standing).  
 - No exercise has been approved for production use.
 - No records or videos were deleted. All source candidates remain retained.
-- The current contact sheets are a triage aid only. Three still frames cannot prove correct technique, continuous motion, safe execution, or full range of motion.
+- The current contact sheets are a triage aid only. Nine sampled frames cannot prove correct technique, continuous motion, safe execution, or full range of motion. See focused-five-review.md for the detailed follow-up.
 
 ## Next required checks
 
