@@ -2,6 +2,11 @@ name: wger Video and License Audit
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - .github/workflows/wger-video-license-audit.yml
 
 permissions:
   contents: read
