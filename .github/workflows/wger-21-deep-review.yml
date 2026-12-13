@@ -1,0 +1,37 @@
+name: wger 21 Candidate Deep Review
+
+on:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - ".github/workflows/wger-21-deep-review.yml"
+      - "exercise-library-research/wger-visual-review/build_21_deep_review.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip pillow
+      - name: Download candidates and validate complete video decode
+        run: python exercise-library-research/wger-visual-review/build_21_deep_review.py
+      - name: Upload MP4 originals, metadata, and 8-frame contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: wger-21-candidate-deep-review
+          path: wger-21-deep-review/
+          if-no-files-found: error
+          retention-days: 14
