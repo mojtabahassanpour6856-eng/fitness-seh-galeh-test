@@ -1,0 +1,120 @@
+name: wger Video and License Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Collect public wger API records
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request, urllib.parse
+          from collections import Counter, defaultdict
+          from pathlib import Path
+
+          BASE = "https://wger.de/api/v2/"
+          HEADERS = {"User-Agent": "fitness-seh-galeh-research/1.0", "Accept": "application/json"}
+
+          def get_json(url):
+              req = urllib.request.Request(url, headers=HEADERS)
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  return json.load(response)
+
+          def collect(endpoint, params=None):
+              url = BASE + endpoint + "?" + urllib.parse.urlencode(params or {"limit": 250})
+              rows = []
+              pages = 0
+              while url:
+                  data = get_json(url)
+                  rows.extend(data.get("results", []))
+                  url = data.get("next")
+                  pages += 1
+                  if pages > 100:
+                      raise RuntimeError("Pagination safety limit exceeded")
+                  time.sleep(0.15)
+              return rows
+
+          videos = collect("video", {"limit": 250})
+          licenses = collect("license", {"limit": 250})
+          exercises = collect("exerciseinfo", {"limit": 100, "language": 2})
+
+          license_map = {str(x.get("id")): x for x in licenses}
+          exercise_map = {}
+          for item in exercises:
+              ex = item.get("exercise") or {}
+              exid = ex.get("id", item.get("id"))
+              names = []
+              for tr in item.get("translations", []):
+                  if tr.get("language") == 2 and tr.get("name"):
+                      names.append(tr["name"])
+              exercise_map[str(exid)] = {
+                  "name_en": names[0] if names else None,
+                  "category": (item.get("category") or {}).get("name"),
+                  "muscles": [m.get("name") for m in item.get("muscles", [])],
+                  "muscles_secondary": [m.get("name") for m in item.get("muscles_secondary", [])],
+                  "equipment": [e.get("name") for e in item.get("equipment", [])],
+              }
+
+          records = []
+          for v in videos:
+              lid = v.get("license")
+              lic = license_map.get(str(lid), {})
+              exid = v.get("exercise")
+              records.append({
+                  "video_id": v.get("id"),
+                  "exercise_id": exid,
+                  "exercise_name_en": exercise_map.get(str(exid), {}).get("name_en"),
+                  "exercise_category": exercise_map.get(str(exid), {}).get("category"),
+                  "muscles": exercise_map.get(str(exid), {}).get("muscles", []),
+                  "muscles_secondary": exercise_map.get(str(exid), {}).get("muscles_secondary", []),
+                  "equipment": exercise_map.get(str(exid), {}).get("equipment", []),
+                  "video": v.get("video"),
+                  "is_main": v.get("is_main"),
+                  "license_id": lid,
+                  "license_name": lic.get("full_name") or lic.get("name") or lic.get("short_name"),
+                  "license_short_name": lic.get("short_name"),
+                  "license_url": lic.get("url"),
+                  "license_author": v.get("license_author"),
+                  "license_title": v.get("license_title"),
+                  "license_object_url": v.get("license_object_url"),
+                  "width": v.get("width"),
+                  "height": v.get("height"),
+                  "duration": v.get("duration"),
+                  "codec": v.get("codec"),
+              })
+
+          by_license = Counter(str(r["license_id"]) + " | " + str(r["license_name"]) for r in records)
+          by_author = Counter((r["license_author"] or "(missing)") for r in records)
+          summary = {
+              "source": BASE + "video/",
+              "collected_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "video_count": len(records),
+              "license_record_count": len(licenses),
+              "exerciseinfo_record_count": len(exercises),
+              "license_distribution": [{"license": k, "count": n} for k,n in by_license.most_common()],
+              "author_distribution": [{"author": k, "count": n} for k,n in by_author.most_common()],
+              "records_missing_license_id": sum(r["license_id"] is None for r in records),
+              "records_missing_author": sum(not r["license_author"] for r in records),
+              "records_missing_exercise_name": sum(not r["exercise_name_en"] for r in records),
+          }
+          Path("wger-video-records.json").write_text(json.dumps({"summary": summary, "records": records}, ensure_ascii=False, indent=2))
+          Path("wger-license-records.json").write_text(json.dumps(licenses, ensure_ascii=False, indent=2))
+          Path("wger-video-audit-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: wger-video-license-audit
+          path: |
+            wger-video-records.json
+            wger-license-records.json
+            wger-video-audit-summary.json
+          retention-days: 14
