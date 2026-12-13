@@ -1,0 +1,37 @@
+name: wger Remaining 63 Visual Review
+
+on:
+  push:
+    branches:
+      - research/exercise-library-audit-20261212
+    paths:
+      - ".github/workflows/wger-remaining-63-visual-review.yml"
+      - "exercise-library-research/wger-visual-review/build_remaining_63.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip pillow
+      - name: Download one representative video per remaining exercise and extract frames
+        run: python exercise-library-research/wger-visual-review/build_remaining_63.py
+      - name: Upload contact sheets and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: wger-remaining-63-visual-review
+          path: wger-63-visual-review/
+          if-no-files-found: error
+          retention-days: 14
