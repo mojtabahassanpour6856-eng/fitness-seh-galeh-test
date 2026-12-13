@@ -17,7 +17,7 @@ Scope: preliminary visual identity/framing check only. This is NOT a full-motion
 | 1748 | Machine Hip Abduction | candidate — full review | Seated hip-abduction machine appears visible; verify direction of resistance and full movement. |
 | 367 | Leg Curls (standing) | HOLD — possible title/video mismatch | Preview looks like a prone/lying leg-curl setup rather than clearly standing; inspect full clip and original exercise record. |
 | 507 | Romanian Deadlift | candidate — full review | Hip-hinge/RDL pattern with dumbbells appears visible; verify bar/DB path and neutral spine. |
-| 630 | Sumo Deadlift | candidate — likely title match | Barbell deadlift is visible; stance appears wide with hands inside the legs, consistent with sumo; verify full rep cycle. |
+| 630 | Sumo Deadlift | HOLD — stance not verified | Barbell deadlift is visible, but sampled angles do not establish a clearly wide sumo stance or hand position throughout the set. |
 | 1304 | Meadows Row | candidate — full review | One-arm landmine/barbell row pattern appears visible; verify support and torso position. |
 | 448 | Pendelay Rows | candidate — full review | Bent-over barbell row appears visible; verify each rep starts from the floor as expected for Pendlay row. |
 | 1726 | Straight-Arm Pulldown (Cable) | candidate — full review | Cable straight-arm pulldown pattern appears visible; verify elbow angle remains relatively fixed. |
@@ -41,11 +41,11 @@ Scope: preliminary visual identity/framing check only. This is NOT a full-motion
 
 ## Decision summary
 
-- 29 candidates: visual identity is plausible from sampled frames; full playback still required.
-- 1 hold: possible title/movement mismatch (ID 367, Leg Curls standing).  
+- 28 candidates: broad movement identity is plausible from sampled frames; full playback still required.
+- 2 holds: possible title/movement mismatch or unverified stance (IDs 367 and 630).  
 - No exercise has been approved for production use.
 - No records or videos were deleted. All source candidates remain retained.
-- The current contact sheets are a triage aid only. Nine sampled frames cannot prove correct technique, continuous motion, safe execution, or full range of motion. See focused-five-review.md for the detailed follow-up.
+- The current contact sheets are a triage aid only. Nine sampled frames cannot prove correct technique, continuous motion, safe execution, or full range of motion. See focused-five-review.md for the detailed follow-up. IDs 1690 and 1691 show a cable-fly movement family, but the specific upper/lower-chest line of pull is not confirmed by sampled frames.
 
 ## Next required checks
 
