@@ -1,4 +1,5 @@
 name: YMove 25 visual preview sheets
+# Research-only workflow; output is an artifact and does not alter app assets.
 on:
   push:
     branches:
