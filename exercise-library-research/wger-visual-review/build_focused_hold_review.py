@@ -62,3 +62,5 @@ with tempfile.TemporaryDirectory() as td:
         sheet.save(out/"focused-five-review.jpg",quality=90)
 (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
 print(f"Focused review: {sum(x.get('status')=='nine_frames_extracted' for x in manifest)}/{len(IDS)} videos")
+
+# Trigger focused hold-review workflow after workflow registration.
