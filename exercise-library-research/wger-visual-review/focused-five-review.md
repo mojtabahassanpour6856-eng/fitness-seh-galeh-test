@@ -13,8 +13,9 @@ Method: nine sampled frames across each complete clip (approximately 5–94%), p
 
 ## Updated tally
 
-- 4 of 5 held items are now plausible title/video matches from nine-frame sampling.
-- 1 item remains on hold: exercise ID 367 (Leg Curls standing).
+- 3 of 5 held items are plausible matches to the general movement family from nine-frame sampling (1690, 1691, 1513).
+- 2 items remain on hold: ID 367 (Leg Curls standing) and ID 630 (Sumo Deadlift).
+- For IDs 1690 and 1691, the general cable-fly pattern is visible, but the claimed upper/lower-chest line of pull is not proven by sampled frames.
 - This changes the 30-video preliminary tally to 29 plausible candidates and 1 hold.
 - No item is fully approved for app use: end-to-end playback, movement quality, full range, equipment, and license/attribution review are still required.
 - The wger source metadata maps the selected records to video IDs 214, 110, 86, 126, and 139 respectively; all five have license ID 2 and author Goulart in the audited API export.
