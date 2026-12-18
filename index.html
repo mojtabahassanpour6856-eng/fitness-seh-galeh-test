@@ -13210,7 +13210,12 @@ body.workout-output.workout-compact{
   window.loginApp=async function(){
     var emailEl=document.getElementById('loginEmail'),passEl=document.getElementById('loginPassword');
     var email=(emailEl&&emailEl.value||'').trim(),password=passEl&&passEl.value||'';
-    if(!email||!password){showError('ایمیل و رمز عبور را وارد کنید.');return;}
+    var diagnostics=window.__sehCoachLoginDiagnostics||(window.__sehCoachLoginDiagnostics={});
+    diagnostics.stage='ready';diagnostics.lastError='';
+    if(!email||!password){
+      var missing='ایمیل و رمز عبور را وارد کنید.';
+      diagnostics.stage='error';diagnostics.lastError=missing;showError(missing);return;
+    }
     var btn=document.querySelector('#coachLoginBox button');
     var oldText=btn&&btn.textContent;
     if(btn){btn.disabled=true;btn.textContent='در حال ورود…';}
@@ -13230,9 +13235,6 @@ body.workout-output.workout-compact{
       if(profileResult.error)throw profileResult.error;
       var profile=profileResult.data&&profileResult.data[0];
       if(!profile)throw new Error('حساب وارد شد اما پروفایل مربی در جدول profiles پیدا نشد. شناسه حساب: '+user.id);
-      // Keep the app's shared role state synchronized with the authenticated profile.
-      // This recovery login performs its own sign-in, so it must not bypass
-      // the authProfile assignment normally done by finishLogin().
       try{authProfile=profile;}catch(stateError){console.warn('Could not update shared authProfile binding',stateError);}
       window.authProfile=profile;
       if(profile.role==='trainee'){
@@ -13248,21 +13250,36 @@ body.workout-output.workout-compact{
         var nav=Array.from(document.querySelectorAll('.nav button')).find(function(b){return String(b.getAttribute('onclick')||'').includes("'coach'");});
         window.showSection('coach',nav||null);
       }
-      // Do not carry a previous trainee selection into a new coach session.
       try{currentClient=null;}catch(stateError){}
       window.currentClient=null;
-      if(typeof window.loadClients==='function')await window.loadClients();
-      else throw new Error('ورود انجام شد، اما تابع بارگذاری فهرست شاگردان آماده نیست.');
+      // Authentication and coach-shell handoff are complete. Optional dashboard
+      // data must not turn a successful login into an Auth V2 timeout/error.
+      var err=document.getElementById('authError');if(err)err.style.display='none';
+      diagnostics.stage='complete';diagnostics.lastError='';
+      window.dispatchEvent(new CustomEvent('seh:coach-login-complete',{detail:{success:true}}));
+      if(typeof window.loadClients==='function')try{await window.loadClients();}catch(e){console.warn('بارگذاری فهرست شاگردان پس از ورود انجام نشد',e);}
       if(typeof window.loadExercises==='function')try{await window.loadExercises();}catch(e){console.warn('بارگذاری حرکات انجام نشد',e);}
       if(typeof window.loadLibraryExercises==='function')try{await window.loadLibraryExercises();}catch(e){console.warn('بارگذاری بانک حرکات انجام نشد',e);}
-      var err=document.getElementById('authError');if(err)err.style.display='none';
     }catch(e){
-      console.error(e);
-      showError(e&&e.message?e.message:String(e));
+      var message=e&&e.message?e.message:String(e);
+      diagnostics.stage='error';diagnostics.lastError=message;
+      console.error(e);showError(message);
     }finally{
       if(btn){btn.disabled=false;btn.textContent=oldText||'🔐 ورود مربی';}
     }
   };
+  // Auth V2 uses an isolated, off-screen bridge button. Delegate its click to
+  // the real coach handler; do not depend on duplicate legacy form IDs.
+  document.addEventListener('click',function(event){
+    var target=event.target;
+    var bridgeButton=target&&typeof target.closest==='function'
+      ?target.closest('#seh-auth-v2-legacy-bridge #coachLoginBox button')
+      :null;
+    if(bridgeButton){
+      event.preventDefault();
+      if(typeof window.loginApp==='function')window.loginApp();
+    }
+  });
 })();
 </script>
 <script id="trainee-archive-controls">
