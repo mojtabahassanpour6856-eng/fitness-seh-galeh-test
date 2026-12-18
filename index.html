@@ -16091,7 +16091,7 @@ window.sehNutritionBuilderBridge={
   var deferredPrompt=window.__sehDeferredInstallPrompt||null;
   window.__sehDeferredInstallPrompt=null;
   var dismissedKey='seh-pwa-install-dismissed-v1';
-  var isChrome=/\\bChrome\\//.test(navigator.userAgent)&&!/(Edg|OPR|SamsungBrowser)\\//.test(navigator.userAgent);
+  var isChrome=/\bChrome\//.test(navigator.userAgent)&&!/(Edg|OPR|SamsungBrowser)\//.test(navigator.userAgent);
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||
     (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function isInstalled(){
