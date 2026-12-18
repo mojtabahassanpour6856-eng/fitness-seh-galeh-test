@@ -23,6 +23,7 @@ jobs:
       - name: Validate unified login startup and mobile shell contract
         run: |
           python - <<'PY'
+          import json
           from pathlib import Path
           html = Path('index.html').read_text(encoding='utf-8')
           auth = Path('auth-preview/connected-auth.js').read_text(encoding='utf-8')
@@ -31,6 +32,13 @@ jobs:
           assert html.count(key) == 2, 'Expected preload plus one early login script'
           assert html.index('seh-auth-redesign-early') < html.index('<div class="page">'), 'Login script must run before app body'
           assert 'seh-auth-first-paint-guard' in html, 'First-paint guard missing'
+          assert 'seh-pwa-install-prompt-v1' in html and 'beforeinstallprompt' in html, 'PWA install prompt missing'
+          assert '<link rel="apple-touch-icon" href="./icon-512.png">' in html, 'iOS home-screen icon link missing'
+          manifest = json.loads(Path('manifest.json').read_text(encoding='utf-8'))
+          icon_sizes = {icon.get('sizes') for icon in manifest.get('icons', [])}
+          assert '192x192' in icon_sizes and '512x512' in icon_sizes, 'PWA manifest must include 192px and 512px icons'
+          assert Path('icon-192.svg').is_file(), '192px app icon missing'
+          assert Path('icon-512.png').read_bytes().startswith(b'\\x89PNG\\r\\n\\x1a\\n'), '512px app icon is not a valid PNG'
           assert 'seh-activity-card-initial-visibility-guard' in html, 'Activity card initial visibility guard missing'
           assert 'SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1' in html, 'Coach post-login optional load isolation missing'
           assert 'loading="lazy"' in html, 'Nutrition iframe must not block initial page load'
