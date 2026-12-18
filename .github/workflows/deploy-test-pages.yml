@@ -40,7 +40,7 @@ jobs:
           assert '#authScreen[style*="display: none"]{display:none!important' in auth, 'Authenticated state must be able to hide the login overlay'
           assert "document.addEventListener('DOMContentLoaded',init,{once:true})" in auth, 'Auth script must wait until login DOM exists'
           assert 'min-height:100dvh!important' in auth, 'Login card and viewport units differ'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v23'" in sw, 'PWA shell cache was not invalidated'
+          assert "SHELL_CACHE_NAME = 'seh-shell-v24'" in sw, 'PWA shell cache was not invalidated'
           print('PASS: first paint, early auth, legacy guard, lazy iframe, viewport and PWA cache contracts')
           PY
       - name: Cache-bust restored approved login screen
@@ -74,7 +74,7 @@ jobs:
           assert '_catalog_id!=null' in planner, 'Only save-compatible shared-catalog movements should be selectable'
           assert 'from(\'trainer_exercises\')' in planner, 'Optional coach-owned metadata overlay is missing'
           assert ".from('exercises')" in adapter and 'personalResult' not in adapter, 'Atomic save must resolve from the shared exercise catalog'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v23'" in sw, 'Planner shell cache was not invalidated'
+          assert "SHELL_CACHE_NAME = 'seh-shell-v24'" in sw, 'Planner shell cache was not invalidated'
           scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
           launch = next((x for x in scripts if 'sehWorkoutPlannerLaunchV1' in x), None)
           assert launch, 'Planner launch script could not be extracted'
@@ -180,7 +180,7 @@ jobs:
             echo "::error::Published TEST service worker failed to load (HTTP ${sw_status:-no response})"
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v23'" "$sw_body"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v24'" "$sw_body"
           auth_status="$(curl --silent --show-error --location --max-time 30 --output "$auth_js" --write-out '%{http_code}' "${PAGES_URL}auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2" || true)"
           if [ "$auth_status" != "200" ]; then
             echo "::error::Connected login redesign JS failed to load (HTTP ${auth_status:-no response})"
