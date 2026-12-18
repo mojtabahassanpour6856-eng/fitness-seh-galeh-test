@@ -106,6 +106,7 @@ button:active,.client:active,.meal-card:active,.badge:active{transform:scale(.98
 /* PWA install banner — reuses the exact existing app icon from manifest.json. */
 #sehPwaInstallBanner{position:fixed;top:max(8px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),700px);z-index:2147483001;display:flex;align-items:center;gap:11px;padding:11px 12px;margin:0;border:1px solid #8b6a25;border-radius:14px;background:linear-gradient(135deg,#171f28,#101720);box-shadow:0 5px 18px rgba(0,0,0,.18);direction:rtl}
 #sehPwaInstallBanner[hidden],#sehPwaInstallHelp[hidden]{display:none!important}
+#sehPwaInstallHelp{position:fixed;top:calc(66px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),700px);z-index:2147483001;padding:10px 12px;border:1px solid #8b6a25;border-radius:12px;background:#101720;color:#f2e7c9;font-size:12px;line-height:1.8;box-shadow:0 5px 18px rgba(0,0,0,.25)}
 #sehPwaInstallBanner .seh-pwa-icon{width:43px;height:43px;flex:0 0 43px;object-fit:contain;border-radius:10px;background:#050a11}
 #sehPwaInstallBanner .seh-pwa-copy{min-width:0;flex:1}
 #sehPwaInstallBanner .seh-pwa-title{font-size:13px;font-weight:800;color:#ffcf55;margin:0 0 4px}
