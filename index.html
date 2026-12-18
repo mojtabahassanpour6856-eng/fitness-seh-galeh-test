@@ -16090,7 +16090,7 @@ window.sehNutritionBuilderBridge={
   if(!banner||!action||!dismiss||!help)return;
   var deferredPrompt=window.__sehDeferredInstallPrompt||null;
   window.__sehDeferredInstallPrompt=null;
-  var dismissedKey='seh-pwa-install-dismissed-v1';
+  var dismissedKey='seh-pwa-install-dismissed-v2';
   // Restrict the install banner to Chrome; exclude Chromium-based Edge, Opera and Samsung Browser.
   var isChrome=/\bChrome\//.test(navigator.userAgent)&&!/(Edg|OPR|SamsungBrowser)\//.test(navigator.userAgent);
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||
