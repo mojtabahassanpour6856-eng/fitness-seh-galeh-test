@@ -12,6 +12,17 @@
 <meta name="theme-color" content="#ffbd16">
 <meta name="description" content="اپلیکیشن فیتنس سه‌قلعه؛ سامانه برنامه‌های تمرینی، غذایی و پیگیری شاگردان">
 <link rel="manifest" href="./manifest.json">
+<script id="seh-pwa-install-prompt-capture-v2">
+(function(){
+  'use strict';
+  // Capture the browser's one-shot install event as early as possible so the
+  // install button can still use it when the main app finishes initializing.
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault();
+    window.__sehDeferredInstallPrompt=event;
+  });
+})();
+</script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-512.png">
 <style>
@@ -16077,7 +16088,8 @@ window.sehNutritionBuilderBridge={
   var dismiss=document.getElementById('sehPwaInstallDismiss');
   var help=document.getElementById('sehPwaInstallHelp');
   if(!banner||!action||!dismiss||!help)return;
-  var deferredPrompt=null;
+  var deferredPrompt=window.__sehDeferredInstallPrompt||null;
+  window.__sehDeferredInstallPrompt=null;
   var dismissedKey='seh-pwa-install-dismissed-v1';
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||
     (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -16105,7 +16117,7 @@ window.sehNutritionBuilderBridge={
         var choice=await promptEvent.userChoice;
         if(choice&&choice.outcome==='accepted'){hideBanner();return;}
         action.textContent='تلاش دوباره برای نصب';
-      }catch(error){action.textContent='راهنمای نصب';}
+      }catch(error){action.textContent='تلاش دوباره برای نصب';}
       return;
     }
     help.innerHTML=isIOS
