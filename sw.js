@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v23';
+const SHELL_CACHE_NAME = 'seh-shell-v24';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
@@ -11,6 +11,8 @@ const SHELL_ASSETS = [
   'assets/auth/coach-entry.png',
   'manifest.json',
   'icon.svg',
+  'icon-192.svg',
+  'icon-512.png',
   'vendor/supabase-2.119.0.js',
   'coach-nutrition-builder.html',
   'top-genesis-pdf-app-embed.js',
