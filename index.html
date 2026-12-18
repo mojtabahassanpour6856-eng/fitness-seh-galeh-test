@@ -104,7 +104,7 @@ button:active,.client:active,.meal-card:active,.badge:active{transform:scale(.98
 #sehPhotoCropModal canvas{display:block;width:min(280px,75vw);height:min(280px,75vw);margin:10px auto;background:#222;border-radius:50%;touch-action:none}#sehPhotoCropModal .seh-crop-actions{display:flex;gap:8px}#sehPhotoCropModal .seh-crop-actions button{flex:1}
 
 /* PWA install banner — reuses the exact existing app icon from manifest.json. */
-#sehPwaInstallBanner{display:flex;align-items:center;gap:11px;padding:11px 12px;margin:0 0 11px;border:1px solid #8b6a25;border-radius:14px;background:linear-gradient(135deg,#171f28,#101720);box-shadow:0 5px 18px rgba(0,0,0,.18);direction:rtl}
+#sehPwaInstallBanner{position:fixed;top:max(8px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),700px);z-index:2147483001;display:flex;align-items:center;gap:11px;padding:11px 12px;margin:0;border:1px solid #8b6a25;border-radius:14px;background:linear-gradient(135deg,#171f28,#101720);box-shadow:0 5px 18px rgba(0,0,0,.18);direction:rtl}
 #sehPwaInstallBanner[hidden],#sehPwaInstallHelp[hidden]{display:none!important}
 #sehPwaInstallBanner .seh-pwa-icon{width:43px;height:43px;flex:0 0 43px;object-fit:contain;border-radius:10px;background:#050a11}
 #sehPwaInstallBanner .seh-pwa-copy{min-width:0;flex:1}
@@ -458,6 +458,16 @@ body.locked{overflow:hidden!important}
 <style id="seh-activity-card-initial-visibility-guard">/* Keep the standalone activity card hidden until its own route is opened; prevents the pre-auth flash while the page shell initializes. */#activityDailyPanel{display:none!important;visibility:hidden!important}#activitySection.active>#activityDailyPanel{display:block!important;visibility:visible!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var g=document.getElementById("seh-auth-first-paint-guard");if(g)g.remove();r.style.visibility="visible";}},8000);})();</script>
 </head>
 <body class="locked">
+<div id="sehPwaInstallBanner" hidden role="region" aria-label="نصب اپلیکیشن مربی من">
+  <img class="seh-pwa-icon" src="./icon.svg" alt="آیکون مربی من">
+  <div class="seh-pwa-copy">
+    <p class="seh-pwa-title">مربی من؛ همیشه همراهت</p>
+    <p class="seh-pwa-desc">برای دسترسی سریع‌تر، اپلیکیشن را به صفحه اصلی گوشی اضافه کن.</p>
+  </div>
+  <button type="button" class="seh-pwa-action" id="sehPwaInstallAction">نصب اپلیکیشن</button>
+  <button type="button" class="seh-pwa-close" id="sehPwaInstallDismiss" aria-label="بستن">×</button>
+</div>
+<div id="sehPwaInstallHelp" hidden role="status"></div>
 <div id="authScreen">
   <div class="auth-card">
     <div class="auth-logo">🏋️</div>
@@ -498,18 +508,6 @@ body.locked{overflow:hidden!important}
 </div>
 <script id="seh-auth-redesign-early" src="./auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2" onerror="var g=document.getElementById('seh-auth-first-paint-guard');if(g)g.remove();var r=document.getElementById('authScreen');if(r)r.style.visibility='visible';"></script>
 <div class="page">
-
-<div id="sehPwaInstallBanner" hidden role="region" aria-label="نصب اپلیکیشن مربی من">
-  <img class="seh-pwa-icon" src="./icon.svg" alt="آیکون مربی من">
-  <div class="seh-pwa-copy">
-    <p class="seh-pwa-title">مربی من؛ همیشه همراهت</p>
-    <p class="seh-pwa-desc">برای دسترسی سریع‌تر، اپلیکیشن را به صفحه اصلی گوشی اضافه کن.</p>
-  </div>
-  <button type="button" class="seh-pwa-action" id="sehPwaInstallAction">نصب اپلیکیشن</button>
-  <button type="button" class="seh-pwa-close" id="sehPwaInstallDismiss" aria-label="بستن">×</button>
-</div>
-<div id="sehPwaInstallHelp" hidden role="status"></div>
-
 
 <div id="authUserBar" class="card" style="display:none;padding:10px;margin-bottom:10px">
   <div class="row"><div id="authUserText" class="auth-user"></div><button class="logout-btn" onclick="logoutApp()">🚪 خروج</button></div>
