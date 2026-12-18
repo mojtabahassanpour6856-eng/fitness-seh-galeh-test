@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const SHELL_CACHE_NAME = 'seh-shell-v24';
+const SHELL_CACHE_NAME = 'seh-shell-v49';
 const SHELL_ASSETS = [
   'index.html',
   'auth-preview/connected-auth.js',
@@ -23,7 +23,42 @@ const SHELL_ASSETS = [
     'top-genesis-archive.js',
   'experiments/workout-template-planner.html',
   'experiments/workout-persistence-adapter.js',
-  'experiments/atomic-workout-rpc-adapter.js'
+  'experiments/atomic-workout-rpc-adapter.js',
+  'auth-v2/dist/assets/auth-v2.js',
+  'auth-v2/dist/assets/index-B5x6drT-.css',
+  'auth-v2/dist/assets/coach-entry-CFOHkcuk.png',
+  'auth-v2/dist/assets/trainee-entry-cBLfTjcD.png',
+  'auth-v2/dist/assets/icon-BP0j2_RN.svg',
+  'auth-v2/dist/assets/vazirmatn-arabic-400-normal-C4W5XURk.woff',
+  'auth-v2/dist/assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2',
+  'auth-v2/dist/assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2',
+  'auth-v2/dist/assets/vazirmatn-arabic-500-normal-Dqq3-xo3.woff',
+  'auth-v2/dist/assets/vazirmatn-arabic-600-normal-CPKvAnd1.woff2',
+  'auth-v2/dist/assets/vazirmatn-arabic-600-normal-CWYTfCgi.woff',
+  'auth-v2/dist/assets/vazirmatn-arabic-700-normal-B5nPuCFv.woff',
+  'auth-v2/dist/assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2',
+  'auth-v2/dist/assets/vazirmatn-arabic-800-normal-BH12s3-y.woff',
+  'auth-v2/dist/assets/vazirmatn-arabic-800-normal-Bwnt96zj.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-400-normal-GKyMcI03.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-500-normal-6zZzgpg4.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-500-normal-Bg_BALlD.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-600-normal-BxJiDPKT.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-600-normal-D-zF-Oec.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-700-normal-DrB0PBU6.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-800-normal-e0EQwLmk.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-800-normal-fM8Xz9cI.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-400-normal-BdGhO0lm.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-400-normal-DPxMaNjI.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-500-normal-4XgegWYb.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-500-normal-CgxvvVrG.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-600-normal-CyxCUfFz.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-600-normal-Di8rk35l.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-700-normal-BfoXmNMx.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-700-normal-DMYLqBto.woff',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-800-normal-BzH3Tiwu.woff2',
+  'auth-v2/dist/assets/vazirmatn-latin-ext-800-normal-HbVXW2Kv.woff'
 ];
 const SHELL_ASSET_PATHS = new Set(SHELL_ASSETS);
 const APP_SCOPE = new URL(self.registration.scope);
@@ -88,29 +123,21 @@ self.addEventListener('activate', function (event) {
 
 async function serveNavigation(request) {
   const cachedShell = caches.open(SHELL_CACHE_NAME).then(cache => cache.match(INDEX_URL));
-  const network = fetch(request).then(async response => {
-    if (response && !response.ok) {
-      return await cachedShell || response;
-    }
+  try {
+    // Do not race a possibly stale cached HTML shell against a slow network.
+    // A cached shell is an offline fallback only, preventing old app cards/auth
+    // markup from flashing before the current Auth V2 entry initializes.
+    const response = await fetch(request, { cache: 'no-store' });
     if (response && response.ok && response.type !== 'opaque') {
       const cache = await caches.open(SHELL_CACHE_NAME);
       await cache.put(INDEX_URL, response.clone());
     }
-    return response;
-  });
-
-  const delayedCache = new Promise(resolve => {
-    setTimeout(() => resolve(null), NAVIGATION_FALLBACK_DELAY_MS);
-  }).then(async () => await cachedShell);
-
-  try {
-    const response = await Promise.race([network, delayedCache]);
-    return response || await network;
+    if (response && response.ok) return response;
+    return await cachedShell || response;
   } catch (_) {
     return await cachedShell || Response.error();
   }
 }
-
 async function serveStaticAsset(request, relativePath) {
   const key = new URL(relativePath, APP_SCOPE).href;
   const cache = await caches.open(SHELL_CACHE_NAME);

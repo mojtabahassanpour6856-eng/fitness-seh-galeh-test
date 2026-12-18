@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Low-risk startup optimization: warm up connections to services used on app startup. -->
 <link rel="preload" as="script" href="./vendor/supabase-2.119.0.js">
-<link rel="preload" as="script" href="./auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2" fetchpriority="high">
+<link rel="preload" as="image" href="./icon.svg">
+<link rel="modulepreload" href="./auth-v2/dist/assets/auth-v2.js">
 <link rel="preconnect" href="https://udptdznbvewkublvzmtm.supabase.co" crossorigin>
 <title>فیتنس سه‌قلعه</title>
 <meta name="theme-color" content="#ffbd16">
@@ -455,10 +456,51 @@ body.locked{overflow:hidden!important}
 @media(max-width:420px){#authScreen{padding:10px}#authScreen .auth-card{padding:16px}#authScreen #authTabs>button{min-height:62px;font-size:13px}}
 </style>
 
+<style id="seh-startup-splash-css">
+#seh-startup-splash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#050a11;color:#f7d36b;opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+#seh-startup-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#seh-startup-splash img{display:block;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,190,35,.18))}
+#seh-startup-splash strong{font:700 17px Tahoma,Arial,sans-serif;letter-spacing:.1px}
+#seh-startup-splash span{font:12px Tahoma,Arial,sans-serif;color:#aab7c4}
+#seh-startup-splash .seh-startup-spinner{width:24px;height:24px;border:2px solid rgba(255,205,80,.2);border-top-color:#ffbd16;border-radius:50%;animation:seh-startup-spin .8s linear infinite}
+@keyframes seh-startup-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#seh-startup-splash .seh-startup-spinner{animation:none}}
+</style>
 <style id="seh-auth-first-paint-guard">#authScreen,.page{visibility:hidden!important}</style>
-<style id="seh-activity-card-initial-visibility-guard">/* Keep the standalone activity card hidden until its own route is opened; prevents the pre-auth flash while the page shell initializes. */#activityDailyPanel{display:none!important;visibility:hidden!important}#activitySection.active>#activityDailyPanel{display:block!important;visibility:visible!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var g=document.getElementById("seh-auth-first-paint-guard");if(g)g.remove();r.style.visibility="visible";}},8000);})();</script>
+<style id="seh-activity-card-initial-visibility-guard">/* Keep the standalone activity card hidden until its own route is opened; prevents the pre-auth flash while the page shell initializes. */#activityDailyPanel{display:none!important;visibility:hidden!important}#activitySection.active>#activityDailyPanel{display:block!important;visibility:visible!important}</style><script id="seh-auth-first-paint-fallback">(function(){window.setTimeout(function(){var r=document.getElementById("authScreen");if(r&&!r.dataset.sehReady){var s=document.getElementById("seh-startup-splash");var t=s&&s.querySelector("span");if(t)t.textContent="بارگذاری رابط ورود طول کشیده است؛ لطفاً اتصال اینترنت را بررسی و صفحه را تازه‌سازی کنید.";var p=s&&s.querySelector(".seh-startup-spinner");if(p)p.style.display="none";}},8000);})();</script>
 </head>
 <body class="locked">
+<div id="seh-startup-splash" role="status" aria-live="polite">
+  <img src="./icon.svg" width="88" height="88" alt="نشان فیتنس سه‌قلعه" fetchpriority="high">
+  <strong>مربی من</strong>
+  <span>در حال آماده‌سازی برنامه…</span>
+  <i class="seh-startup-spinner" aria-hidden="true"></i>
+</div>
+<script id="seh-startup-splash-controller">
+(function(){
+  var splash=document.getElementById('seh-startup-splash');
+  if(!splash)return;
+  var hidden=false;
+  function hide(){
+    if(hidden)return;
+    hidden=true;
+    splash.classList.add('is-hidden');
+    window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash);},260);
+  }
+  function ready(){
+    var host=document.getElementById('seh-auth-v2-host');
+    var root=host&&host.shadowRoot&&host.shadowRoot.getElementById('root');
+    return !!(root&&root.firstElementChild);
+  }
+  var attempts=0;
+  function check(){
+    if(ready()){hide();return;}
+    if(!hidden)window.setTimeout(check,50);
+  }
+  check();
+})();
+</script>
+
 <div id="sehPwaInstallBanner" hidden role="region" aria-label="نصب اپلیکیشن مربی من">
   <img class="seh-pwa-icon" src="./icon.svg" alt="آیکون مربی من">
   <div class="seh-pwa-copy">
@@ -507,7 +549,7 @@ body.locked{overflow:hidden!important}
     <div id="authError" class="auth-error"></div>
   </div>
 </div>
-<script id="seh-auth-redesign-early" src="./auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2" onerror="var g=document.getElementById('seh-auth-first-paint-guard');if(g)g.remove();var r=document.getElementById('authScreen');if(r)r.style.visibility='visible';"></script>
+
 <div class="page">
 
 <div id="authUserBar" class="card" style="display:none;padding:10px;margin-bottom:10px">
@@ -3763,6 +3805,66 @@ window.loadDashboard = loadDashboard;
 
 <!-- Restore the approved no-scroll auth screen from 2026-11-21 13:38 UTC -->
 <script src="./auth-preview/connected-auth.js?v=20261121-1338">\x3C/script>
+<!-- TEST MIRROR ONLY: restore the phone/password auth adapter required by Auth V2.
+     This helper was previously present only inside an exported HTML template, not the live page. -->
+<script id="seh-trainee-email-auth-adapter-runtime">
+(function(){
+  'use strict';
+  function normalizePhone(value){
+    let p=String(value||'').trim()
+      .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[\s()\-]/g,'');
+    if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);
+    else if(/^989\d{9}$/.test(p))p='+'+p;
+    else if(/^00989\d{9}$/.test(p))p='+'+p.slice(2);
+    if(!/^\+989\d{9}$/.test(p))throw new Error('شماره موبایل معتبر نیست.');
+    return p;
+  }
+  async function aliasForPhone(value){
+    const phone=normalizePhone(value);
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(phone));
+    const hash=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,'0')).join('');
+    return 'trainee.'+hash+'@login.fitness-seh-galeh.invalid';
+  }
+  window.sehTraineeEmailAliasForPhone=aliasForPhone;
+  window.sehTraineeSignInWithPassword=async function(phone,password){
+    const auth=window.AUTH_SUPABASE?.auth;
+    if(!auth||typeof auth.signInWithPassword!=='function')throw new Error('سامانه ورود آماده نیست؛ صفحه را تازه‌سازی کنید.');
+    const normalized=normalizePhone(phone);
+    const email=await aliasForPhone(normalized);
+    const emailResult=await auth.signInWithPassword({email,password});
+    if(!emailResult.error)return emailResult;
+    for(const candidate of [normalized,normalized.slice(1)]){
+      const phoneResult=await auth.signInWithPassword({phone:candidate,password});
+      if(!phoneResult.error)return phoneResult;
+    }
+    return emailResult;
+  };
+})();
+</script>
+<!-- SEH AUTH V2 CREDENTIAL LOCALIZATION DEPLOY RETRY 2026-12-07 -->
+<!-- SEH TRAINEE CREDENTIAL ERROR LOCALIZATION: normalize at the shared auth boundary for React and legacy callers. -->
+<script id="SEH_TRAINEE_CREDENTIAL_ERROR_LOCALIZATION_V1">
+(function(){
+  'use strict';
+  if(window.__sehTraineeCredentialErrorLocalizedV1)return;
+  var original=window.sehTraineeSignInWithPassword;
+  if(typeof original!=='function')return;
+  window.__sehTraineeCredentialErrorLocalizedV1=true;
+  window.sehTraineeSignInWithPassword=async function(){
+    var result=await original.apply(this,arguments);
+    var error=result&&result.error;
+    var message=String(error&&error.message||'').toLowerCase().replace(/[_-]+/g,' ');
+    if(error&&(message.indexOf('invalid login credentials')!==-1||message.indexOf('invalid credentials')!==-1)){
+      var localized='شماره موبایل یا رمز عبور اشتباه است. لطفاً اطلاعات را بررسی کنید؛ اگر رمزتان را تازه بازیابی کرده‌اید، با رمز جدید وارد شوید.';
+      return Object.assign({},result,{error:Object.assign({},error,{message:localized})});
+    }
+    return result;
+  };
+})();
+</script>
+<script type="module" src="./auth-v2/dist/assets/auth-v2.js"></script>
 </body></html>`;
     const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();}
   };

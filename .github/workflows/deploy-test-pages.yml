@@ -20,49 +20,46 @@ jobs:
     steps:
       - name: Checkout TEST integration branch
         uses: actions/checkout@v4
-      - name: Validate unified login startup and mobile shell contract
+      - name: Validate Auth V2 startup, role assets and PWA shell contract
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           html = Path('index.html').read_text(encoding='utf-8')
-          auth = Path('auth-preview/connected-auth.js').read_text(encoding='utf-8')
           sw = Path('sw.js').read_text(encoding='utf-8')
-          key = 'connected-auth.js?v=20261130-coach-click-cache-v2'
-          assert html.count(key) == 2, 'Expected preload plus one early login script'
-          assert html.index('seh-auth-redesign-early') < html.index('<div class="page">'), 'Login script must run before app body'
-          assert 'seh-auth-first-paint-guard' in html, 'First-paint guard missing'
-          assert 'seh-pwa-install-prompt-v1' in html and 'beforeinstallprompt' in html, 'PWA install prompt missing'
-          assert '<link rel="apple-touch-icon" href="./icon-512.png">' in html, 'iOS home-screen icon link missing'
+          assert 'auth-v2/dist/assets/auth-v2.js' in html
+          assert 'seh-startup-splash' in html
+          assert 'seh-trainee-email-auth-adapter-runtime' in html
+          assert 'window.sehTraineeSignInWithPassword=async function' in html
+          assert 'SEH_TRAINEE_CREDENTIAL_ERROR_LOCALIZATION_V1' in html
+          assert 'seh-auth-redesign-early' not in html
+          assert 'sehPwaInstallBanner' in html and 'beforeinstallprompt' in html
+          assert '<link rel="apple-touch-icon" href="./icon-512.png">' in html
           manifest = json.loads(Path('manifest.json').read_text(encoding='utf-8'))
-          icon_sizes = {icon.get('sizes') for icon in manifest.get('icons', [])}
-          assert '192x192' in icon_sizes and '512x512' in icon_sizes, 'PWA manifest must include 192px and 512px icons'
-          assert Path('icon-192.svg').is_file(), '192px app icon missing'
-          assert Path('icon-512.png').read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a')), '512px app icon is not a valid PNG'
-          assert 'seh-activity-card-initial-visibility-guard' in html, 'Activity card initial visibility guard missing'
-          assert 'SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1' in html, 'Coach post-login optional load isolation missing'
-          assert 'loading="lazy"' in html, 'Nutrition iframe must not block initial page load'
-          assert 'if(!window.__sehAuthRedesignConnected)buildAuthTabs();' in html, 'Legacy builder guard missing'
-          assert "if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;" in html, 'Legacy fallback must not replace the connected redesign'
-          assert 'window.__sehAuthRedesignConnected=true;' in auth, 'Auth ready flag missing'
-          assert '#authScreen[style*="display: none"]{display:none!important' in auth, 'Authenticated state must be able to hide the login overlay'
-          assert "document.addEventListener('DOMContentLoaded',init,{once:true})" in auth, 'Auth script must wait until login DOM exists'
-          assert 'min-height:100dvh!important' in auth, 'Login card and viewport units differ'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v24'" in sw, 'PWA shell cache was not invalidated'
-          print('PASS: first paint, early auth, legacy guard, lazy iframe, viewport and PWA cache contracts')
+          sizes = {icon.get('sizes') for icon in manifest.get('icons', [])}
+          assert '192x192' in sizes and '512x512' in sizes
+          assert Path('icon-192.svg').is_file()
+          assert Path('icon-512.png').read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a'))
+          assert 'seh-activity-card-initial-visibility-guard' in html
+          assert 'SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1' in html
+          assert 'loading="lazy"' in html
+          assert "SHELL_CACHE_NAME = 'seh-shell-v49'" in sw
+          for asset in ['auth-v2/dist/assets/auth-v2.js', 'auth-v2/dist/assets/index-B5x6drT-.css',
+                        'auth-v2/dist/assets/coach-entry-CFOHkcuk.png',
+                        'auth-v2/dist/assets/trainee-entry-cBLfTjcD.png']:
+              assert Path(asset).is_file(), f'Missing Auth V2 asset: {asset}'
+          print('PASS: Auth V2 runtime, trainee bridge, role images, current app and PWA contract')
           PY
-      - name: Cache-bust restored approved login screen
+      - name: Validate restored Auth V2 entry points
         run: |
           python - <<'PY'
           from pathlib import Path
-          p = Path('index.html')
-          s = p.read_text(encoding='utf-8')
-          expected = 'connected-auth.js?v=20261130-coach-click-cache-v2'
-          if s.count(expected) != 2:
-              raise SystemExit('Expected exactly one preload and one early login script reference.')
-          if 'connected-auth.js?v=20261124-scroll-fix-v2' in s:
-              raise SystemExit('A stale terminal login script reference remains.')
-          print('Verified one preloaded and one early approved login script reference.')
+          s = Path('index.html').read_text(encoding='utf-8')
+          assert '<script type="module" src="./auth-v2/dist/assets/auth-v2.js"></script>' in s
+          assert '<script id="seh-auth-redesign-early"' not in s
+          assert '<div id="sehPwaInstallBanner"' in s
+          assert 'sehPwaInstallAction' in s and 'sehPwaInstallDismiss' in s
+          print('PASS: Auth V2 is active; PWA install banner remains available')
           PY
       - name: Validate selected-trainee handoff and shared workout catalog
         run: |
@@ -82,7 +79,7 @@ jobs:
           assert '_catalog_id!=null' in planner, 'Only save-compatible shared-catalog movements should be selectable'
           assert 'from(\'trainer_exercises\')' in planner, 'Optional coach-owned metadata overlay is missing'
           assert ".from('exercises')" in adapter and 'personalResult' not in adapter, 'Atomic save must resolve from the shared exercise catalog'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v24'" in sw, 'Planner shell cache was not invalidated'
+          assert "SHELL_CACHE_NAME = 'seh-shell-v49'" in sw, 'Planner shell cache was not invalidated'
           scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
           launch = next((x for x in scripts if 'sehWorkoutPlannerLaunchV1' in x), None)
           assert launch, 'Planner launch script could not be extracted'
@@ -162,7 +159,9 @@ jobs:
           fi
           grep -Fq '<title>فیتنس سه‌قلعه</title>' "$body"
           grep -Fq 'FITNESS SEH GALEH' "$body"
-          grep -Fq 'auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2' "$body"
+          grep -Fq 'auth-v2/dist/assets/auth-v2.js' "$body"
+          grep -Fq 'seh-startup-splash' "$body"
+          grep -Fq 'sehPwaInstallBanner' "$body"
           grep -Fq 'seh-auth-first-paint-guard' "$body"
           grep -Fq 'sehWorkoutPlannerLaunchV1' "$body"
           planner_status="$(curl --silent --show-error --location --max-time 30 --output /dev/null --write-out '%{http_code}' "${PAGES_URL}experiments/workout-template-planner.html" || true)"
@@ -180,31 +179,30 @@ jobs:
           grep -Fq 'loading="lazy"' "$body"
           grep -Fq 'if(!window.__sehAuthRedesignConnected)buildAuthTabs();' "$body"
           grep -Fq "if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;" "$body"
-          auth_js="$(mktemp)"
+          bundle_js="$(mktemp)"
           sw_body="$(mktemp)"
-          trap 'rm -f "$body" "$auth_js" "$sw_body"' EXIT
+          trap 'rm -f "$body" "$bundle_js" "$sw_body"' EXIT
           sw_status="$(curl --silent --show-error --location --max-time 30 --output "$sw_body" --write-out '%{http_code}' "${PAGES_URL}sw.js" || true)"
           if [ "$sw_status" != "200" ]; then
             echo "::error::Published TEST service worker failed to load (HTTP ${sw_status:-no response})"
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v24'" "$sw_body"
-          auth_status="$(curl --silent --show-error --location --max-time 30 --output "$auth_js" --write-out '%{http_code}' "${PAGES_URL}auth-preview/connected-auth.js?v=20261130-coach-click-cache-v2" || true)"
-          if [ "$auth_status" != "200" ]; then
-            echo "::error::Connected login redesign JS failed to load (HTTP ${auth_status:-no response})"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v49'" "$sw_body"
+          bundle_status="$(curl --silent --show-error --location --max-time 30 --output "$bundle_js" --write-out '%{http_code}' "${PAGES_URL}auth-v2/dist/assets/auth-v2.js" || true)"
+          if [ "$bundle_status" != "200" ]; then
+            echo "::error::Auth V2 runtime bundle failed to load (HTTP ${bundle_status:-no response})"
             exit 1
           fi
-          grep -Fq 'sehAuthHome' "$auth_js"
-          grep -Fq '#authScreen[style*="display: none"]{display:none!important' "$auth_js"
-          grep -Fq "document.addEventListener('DOMContentLoaded',init,{once:true})" "$auth_js"
-          grep -Fq 'sehAuthCoach' "$auth_js"
-          grep -Fq 'sehAuthTrainee' "$auth_js"
-          grep -Fq 'height:100dvh!important' "$auth_js"
-          grep -Fq 'touch-action:pan-y!important' "$auth_js"
-          grep -Fq -- '-webkit-overflow-scrolling:touch!important' "$auth_js"
-          grep -Fq 'overscroll-behavior-y:contain!important' "$auth_js"
-          grep -Fq 'overflow-y:auto!important' "$auth_js"
-          grep -Fq 'overflow:visible!important;touch-action:pan-y!important' "$auth_js"
+          for asset in \
+            'auth-v2/dist/assets/index-B5x6drT-.css' \
+            'auth-v2/dist/assets/coach-entry-CFOHkcuk.png' \
+            'auth-v2/dist/assets/trainee-entry-cBLfTjcD.png'; do
+            asset_status="$(curl --silent --show-error --location --max-time 30 --output /dev/null --write-out '%{http_code}' "${PAGES_URL}${asset}" || true)"
+            if [ "$asset_status" != "200" ]; then
+              echo "::error::Auth V2 asset $asset failed to load (HTTP ${asset_status:-no response})"
+              exit 1
+            fi
+          done
           for asset in assets/auth/trainee-entry.png assets/auth/coach-entry.png; do
             asset_status="$(curl --silent --show-error --location --max-time 30 --output /dev/null --write-out '%{http_code}' "${PAGES_URL}${asset}" || true)"
             if [ "$asset_status" != "200" ]; then
@@ -255,7 +253,7 @@ jobs:
           print('PASS: four 2D views have unique, stable, left/right-paired muscle path IDs.')
           PY
           root_html="$(mktemp)"
-          trap 'rm -f "$body" "$auth_js" "$sw_body" "$root_html"' EXIT
+          trap 'rm -f "$body" "$bundle_js" "$sw_body" "$root_html"' EXIT
           root_status="$(curl --silent --show-error --location --max-time 30 --output "$root_html" --write-out '%{http_code}' "$PAGES_URL" || true)"
           if [ "$root_status" != "200" ]; then
             echo "::error::Could not re-fetch TEST root HTML for backend isolation checks (HTTP ${root_status:-no response})"
