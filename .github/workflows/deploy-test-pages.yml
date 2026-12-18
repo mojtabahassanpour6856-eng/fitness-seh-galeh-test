@@ -38,7 +38,7 @@ jobs:
           icon_sizes = {icon.get('sizes') for icon in manifest.get('icons', [])}
           assert '192x192' in icon_sizes and '512x512' in icon_sizes, 'PWA manifest must include 192px and 512px icons'
           assert Path('icon-192.svg').is_file(), '192px app icon missing'
-          assert Path('icon-512.png').read_bytes().startswith(b'\\x89PNG\\r\\n\\x1a\\n'), '512px app icon is not a valid PNG'
+          assert Path('icon-512.png').read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a')), '512px app icon is not a valid PNG'
           assert 'seh-activity-card-initial-visibility-guard' in html, 'Activity card initial visibility guard missing'
           assert 'SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1' in html, 'Coach post-login optional load isolation missing'
           assert 'loading="lazy"' in html, 'Nutrition iframe must not block initial page load'
