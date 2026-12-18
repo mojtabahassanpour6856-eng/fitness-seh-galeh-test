@@ -43,7 +43,7 @@ jobs:
           assert 'seh-activity-card-initial-visibility-guard' in html
           assert 'SEH_COACH_OPTIONAL_LOADS_ISOLATED_V1' in html
           assert 'loading="lazy"' in html
-          assert "SHELL_CACHE_NAME = 'seh-shell-v50'" in sw
+          assert "SHELL_CACHE_NAME = 'seh-shell-v51'" in sw
           for asset in ['auth-v2/dist/assets/auth-v2.js', 'auth-v2/dist/assets/index-B5x6drT-.css',
                         'auth-v2/dist/assets/coach-entry-CFOHkcuk.png',
                         'auth-v2/dist/assets/trainee-entry-cBLfTjcD.png']:
@@ -79,7 +79,7 @@ jobs:
           assert '_catalog_id!=null' in planner, 'Only save-compatible shared-catalog movements should be selectable'
           assert 'from(\'trainer_exercises\')' in planner, 'Optional coach-owned metadata overlay is missing'
           assert ".from('exercises')" in adapter and 'personalResult' not in adapter, 'Atomic save must resolve from the shared exercise catalog'
-          assert "SHELL_CACHE_NAME = 'seh-shell-v50'" in sw, 'Planner shell cache was not invalidated'
+          assert "SHELL_CACHE_NAME = 'seh-shell-v51'" in sw, 'Planner shell cache was not invalidated'
           scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
           launch = next((x for x in scripts if 'sehWorkoutPlannerLaunchV1' in x), None)
           assert launch, 'Planner launch script could not be extracted'
@@ -187,7 +187,7 @@ jobs:
             echo "::error::Published TEST service worker failed to load (HTTP ${sw_status:-no response})"
             exit 1
           fi
-          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v50'" "$sw_body"
+          grep -Fq "SHELL_CACHE_NAME = 'seh-shell-v51'" "$sw_body"
           bundle_status="$(curl --silent --show-error --location --max-time 30 --output "$bundle_js" --write-out '%{http_code}' "${PAGES_URL}auth-v2/dist/assets/auth-v2.js" || true)"
           if [ "$bundle_status" != "200" ]; then
             echo "::error::Auth V2 runtime bundle failed to load (HTTP ${bundle_status:-no response})"
