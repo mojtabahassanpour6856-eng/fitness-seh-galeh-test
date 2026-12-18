@@ -253,7 +253,7 @@ jobs:
           print('PASS: four 2D views have unique, stable, left/right-paired muscle path IDs.')
           PY
           root_html="$(mktemp)"
-          trap 'rm -f "$body" "$auth_js" "$sw_body" "$root_html"' EXIT
+          trap 'rm -f "$body" "$bundle_js" "$sw_body" "$root_html"' EXIT
           root_status="$(curl --silent --show-error --location --max-time 30 --output "$root_html" --write-out '%{http_code}' "$PAGES_URL" || true)"
           if [ "$root_status" != "200" ]; then
             echo "::error::Could not re-fetch TEST root HTML for backend isolation checks (HTTP ${root_status:-no response})"
