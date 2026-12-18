@@ -13252,13 +13252,14 @@ body.workout-output.workout-compact{
       }
       try{currentClient=null;}catch(stateError){}
       window.currentClient=null;
-      if(typeof window.loadClients==='function')await window.loadClients();
-      else throw new Error('ورود انجام شد، اما تابع بارگذاری فهرست شاگردان آماده نیست.');
-      if(typeof window.loadExercises==='function')try{await window.loadExercises();}catch(e){console.warn('بارگذاری حرکات انجام نشد',e);}
-      if(typeof window.loadLibraryExercises==='function')try{await window.loadLibraryExercises();}catch(e){console.warn('بارگذاری بانک حرکات انجام نشد',e);}
+      // Authentication and coach-shell handoff are complete. Optional dashboard
+      // data must not turn a successful login into an Auth V2 timeout/error.
       var err=document.getElementById('authError');if(err)err.style.display='none';
       diagnostics.stage='complete';diagnostics.lastError='';
       window.dispatchEvent(new CustomEvent('seh:coach-login-complete',{detail:{success:true}}));
+      if(typeof window.loadClients==='function')try{await window.loadClients();}catch(e){console.warn('بارگذاری فهرست شاگردان پس از ورود انجام نشد',e);}
+      if(typeof window.loadExercises==='function')try{await window.loadExercises();}catch(e){console.warn('بارگذاری حرکات انجام نشد',e);}
+      if(typeof window.loadLibraryExercises==='function')try{await window.loadLibraryExercises();}catch(e){console.warn('بارگذاری بانک حرکات انجام نشد',e);}
     }catch(e){
       var message=e&&e.message?e.message:String(e);
       diagnostics.stage='error';diagnostics.lastError=message;
