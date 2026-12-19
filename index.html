@@ -4093,7 +4093,7 @@ window.__sehGetSessionSingleFlight().then(({data})=>{if(data?.session)window.fin
   if(!card||window.__sehAuthRedesignConnected||document.getElementById('sehAuthHome')||document.getElementById('authTabs'))return;
   card.innerHTML=`<div class="auth-logo">🏋️</div><h2>باشگاه فیتنس سه‌قلعه</h2><p class="muted" style="text-align:center">ورود به سامانه مربی من</p>
     <div id="authTabs" class="meal-tabs"><button type="button" class="active" id="authCoachTab" onclick="fallbackAuthMode('coach')">👨‍🏫 مربی</button><button type="button" id="authTraineeTab" onclick="fallbackAuthMode('trainee')">👤 شاگرد</button></div>
-    <div id="coachLoginBox"><label>ایمیل</label><input id="loginEmail" type="email" autocomplete="username" placeholder="ایمیل مربی"><label>رمز عبور</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور"><button type="button" onclick="if(typeof window.loginApp==='function')window.loginApp();else {const e=document.getElementById('authError');e.textContent='کد ورود مربی بارگذاری نشده است؛ بخشی از اسکریپت ورود اجرا نشده. صفحه را تازه‌سازی کنید و اگر تکرار شد از صفحه عکس بفرستید.';e.style.display='block';}">🔐 ورود مربی</button></div>
+    <div id="coachLoginBox"><label>ایمیل</label><input id="loginEmail" type="email" autocomplete="username" placeholder="ایمیل مربی"><label>رمز عبور</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور"><button type="button" onclick="if(typeof window.loginApp==='function')window.loginApp(bridgeButton.closest('#seh-auth-v2-legacy-bridge'));else {const e=document.getElementById('authError');e.textContent='کد ورود مربی بارگذاری نشده است؛ بخشی از اسکریپت ورود اجرا نشده. صفحه را تازه‌سازی کنید و اگر تکرار شد از صفحه عکس بفرستید.';e.style.display='block';}">🔐 ورود مربی</button></div>
     <div id="traineeLoginBox" class="hide"><div class="trainee-auth-block"><h3>🔐 ورود شاگرد</h3><label>شماره موبایل</label><input id="traineePhoneLogin" type="tel" inputmode="tel" autocomplete="username" placeholder="09121234567"><label>رمز عبور</label><input id="traineeLoginPassword" type="password" autocomplete="current-password" placeholder="رمز اولیه یا رمز شخصی"><button type="button" onclick="if(typeof window.loginTraineePhone==='function')window.loginTraineePhone(this);else {const e=document.getElementById('authError');e.textContent='کد ورود شاگرد بارگذاری نشده است؛ بخشی از اسکریپت ورود اجرا نشده. صفحه را تازه‌سازی کنید و اگر تکرار شد از صفحه عکس بفرستید.';e.style.display='block';}">ورود شاگرد</button><p class="muted">ورود پس از تأیید درخواست ثبت‌نام توسط مربی امکان‌پذیر است.</p></div></div>
     <div id="authError" class="auth-error"></div>`;
   const diag=window.__fitnessLastScriptError;
@@ -13207,8 +13207,9 @@ body.workout-output.workout-compact{
     if(el){el.textContent=message||'ورود انجام نشد.';el.style.display='block';}
     console.error('[coach-login-recovery]',message);
   }
-  window.loginApp=async function(){
-    var emailEl=document.getElementById('loginEmail'),passEl=document.getElementById('loginPassword');
+  window.loginApp=async function(bridgeRoot){
+    var scope=bridgeRoot||document;
+    var emailEl=scope.querySelector('#loginEmail'),passEl=scope.querySelector('#loginPassword');
     var email=(emailEl&&emailEl.value||'').trim(),password=passEl&&passEl.value||'';
     var diagnostics=window.__sehCoachLoginDiagnostics||(window.__sehCoachLoginDiagnostics={});
     diagnostics.stage='ready';diagnostics.lastError='';
@@ -13216,7 +13217,7 @@ body.workout-output.workout-compact{
       var missing='ایمیل و رمز عبور را وارد کنید.';
       diagnostics.stage='error';diagnostics.lastError=missing;showError(missing);return;
     }
-    var btn=document.querySelector('#coachLoginBox button');
+    var btn=scope.querySelector('#coachLoginBox button');
     var oldText=btn&&btn.textContent;
     if(btn){btn.disabled=true;btn.textContent='در حال ورود…';}
     try{
