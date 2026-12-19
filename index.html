@@ -13208,7 +13208,9 @@ body.workout-output.workout-compact{
     console.error('[coach-login-recovery]',message);
   }
   window.loginApp=async function(){
-    var emailEl=document.getElementById('loginEmail'),passEl=document.getElementById('loginPassword');
+    var bridge=document.getElementById('seh-auth-v2-legacy-bridge');
+    var scope=bridge||document;
+    var emailEl=scope.querySelector('#loginEmail'),passEl=scope.querySelector('#loginPassword');
     var email=(emailEl&&emailEl.value||'').trim(),password=passEl&&passEl.value||'';
     var diagnostics=window.__sehCoachLoginDiagnostics||(window.__sehCoachLoginDiagnostics={});
     diagnostics.stage='ready';diagnostics.lastError='';
@@ -13216,7 +13218,7 @@ body.workout-output.workout-compact{
       var missing='ایمیل و رمز عبور را وارد کنید.';
       diagnostics.stage='error';diagnostics.lastError=missing;showError(missing);return;
     }
-    var btn=document.querySelector('#coachLoginBox button');
+    var btn=scope.querySelector('#coachLoginBox button');
     var oldText=btn&&btn.textContent;
     if(btn){btn.disabled=true;btn.textContent='در حال ورود…';}
     try{
