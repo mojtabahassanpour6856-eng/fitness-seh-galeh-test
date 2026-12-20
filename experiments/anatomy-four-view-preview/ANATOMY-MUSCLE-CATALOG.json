@@ -1,0 +1,1398 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-11-27",
+  "source_file": "experiments/anatomy-smart-prototype.html",
+  "source_blob_sha": "b4380de3e663fc63005b8bd9061b5d71d025c504",
+  "purpose": "Inventory of existing prototype SVG groups and IDs. Not an anatomically validated atlas.",
+  "global_rules": {
+    "no_invented_geometry": true,
+    "no_exercise_bank_mutation": true,
+    "paired_selection_default": "planned_not_implemented",
+    "enable_pairing_only_after_geometry_review": true,
+    "path_identity_scheme": "group_plus_dual32_geometry_fingerprint"
+  },
+  "groups": [
+    {
+      "group_id": "trapezius",
+      "source_group_key": "TRAPEZIUS",
+      "name_fa": "ذوزنقه‌ای",
+      "name_latin": "Trapezius",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "blocked_pending_geometry_audit",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 0,
+            "id": "TRAPEZIUS_LEFT",
+            "selection_key": "TRAPEZIUS__514q25-1mntqmr"
+          },
+          {
+            "index": 1,
+            "id": "TRAPEZIUS_RIGHT",
+            "selection_key": "TRAPEZIUS__dfd553-1rcydvb"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 0,
+            "id": "TRAPEZIUS_LEFT",
+            "selection_key": "TRAPEZIUS__1og608w-l8g1hr"
+          },
+          {
+            "index": 1,
+            "id": "TRAPEZIUS_RIGHT",
+            "selection_key": "TRAPEZIUS__mmwhfe-33y8p2"
+          },
+          {
+            "index": 11,
+            "id": "TRAPEZIUS_LEFT",
+            "selection_key": "TRAPEZIUS__k54ylm-rjt2g2"
+          },
+          {
+            "index": 12,
+            "id": "TRAPEZIUS_RIGHT",
+            "selection_key": "TRAPEZIUS__y9ou3s-l2ogf4"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 0,
+            "id": "TRAPEZIUS_RIGHT",
+            "selection_key": "TRAPEZIUS__l0i7ka-1duu7n9"
+          },
+          {
+            "index": 1,
+            "id": "TRAPEZIUS_LEFT",
+            "selection_key": "TRAPEZIUS__7w7i5y-1w7vq8l"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 0,
+            "id": "TRAPEZIUS_RIGHT",
+            "selection_key": "TRAPEZIUS__1ndzohx-1fjihgw"
+          },
+          {
+            "index": 1,
+            "id": "TRAPEZIUS_LEFT",
+            "selection_key": "TRAPEZIUS__ynznm1-38f50j"
+          },
+          {
+            "index": 2,
+            "id": "TRAPEZIUS_RIGHT",
+            "selection_key": "TRAPEZIUS__1rmdg1s-1vvp8wm"
+          },
+          {
+            "index": 3,
+            "id": "TRAPEZIUS_LEFT",
+            "selection_key": "TRAPEZIUS__39krnl-1pvzl7e"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 4,
+          "left_path_count": 2,
+          "right_path_count": 2,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": false
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 4,
+          "left_path_count": 2,
+          "right_path_count": 2,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": false
+        }
+      }
+    },
+    {
+      "group_id": "chest",
+      "source_group_key": "CHEST",
+      "name_fa": "سینه‌ای بزرگ",
+      "name_latin": "Pectoralis major",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 2,
+            "id": "CHEST_LEFT",
+            "selection_key": "CHEST__bcrs7o-12mfe1m"
+          },
+          {
+            "index": 3,
+            "id": "CHEST_RIGHT",
+            "selection_key": "CHEST__5kozk-4gl5x2"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 2,
+            "id": "CHEST_RIGHT",
+            "selection_key": "CHEST__htxboe-1nygj1v"
+          },
+          {
+            "index": 12,
+            "id": "CHEST_LEFT",
+            "selection_key": "CHEST__obce9-1fluo5t"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "shoulders_front",
+      "source_group_key": "SHOULDERS_FRONT",
+      "name_fa": "دلتوئید قدامی",
+      "name_latin": "Anterior deltoid",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 4,
+            "id": "SHOULDER_FRONT_RIGHT",
+            "selection_key": "SHOULDERS_FRONT__8xmwd5-1t73cbp"
+          },
+          {
+            "index": 9,
+            "id": "SHOULDER_FRONT_LEFT",
+            "selection_key": "SHOULDERS_FRONT__j6llv9-4qj8z4"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 3,
+            "id": "SHOULDER_FRONT_RIGHT",
+            "selection_key": "SHOULDERS_FRONT__1pj66vq-irl1my"
+          },
+          {
+            "index": 13,
+            "id": "SHOULDER_FRONT_LEFT",
+            "selection_key": "SHOULDERS_FRONT__14ui2k4-1yuqmjm"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "shoulders_side",
+      "source_group_key": "SHOULDERS_SIDE",
+      "name_fa": "دلتوئید میانی",
+      "name_latin": "Lateral deltoid",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 5,
+            "id": "SHOULDER_SIDE_RIGHT",
+            "selection_key": "SHOULDERS_SIDE__6w2ck2-10c4j3e"
+          },
+          {
+            "index": 10,
+            "id": "SHOULDER_SIDE_LEFT",
+            "selection_key": "SHOULDERS_SIDE__1jru0rf-iyru4u"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 3,
+            "id": "SHOULDER_SIDE_LEFT",
+            "selection_key": "SHOULDERS_SIDE__1hg9g4g-19y6g67"
+          },
+          {
+            "index": 5,
+            "id": "SHOULDER_SIDE_RIGHT",
+            "selection_key": "SHOULDERS_SIDE__lb4kqm-10lkutz"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 4,
+            "id": "SHOULDER_SIDE_RIGHT",
+            "selection_key": "SHOULDERS_SIDE__1uuswwa-1267tjc"
+          },
+          {
+            "index": 14,
+            "id": "SHOULDER_SIDE_LEFT",
+            "selection_key": "SHOULDERS_SIDE__1m3n30o-at106l"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 5,
+            "id": "SHOULDER_SIDE_RIGHT",
+            "selection_key": "SHOULDERS_SIDE__99toe7-30atar"
+          },
+          {
+            "index": 6,
+            "id": "SHOULDER_SIDE_LEFT",
+            "selection_key": "SHOULDERS_SIDE__1f428k6-115m1l2"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "shoulders_rear",
+      "source_group_key": "SHOULDERS_REAR",
+      "name_fa": "دلتوئید خلفی",
+      "name_latin": "Posterior deltoid",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-back": [
+          {
+            "index": 2,
+            "id": "SHOULDER_REAR_LEFT",
+            "selection_key": "SHOULDERS_REAR__17aujez-idqaky"
+          },
+          {
+            "index": 4,
+            "id": "SHOULDER_REAR_RIGHT",
+            "selection_key": "SHOULDERS_REAR__1c7enuk-gfbuyu"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 4,
+            "id": "SHOULDER_REAR_RIGHT",
+            "selection_key": "SHOULDERS_REAR__yphqvw-12tv4rx"
+          },
+          {
+            "index": 7,
+            "id": "SHOULDER_REAR_LEFT",
+            "selection_key": "SHOULDERS_REAR__1vjsov3-19yw8j8"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "biceps",
+      "source_group_key": "BICEPS",
+      "name_fa": "دوسربازویی",
+      "name_latin": "Biceps brachii",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 6,
+            "id": "BICEPS_RIGHT",
+            "selection_key": "BICEPS__1re4brn-etamkw"
+          },
+          {
+            "index": 11,
+            "id": "BICEPS_LEFT",
+            "selection_key": "BICEPS__voquju-bzmbo2"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 6,
+            "id": "BICEPS_RIGHT",
+            "selection_key": "BICEPS__kf91kv-1bjev9k"
+          },
+          {
+            "index": 15,
+            "id": "BICEPS_LEFT",
+            "selection_key": "BICEPS__ehq14h-1m8ynui"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "triceps",
+      "source_group_key": "TRICEPS",
+      "name_fa": "سه‌سربازویی",
+      "name_latin": "Triceps brachii",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 7,
+            "id": "TRICEPS_RIGHT",
+            "selection_key": "TRICEPS__1dfwdk0-1j8tavq"
+          },
+          {
+            "index": 12,
+            "id": "TRICEPS_LEFT",
+            "selection_key": "TRICEPS__tardkr-7lq4f5"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 6,
+            "id": "TRICEPS_RIGHT",
+            "selection_key": "TRICEPS__1q09s3q-1tlk959"
+          },
+          {
+            "index": 8,
+            "id": "TRICEPS_LEFT",
+            "selection_key": "TRICEPS__a166nl-os4vq3"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 5,
+            "id": "TRICEPS_RIGHT",
+            "selection_key": "TRICEPS__5tyg3m-102zooa"
+          },
+          {
+            "index": 16,
+            "id": "TRICEPS_LEFT",
+            "selection_key": "TRICEPS__2ffu53-1m57dwt"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 27,
+            "id": "TRICEPS_LEFT",
+            "selection_key": "TRICEPS__1w5ufnd-dxiwf8"
+          },
+          {
+            "index": 28,
+            "id": "TRICEPS_RIGHT",
+            "selection_key": "TRICEPS__1v505vq-1tpom0p"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "forearms",
+      "source_group_key": "FOREARMS",
+      "name_fa": "عضلات ساعد",
+      "name_latin": "Forearm muscle group",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 8,
+            "id": "FOREARM_RIGHT",
+            "selection_key": "FOREARMS__1813y7l-1op6kg0"
+          },
+          {
+            "index": 13,
+            "id": "FOREARM_LEFT",
+            "selection_key": "FOREARMS__ki2vbd-pi00zj"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 7,
+            "id": "FOREARM_RIGHT",
+            "selection_key": "FOREARMS__1b5iozi-fzg79y"
+          },
+          {
+            "index": 9,
+            "id": "FOREARM_LEFT",
+            "selection_key": "FOREARMS__e92mpd-1tvy3kh"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 7,
+            "id": "FOREARM_RIGHT",
+            "selection_key": "FOREARMS__5x5990-1slw1g1"
+          },
+          {
+            "index": 17,
+            "id": "FOREARM_LEFT",
+            "selection_key": "FOREARMS__1xw7o5m-m7ti08"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 26,
+            "id": "FOREARM_LEFT",
+            "selection_key": "FOREARMS__ifeavt-l83jju"
+          },
+          {
+            "index": 29,
+            "id": "FOREARM_RIGHT",
+            "selection_key": "FOREARMS__4sdfwc-pb2irp"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "obliques",
+      "source_group_key": "OBLIQUES",
+      "name_fa": "مایل شکمی",
+      "name_latin": "Abdominal obliques",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 14,
+            "id": "OBLIQUE_RIGHT",
+            "selection_key": "OBLIQUES__1c0e8tn-rllu12"
+          },
+          {
+            "index": 17,
+            "id": "OBLIQUE_LEFT",
+            "selection_key": "OBLIQUES__1pkfn5f-vyyaka"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 18,
+            "id": "OBLIQUE_LEFT",
+            "selection_key": "OBLIQUES__mirzin-439pme"
+          },
+          {
+            "index": 19,
+            "id": "OBLIQUE_RIGHT",
+            "selection_key": "OBLIQUES__ooxkyr-1j4s8yt"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 8,
+            "id": "OBLIQUE_RIGHT",
+            "selection_key": "OBLIQUES__1i600co-y1n6o3"
+          },
+          {
+            "index": 11,
+            "id": "OBLIQUE_LEFT",
+            "selection_key": "OBLIQUES__1kr5jss-1mwc7l4"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 16,
+            "id": "OBLIQUE_RIGHT",
+            "selection_key": "OBLIQUES__16to0eh-1md26az"
+          },
+          {
+            "index": 17,
+            "id": "OBLIQUE_LEFT",
+            "selection_key": "OBLIQUES__onpbh4-1kdv6ql"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "core",
+      "source_group_key": "CORE",
+      "name_fa": "راست شکمی / میان‌تنه",
+      "name_latin": "Rectus abdominis / Core",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 15,
+            "id": "CORE_RIGHT",
+            "selection_key": "CORE__1fb3h8o-t7gal5"
+          },
+          {
+            "index": 16,
+            "id": "CORE_LEFT",
+            "selection_key": "CORE__1d216b0-17ahnqh"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 9,
+            "id": "CORE_RIGHT",
+            "selection_key": "CORE__128wiym-1yw69zc"
+          },
+          {
+            "index": 10,
+            "id": "CORE_LEFT",
+            "selection_key": "CORE__130cxqv-16oseu0"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "abductors",
+      "source_group_key": "ABDUCTORS",
+      "name_fa": "دورکننده‌های ران",
+      "name_latin": "Hip abductors",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 18,
+            "id": "ABDUCTOR_LEFT",
+            "selection_key": "ABDUCTORS__1gh5d8e-ubezas"
+          },
+          {
+            "index": 21,
+            "id": "ABDUCTOR_RIGHT",
+            "selection_key": "ABDUCTORS__a9zwuw-1r5v429"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 22,
+            "id": "ABDUCTOR_LEFT",
+            "selection_key": "ABDUCTORS__p3drvb-wt61rd"
+          },
+          {
+            "index": 23,
+            "id": "ABDUCTOR_RIGHT",
+            "selection_key": "ABDUCTORS__1ntjmd1-j1z89d"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 20,
+            "id": "ABDUCTOR_LEFT",
+            "selection_key": "ABDUCTORS__1yr99lk-obscb2"
+          },
+          {
+            "index": 21,
+            "id": "ABDUCTOR_RIGHT",
+            "selection_key": "ABDUCTORS__32o9b4-la0lv4"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 19,
+            "id": "ABDUCTOR_LEFT",
+            "selection_key": "ABDUCTORS__12gibaa-1dcatbj"
+          },
+          {
+            "index": 20,
+            "id": "ABDUCTOR_RIGHT",
+            "selection_key": "ABDUCTORS__13xkse0-ubi6kt"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "quads",
+      "source_group_key": "QUADS",
+      "name_fa": "چهارسر ران",
+      "name_latin": "Quadriceps femoris",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "blocked_pending_geometry_audit",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 19,
+            "id": "QUADRICEPS_LEFT",
+            "selection_key": "QUADS__7mql1n-1dvckwj"
+          },
+          {
+            "index": 20,
+            "id": "QUADRICEPS_RIGHT",
+            "selection_key": "QUADS__8w40wn-187qnta"
+          },
+          {
+            "index": 22,
+            "id": null,
+            "selection_key": "QUADS__4vt60n-1ucirhx"
+          },
+          {
+            "index": 23,
+            "id": null,
+            "selection_key": "QUADS__klu6cx-1enh1oe"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 19,
+            "id": "QUADRICEPS_LEFT",
+            "selection_key": "QUADS__1cogl4a-1jey6"
+          },
+          {
+            "index": 23,
+            "id": "QUADRICEPS_RIGHT",
+            "selection_key": "QUADS__3ubhw9-1ac7ryd"
+          },
+          {
+            "index": 26,
+            "id": "QUADRICEPS_LEFT",
+            "selection_key": "QUADS__5nmbt1-3oju8b"
+          },
+          {
+            "index": 27,
+            "id": "QUADRICEPS_RIGHT",
+            "selection_key": "QUADS__1v7f5o6-1dr0fza"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 4,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 2,
+          "unique_pair_candidate": false
+        },
+        "female-front": {
+          "path_count": 4,
+          "left_path_count": 2,
+          "right_path_count": 2,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": false
+        }
+      }
+    },
+    {
+      "group_id": "calves",
+      "source_group_key": "CALVES",
+      "name_fa": "عضلات ساق",
+      "name_latin": "Calf muscle group",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 24,
+            "id": "CALVES_LEFT",
+            "selection_key": "CALVES__16twjoy-1ane7yb"
+          },
+          {
+            "index": 25,
+            "id": "CALVES_RIGHT",
+            "selection_key": "CALVES__ui6eid-kud5wm"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 28,
+            "id": "CALVES_LEFT",
+            "selection_key": "CALVES__7hx5j3-19d9gge"
+          },
+          {
+            "index": 29,
+            "id": "CALVES_RIGHT",
+            "selection_key": "CALVES__16s58yv-1qsrtpc"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 24,
+            "id": "CALVES_LEFT",
+            "selection_key": "CALVES__96yqhq-1xc5iuu"
+          },
+          {
+            "index": 25,
+            "id": "CALVES_RIGHT",
+            "selection_key": "CALVES__1595din-mtu0o0"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 22,
+            "id": "CALVES_LEFT",
+            "selection_key": "CALVES__zhdq0n-1qyc1ht"
+          },
+          {
+            "index": 23,
+            "id": "CALVES_RIGHT",
+            "selection_key": "CALVES__zx3gjk-13tr9f6"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "adductors",
+      "source_group_key": "ADDUCTORS",
+      "name_fa": "نزدیک‌کننده‌های ران",
+      "name_latin": "Hip adductors",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-front": [
+          {
+            "index": 26,
+            "id": "ADDUCTOR_LEFT",
+            "selection_key": "ADDUCTORS__1f5xalm-104bwqw"
+          },
+          {
+            "index": 27,
+            "id": "ADDUCTOR_RIGHT",
+            "selection_key": "ADDUCTORS__17qk8p4-14l5e9p"
+          }
+        ],
+        "male-back": [
+          {
+            "index": 24,
+            "id": "ADDUCTOR_LEFT",
+            "selection_key": "ADDUCTORS__gqxh5a-16barcp"
+          },
+          {
+            "index": 25,
+            "id": "ADDUCTOR_RIGHT",
+            "selection_key": "ADDUCTORS__st7tyw-1mw1v5p"
+          }
+        ],
+        "female-front": [
+          {
+            "index": 18,
+            "id": "ADDUCTOR_LEFT",
+            "selection_key": "ADDUCTORS__phtkx9-7y4nti"
+          },
+          {
+            "index": 22,
+            "id": "ADDUCTOR_RIGHT",
+            "selection_key": "ADDUCTORS__1gngszc-4xq9u6"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 24,
+            "id": "ADDUCTOR_LEFT",
+            "selection_key": "ADDUCTORS__2x6es7-rpvzhn"
+          },
+          {
+            "index": 25,
+            "id": "ADDUCTOR_RIGHT",
+            "selection_key": "ADDUCTORS__14wvxsx-1sqsoji"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-front": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "rhomboids",
+      "source_group_key": "RHOMBOIDS",
+      "name_fa": "لوزی‌شکل",
+      "name_latin": "Rhomboids",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-back": [
+          {
+            "index": 10,
+            "id": "RHOMBOID_LEFT",
+            "selection_key": "RHOMBOIDS__jwr8kw-o44xme"
+          },
+          {
+            "index": 13,
+            "id": "RHOMBOID_RIGHT",
+            "selection_key": "RHOMBOIDS__1ox3rmc-19wdvd7"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 8,
+            "id": "RHOMBOID_LEFT",
+            "selection_key": "RHOMBOIDS__1la9ndo-78gn3k"
+          },
+          {
+            "index": 10,
+            "id": "RHOMBOID_RIGHT",
+            "selection_key": "RHOMBOIDS__1c0ml8g-lmsxj2"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "lats",
+      "source_group_key": "LATS",
+      "name_fa": "پشتی بزرگ",
+      "name_latin": "Latissimus dorsi",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-back": [
+          {
+            "index": 14,
+            "id": "LATISSIMUS_LEFT",
+            "selection_key": "LATS__1k7ie58-dk5xpl"
+          },
+          {
+            "index": 15,
+            "id": "LATISSIMUS_RIGHT",
+            "selection_key": "LATS__1d64abf-uf2sxx"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 9,
+            "id": "LATISSIMUS_LEFT",
+            "selection_key": "LATS__gdi44d-ild86m"
+          },
+          {
+            "index": 11,
+            "id": "LATISSIMUS_RIGHT",
+            "selection_key": "LATS__1jaftoi-19p3321"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "back_lower",
+      "source_group_key": "BACK_LOWER",
+      "name_fa": "راست‌کننده‌های کمری / پایین‌کمر",
+      "name_latin": "Lumbar erector spinae",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-back": [
+          {
+            "index": 16,
+            "id": "LOWER_BACK_LEFT",
+            "selection_key": "BACK_LOWER__17jikvt-ut6524"
+          },
+          {
+            "index": 17,
+            "id": "LOWER_BACK_RIGHT",
+            "selection_key": "BACK_LOWER__1y0lp2l-145nv7r"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 12,
+            "id": "LOWER_BACK_LEFT",
+            "selection_key": "BACK_LOWER__19728sx-18ycwe4"
+          },
+          {
+            "index": 13,
+            "id": "LOWER_BACK_RIGHT",
+            "selection_key": "BACK_LOWER__iyig1r-12n2ger"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "glutes",
+      "source_group_key": "GLUTES",
+      "name_fa": "سرینی",
+      "name_latin": "Gluteal muscle group",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-back": [
+          {
+            "index": 20,
+            "id": "GLUTEUS_LEFT",
+            "selection_key": "GLUTES__1badomy-y7u4j0"
+          },
+          {
+            "index": 21,
+            "id": "GLUTEUS_RIGHT",
+            "selection_key": "GLUTES__d4mjdf-15kyes9"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 14,
+            "id": "GLUTEUS_LEFT",
+            "selection_key": "GLUTES__182d7gj-1v23vmv"
+          },
+          {
+            "index": 15,
+            "id": "GLUTEUS_RIGHT",
+            "selection_key": "GLUTES__vjrqu8-vzclht"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    },
+    {
+      "group_id": "hamstrings",
+      "source_group_key": "HAMSTRINGS",
+      "name_fa": "همسترینگ",
+      "name_latin": "Hamstrings",
+      "layer": "superficial",
+      "geometry_status": "present_unreviewed",
+      "anatomical_validation_status": "unreviewed",
+      "pairing_status": "candidate_pending_anatomical_review",
+      "paired_selection_enabled": false,
+      "exercise_mapping_status": "not_connected",
+      "geometry_by_view": {
+        "male-back": [
+          {
+            "index": 26,
+            "id": "HAMSTRINGS_LEFT",
+            "selection_key": "HAMSTRINGS__9ddhu7-1w1ubdc"
+          },
+          {
+            "index": 27,
+            "id": "HAMSTRINGS_RIGHT",
+            "selection_key": "HAMSTRINGS__a1ee4u-y6qg6k"
+          }
+        ],
+        "female-back": [
+          {
+            "index": 18,
+            "id": "HAMSTRINGS_LEFT",
+            "selection_key": "HAMSTRINGS__p0cliq-q7ap98"
+          },
+          {
+            "index": 21,
+            "id": "HAMSTRINGS_RIGHT",
+            "selection_key": "HAMSTRINGS__eogscx-2tl3j4"
+          }
+        ]
+      },
+      "side_geometry_audit": {
+        "male-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        },
+        "female-back": {
+          "path_count": 2,
+          "left_path_count": 1,
+          "right_path_count": 1,
+          "unclassified_path_count": 0,
+          "unique_pair_candidate": true
+        }
+      }
+    }
+  ],
+  "source_verification": {
+    "verified_at": "2026-11-27",
+    "source_blob_sha": "b4380de3e663fc63005b8bd9061b5d71d025c504",
+    "inventory_path_count": 116,
+    "catalog_entry_count": 116,
+    "catalog_index_id_group_consistency": "passed",
+    "browser_visual_validation": "not_run",
+    "anatomical_geometry_validation": "not_run",
+    "note": "Catalog fingerprint refreshed after adding the catalog-driven muscle browser script reference. The geometry inventory and 116 path identities are unchanged. Browser interaction smoke is now included in the experiment workflow; anatomical geometry review remains a separate required gate.",
+    "path_identity": "dual_32bit_geometry_fingerprint_with_runtime_collision_guard",
+    "path_identity_collisions": "none_in_current_four_view_inventory"
+  }
+}
