@@ -55,7 +55,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           s = Path('index.html').read_text(encoding='utf-8')
-          assert '<script type="module" src="./auth-v2/dist/assets/auth-v2.js"></script>' in s
+          assert '<script type="module" src="./auth-v2/dist/assets/auth-v2.js"><\\/script>' in s
           assert '<script id="seh-auth-redesign-early"' not in s
           assert '<div id="sehPwaInstallBanner"' in s
           assert 'sehPwaInstallAction' in s and 'sehPwaInstallDismiss' in s
